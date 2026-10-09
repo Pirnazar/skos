@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300..800&display=swap">
+<link rel="stylesheet" href="_ds/modernist-272e5b61-69e7-4222-8480-ed1036f9b7dd/styles.css">
+<link rel="stylesheet" href="skos-tokens.css">
+<script src="_ds/modernist-272e5b61-69e7-4222-8480-ed1036f9b7dd/_ds_bundle.js"></script>
+<script src="skos-core.js"></script>
+<script src="skos-i18n.js"></script>
+<script src="skos-icons.js"></script>
+<script src="image-slot.js"></script>
+</helmet>
+<sc-if value="{{ isLoading }}" hint-placeholder-val="{{ false }}">
+  <div aria-busy="true" style="display:flex;flex-direction:column;gap:12px;width:100%;animation:sk-pulse 1.4s ease-in-out infinite">
+    <div style="width:100%;aspect-ratio:3/4;background:#E7E4DC"></div>
+    <div style="width:78%;height:14px;background:#E7E4DC"></div>
+    <div style="width:40%;height:14px;background:#E7E4DC"></div>
+  </div>
+</sc-if>
+<sc-if value="{{ isReady }}" hint-placeholder-val="{{ true }}">
+  <article onMouseEnter="{{ enter }}" onMouseLeave="{{ leave }}" style="display:flex;flex-direction:column;gap:{{ gap }};width:100%;font-family:var(--font-body);color:var(--color-text)">
+    <div style="position:relative;width:100%;aspect-ratio:3/4;background:{{ tone }};overflow:hidden;color:rgba(32,37,34,.45)">
+      <a href="{{ href }}" onClick="{{ open }}" aria-label="{{ name }}" style="position:absolute;inset:0;display:block;opacity:{{ imgDim }};transform:scale({{ imgScale }});transition:transform .7s cubic-bezier(.2,.7,.2,1)">
+        <sc-if value="{{ hasPhoto }}" hint-placeholder-val="{{ true }}">
+          <image-slot id="{{ imgA }}" src="{{ srcA }}" shape="rect" placeholder="{{ phA }}" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></image-slot>
+          <sc-if value="{{ hasB }}" hint-placeholder-val="{{ false }}"><image-slot id="{{ imgB }}" src="{{ srcB }}" shape="rect" placeholder=" " data-mini="1" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:{{ altOpacity }};transition:opacity .45s ease"></image-slot></sc-if>
+        </sc-if>
+        <sc-if value="{{ noPhoto }}" hint-placeholder-val="{{ false }}">
+          <span style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:8px;padding:16px;color:var(--sk-grey)"><sk-icon name="image-off" size="22"></sk-icon><span style="font-size:12px;line-height:1.4">{{ T.c.noPhoto }}</span></span>
+        </sc-if>
+      </a>
+      <div style="position:absolute;top:10px;left:10px;display:flex;gap:6px;pointer-events:none">
+        <sc-if value="{{ isNew }}" hint-placeholder-val="{{ false }}"><span style="font-size:10px;line-height:1;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:6px 8px;background:var(--color-bg)">{{ T.c.new }}</span></sc-if>
+        <sc-if value="{{ isOut }}" hint-placeholder-val="{{ false }}"><span style="font-size:10px;line-height:1;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:6px 8px;background:var(--color-text);color:var(--color-bg)">{{ T.c.out }}</span></sc-if>
+      </div>
+      <button onClick="{{ toggleFav }}" aria-label="{{ favLabel }}" aria-pressed="{{ fav }}" style="position:absolute;top:2px;right:2px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:transparent;border:0;cursor:pointer;color:{{ favColor }}">
+        <span style="display:inline-flex;animation:{{ popAnim }}"><sk-icon name="heart" size="20" fill="{{ favFill }}"></sk-icon></span>
+      </button>
+      <sc-if value="{{ showQuick }}" hint-placeholder-val="{{ false }}">
+        <div style="position:absolute;left:8px;right:8px;bottom:8px;background:var(--color-surface);padding:12px;display:flex;flex-direction:column;gap:10px;transform:translateY({{ quickY }});opacity:{{ quickO }};transition:transform .35s cubic-bezier(.2,.7,.2,1),opacity .25s">
+          <sc-if value="{{ added }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--color-accent);min-height:36px"><sk-icon name="check" size="18" stroke="2"></sk-icon><span>{{ added }}</span></div>
+          </sc-if>
+          <sc-if value="{{ notAdded }}" hint-placeholder-val="{{ true }}">
+            <span style="font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--sk-grey)">{{ quickTitle }}</span>
+            <div style="display:flex;flex-wrap:wrap;gap:4px">
+              <sc-for list="{{ sizes }}" as="s" hint-placeholder-count="4">
+                <button onClick="{{ s.onClick }}" disabled="{{ s.dis }}" aria-label="{{ s.aria }}" style="min-width:40px;height:36px;padding:0 8px;border:1px solid var(--sk-line);background:transparent;font-size:13px;font-weight:500;color:{{ s.color }};text-decoration:{{ s.deco }};cursor:{{ s.cursor }}" style-hover="background:var(--color-accent);color:var(--color-bg);border-color:var(--color-accent)">{{ s.label }}</button>
+              </sc-for>
+            </div>
+          </sc-if>
+        </div>
+      </sc-if>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:6px">
+      <a href="{{ href }}" onClick="{{ open }}" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 16px;color:var(--color-text)">
+        <span style="flex:1 1 140px;font-size:{{ nameSize }};line-height:1.4;font-weight:500;text-wrap:pretty">{{ name }}</span>
+        <span style="font-size:{{ nameSize }};line-height:1.4;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums">{{ price }}</span>
+      </a>
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 12px">
+        <div style="display:flex;align-items:center;gap:5px">
+          <sc-for list="{{ swatches }}" as="c" hint-placeholder-count="3"><span title="{{ c.name }}" style="width:11px;height:11px;background:{{ c.hex }};box-shadow:inset 0 0 0 1px rgba(32,37,34,.22)"></span></sc-for>
+          <span style="font-size:12px;color:var(--sk-grey);margin-left:4px">{{ colorCount }}</span>
+        </div>
+        <span style="display:flex;align-items:center;gap:6px;font-size:12px;color:{{ stockColor }}"><span style="width:6px;height:6px;background:{{ stockDot }}"></span>{{ stock }}</span>
+      </div>
+    </div>
+  </article>
+</sc-if>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:320,&quot;height&quot;:540},&quot;pid&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;p01&quot;,&quot;p02&quot;,&quot;p03&quot;,&quot;p04&quot;,&quot;p05&quot;,&quot;p06&quot;,&quot;p07&quot;,&quot;p08&quot;,&quot;p09&quot;,&quot;p10&quot;,&quot;p11&quot;,&quot;p12&quot;,&quot;p13&quot;,&quot;p14&quot;,&quot;p15&quot;,&quot;p16&quot;],&quot;default&quot;:&quot;p01&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;state&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;&quot;,&quot;loading&quot;,&quot;nophoto&quot;],&quot;default&quot;:&quot;&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;quick&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;},&quot;small&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;},&quot;onOpen&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;(pid:string)=&gt;void&quot;}}">
+class Component extends DCLogic {
+  state = { hover: false, pop: 0, added: null };
+  componentDidMount() {
+    this.rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const go = () => { if (window.SKOS && SKOS.ready()) { this.u = SKOS.subscribe(() => this.forceUpdate()); this.forceUpdate(); } else this.t = setTimeout(go, 40); };
+    go();
+  }
+  componentWillUnmount() { clearTimeout(this.t); clearTimeout(this.a); this.u && this.u(); }
+  renderVals() {
+    const st = this.props.state || '';
+    if (!window.SKOS || !SKOS.ready() || st === 'loading') return { isLoading: true, isReady: false };
+    const p = SKOS.byId[this.props.pid || 'p01'];
+    if (!p) return { isLoading: true, isReady: false };
+    const T = SKOS.t(), S = SKOS.state;
+    const isOut = p.status === 'out', fav = SKOS.isFav(p.id), hover = this.state.hover;
+    const srcA = SKOS.photo(p.photos[0]), srcB = SKOS.photo(p.photos[1]);
+    const noPhoto = st === 'nophoto' || (S.photos === 'demo' && !p.photos.length);
+    const quick = this.props.quick !== false;
+    const sel = SKOS.sel(p.id);
+    const tone = SKOS.stockTone(p);
+    return {
+      isLoading: false, isReady: true, T,
+      tone: p.tone, name: SKOS.name(p), price: SKOS.price(p),
+      nameSize: this.props.small ? '13px' : '14px', gap: this.props.small ? '10px' : '14px',
+      href: '#/product/' + p.id,
+      open: (e) => { e.preventDefault(); this.props.onOpen ? this.props.onOpen(p.id) : SKOS.go('/product/' + p.id); },
+      imgA: p.id + '-a', imgB: p.id + '-b', srcA, srcB, phA: T.c.noPhoto,
+      hasPhoto: !noPhoto, noPhoto, hasB: quick && !!(srcB || S.photos !== 'demo'),
+      altOpacity: hover ? 1 : 0, imgScale: hover && !this.rm ? 1.025 : 1, imgDim: isOut ? 0.55 : 1,
+      isNew: p.isNew && !isOut, isOut,
+      fav, favFill: fav ? 'currentColor' : 'none', favColor: fav ? 'var(--color-accent)' : 'var(--color-text)',
+      favLabel: fav ? T.c.favRemove : T.c.favAdd,
+      popAnim: this.state.pop && !this.rm ? (this.state.pop % 2 ? 'sk-pop' : 'sk-pop2') + ' .35s ease' : 'none',
+      toggleFav: (e) => { e.stopPropagation(); SKOS.toggleFav(p.id); this.setState((s) => ({ pop: s.pop + 1 })); },
+      enter: () => this.setState({ hover: true }), leave: () => this.setState({ hover: false }),
+      showQuick: quick, quickY: hover ? '0' : 'calc(100% + 12px)', quickO: hover ? 1 : 0,
+      quickTitle: isOut ? T.pdp.notifyNote : T.c.quickAdd,
+      added: this.state.added, notAdded: !this.state.added,
+      sizes: p.sizes.map((s) => {
+        const dis = !isOut && !p.stock[s];
+        return {
+          label: SKOS.sizeLabel(s), dis, aria: T.c.sizeN(SKOS.sizeLabel(s)),
+          color: dis ? 'var(--sk-muted)' : 'var(--color-text)', deco: dis ? 'line-through' : 'none', cursor: dis ? 'not-allowed' : 'pointer',
+          onClick: (e) => {
+            e.stopPropagation(); if (dis) return;
+            if (isOut) { this.setState({ added: T.c.notify + ' · ' + SKOS.sizeLabel(s) }); }
+            else { SKOS.addToCart({ pid: p.id, color: sel.color, size: s }); this.setState({ added: T.c.addedShort + ' · ' + SKOS.sizeLabel(s) }); }
+            clearTimeout(this.a); this.a = setTimeout(() => this.setState({ added: null }), 1800);
+          }
+        };
+      }),
+      swatches: p.colors.slice(0, 4).map((k) => ({ name: SKOS.colorName(k), hex: SKOS.COLORS[k] })),
+      colorCount: T.c.colorsN(p.colors.length),
+      stock: SKOS.stockText(p),
+      stockColor: tone === 'out' ? 'var(--sk-muted)' : tone === 'low' ? 'var(--sk-sand-deep)' : 'var(--sk-grey)',
+      stockDot: tone === 'out' ? 'var(--sk-muted)' : tone === 'low' ? 'var(--sk-sand)' : 'var(--color-accent)'
+    };
+  }
+}
+</script>
+</body>
+</html>

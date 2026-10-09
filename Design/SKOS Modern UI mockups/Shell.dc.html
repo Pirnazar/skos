@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300..800&display=swap">
+<link rel="stylesheet" href="_ds/modernist-272e5b61-69e7-4222-8480-ed1036f9b7dd/styles.css">
+<link rel="stylesheet" href="skos-tokens.css">
+<script src="_ds/modernist-272e5b61-69e7-4222-8480-ed1036f9b7dd/_ds_bundle.js"></script>
+<script src="skos-core.js"></script>
+<script src="skos-i18n.js"></script>
+<script src="skos-icons.js"></script>
+<script src="image-slot.js"></script>
+</helmet>
+<div ref="{{ rootRef }}" onPointerDown="{{ activate }}" onScroll="{{ onScroll }}" lang="{{ lang }}" style="position:relative;transform:{{ frameTf }};width:100%;height:{{ fh }};overflow-y:{{ ovY }};overflow-x:hidden;background:var(--color-bg);font-family:var(--font-body);color:var(--color-text);scrollbar-width:thin">
+  <div style="position:sticky;top:0;z-index:40">
+    <dc-import name="SiteHeader" variant="{{ v }}" active="{{ active }}" compact="{{ compact }}" menu-open="{{ menuOpen }}" on-nav="{{ nav }}" on-search="{{ openSearch }}" on-cart="{{ openDrawer }}" on-menu="{{ toggleMenu }}" hint-size="100%,76px"></dc-import>
+    <sc-if value="{{ searchDesk }}" hint-placeholder-val="{{ false }}">
+      <div onClick="{{ closeOverlay }}" style="position:absolute;top:100%;left:0;right:0;height:100vh;background:rgba(32,37,34,.32)"></div>
+      <div role="dialog" aria-label="{{ T.nav.search }}" style="position:absolute;top:100%;left:0;right:0;background:var(--color-bg);border-bottom:2px solid var(--color-divider);box-shadow:var(--shadow-lg);padding:28px 48px 44px;animation:sk-drop .3s ease">
+        <div style="display:flex;align-items:center;gap:16px;border-bottom:2px solid var(--color-text);padding-bottom:12px">
+          <sk-icon name="search" size="26"></sk-icon>
+          <input value="{{ q }}" onChange="{{ onQ }}" autofocus="{{ true }}" aria-label="{{ T.nav.search }}" placeholder="{{ T.search.ph }}" style="flex:1;min-width:0;border:0;background:transparent;font:500 28px/1.2 var(--font-body);letter-spacing:-.02em;color:var(--color-text);outline:none">
+          <button onClick="{{ closeOverlay }}" aria-label="{{ T.c.close }}" style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;border:0;background:transparent;cursor:pointer;color:var(--color-text)"><sk-icon name="x" size="24"></sk-icon></button>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px;padding-top:28px">
+          <div style="grid-column:1 / span 3;display:flex;flex-direction:column;gap:14px"><span style="font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--sk-grey)">{{ T.search.popular }}</span><div style="display:flex;flex-wrap:wrap;gap:6px"><sc-for list="{{ popular }}" as="pq" hint-placeholder-count="5"><button onClick="{{ pq.onClick }}" style="height:36px;padding:0 12px;border:1px solid var(--sk-line);background:transparent;font:500 13px var(--font-body);color:var(--color-text);cursor:pointer" style-hover="border-color:var(--color-text)">{{ pq.label }}</button></sc-for></div></div>
+          <div style="grid-column:4 / span 3;display:flex;flex-direction:column;gap:6px"><span style="font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--sk-grey);margin-bottom:8px">{{ T.search.cats }}</span><sc-for list="{{ sCats }}" as="sc" hint-placeholder-count="4"><a href="{{ sc.href }}" onClick="{{ sc.open }}" style="display:flex;justify-content:space-between;align-items:center;min-height:36px;font-size:15px;font-weight:500">{{ sc.name }}<span style="color:var(--sk-grey);font-size:13px">{{ sc.count }}</span></a></sc-for></div>
+          <div style="grid-column:7 / -1;display:flex;flex-direction:column;gap:14px">
+            <span style="font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--sk-grey)">{{ sTitle }}</span>
+            <sc-if value="{{ sEmpty }}" hint-placeholder-val="{{ false }}"><div style="display:flex;gap:14px;align-items:flex-start;padding:18px;background:var(--color-surface)"><sk-icon name="search-x" size="24"></sk-icon><div style="display:flex;flex-direction:column;gap:4px"><span style="font-size:15px;font-weight:600">{{ sNoneT }}</span><span style="font-size:13px;color:var(--sk-grey)">{{ T.search.noneD }}</span></div></div></sc-if>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px 24px"><sc-for list="{{ sProducts }}" as="sp" hint-placeholder-count="4"><a href="{{ sp.href }}" onClick="{{ sp.open }}" style="display:grid;grid-template-columns:56px 1fr;gap:14px;align-items:center"><span style="position:relative;width:56px;height:75px;background:{{ sp.tone }}"><image-slot id="{{ sp.img }}" src="{{ sp.src }}" shape="rect" placeholder=" " data-mini="1" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></image-slot></span><span style="display:flex;flex-direction:column;gap:4px"><span style="font-size:14px;font-weight:500;line-height:1.35">{{ sp.name }}</span><span style="font-size:13px;font-weight:700">{{ sp.price }}</span></span></a></sc-for></div>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+  </div>
+
+  <main style="position:relative">
+    <sc-if value="{{ r.home }}" hint-placeholder-val="{{ false }}"><dc-import name="ScreenHome" variant="{{ v }}" on-nav="{{ nav }}" hint-size="100%,1600px"></dc-import></sc-if>
+    <sc-if value="{{ r.catalog }}" hint-placeholder-val="{{ false }}"><dc-import name="ScreenCatalog" variant="{{ v }}" mode="{{ r.mode }}" cat="{{ r.cat }}" demo="{{ demo }}" on-nav="{{ nav }}" hint-size="100%,1600px"></dc-import></sc-if>
+    <sc-if value="{{ r.product }}" hint-placeholder-val="{{ false }}"><dc-import name="ScreenProduct" variant="{{ v }}" pid="{{ r.pid }}" demo="{{ demo }}" on-nav="{{ nav }}" hint-size="100%,1600px"></dc-import></sc-if>
+    <sc-if value="{{ r.cart }}" hint-placeholder-val="{{ false }}"><dc-import name="ScreenCart" variant="{{ v }}" on-nav="{{ nav }}" hint-size="100%,1200px"></dc-import></sc-if>
+    <sc-if value="{{ r.checkout }}" hint-placeholder-val="{{ false }}"><dc-import name="ScreenCheckout" variant="{{ v }}" demo="{{ demo }}" on-nav="{{ nav }}" hint-size="100%,1400px"></dc-import></sc-if>
+    <sc-if value="{{ r.success }}" hint-placeholder-val="{{ false }}"><dc-import name="ScreenSuccess" variant="{{ v }}" on-nav="{{ nav }}" hint-size="100%,900px"></dc-import></sc-if>
+    <sc-if value="{{ r.info }}" hint-placeholder-val="{{ false }}"><dc-import name="ScreenInfo" variant="{{ v }}" page="{{ r.page }}" on-nav="{{ nav }}" hint-size="100%,700px"></dc-import></sc-if>
+  </main>
+  <sc-if value="{{ showFooter }}" hint-placeholder-val="{{ true }}"><dc-import name="SiteFooter" variant="{{ v }}" on-nav="{{ nav }}" hint-size="100%,460px"></dc-import></sc-if>
+
+  <sc-if value="{{ searchMob }}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-modal="true" aria-label="{{ T.nav.search }}" style="position:fixed;top:0;left:0;right:0;height:100vh;max-height:100%;z-index:90;background:var(--color-bg);display:flex;flex-direction:column;animation:sk-fade .25s ease">
+      <div style="flex:none;display:flex;align-items:center;gap:4px;height:64px;padding:0 16px;border-bottom:2px solid var(--color-text)">
+        <button onClick="{{ closeOverlay }}" aria-label="{{ T.c.back }}" style="width:44px;height:44px;margin-left:-12px;display:flex;align-items:center;justify-content:center;border:0;background:transparent;color:var(--color-text);cursor:pointer"><sk-icon name="arrow-left" size="22"></sk-icon></button>
+        <input value="{{ q }}" onChange="{{ onQ }}" aria-label="{{ T.nav.search }}" placeholder="{{ T.search.phM }}" style="flex:1;min-width:0;height:44px;border:0;background:transparent;font:500 18px var(--font-body);color:var(--color-text);outline:none">
+        <sc-if value="{{ hasQ }}" hint-placeholder-val="{{ false }}"><button onClick="{{ clearQ }}" aria-label="{{ T.c.close }}" style="width:44px;height:44px;margin-right:-12px;display:flex;align-items:center;justify-content:center;border:0;background:transparent;color:var(--color-text);cursor:pointer"><sk-icon name="x" size="20"></sk-icon></button></sc-if>
+      </div>
+      <div style="flex:1;overflow:auto;padding:20px 16px 32px;display:flex;flex-direction:column;gap:26px">
+        <div style="display:flex;flex-direction:column;gap:12px"><span style="font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--sk-grey)">{{ T.search.popular }}</span><div style="display:flex;flex-wrap:wrap;gap:6px"><sc-for list="{{ popular }}" as="pq" hint-placeholder-count="5"><button onClick="{{ pq.onClick }}" style="height:40px;padding:0 12px;border:1px solid var(--sk-line);background:transparent;font:500 13px var(--font-body);color:var(--color-text);cursor:pointer">{{ pq.label }}</button></sc-for></div></div>
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <span style="font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--sk-grey)">{{ sTitle }}</span>
+          <sc-if value="{{ sEmpty }}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-direction:column;gap:8px;padding:18px;background:var(--color-surface)"><sk-icon name="search-x" size="24"></sk-icon><span style="font-size:15px;font-weight:600">{{ sNoneT }}</span><span style="font-size:13px;line-height:1.5;color:var(--sk-grey)">{{ T.search.noneD }}</span></div></sc-if>
+          <sc-for list="{{ sProducts }}" as="sp" hint-placeholder-count="3"><a href="{{ sp.href }}" onClick="{{ sp.open }}" style="display:grid;grid-template-columns:64px 1fr;gap:14px;align-items:center"><span style="position:relative;width:64px;height:85px;background:{{ sp.tone }}"><image-slot id="{{ sp.img }}" src="{{ sp.src }}" shape="rect" placeholder=" " data-mini="1" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></image-slot></span><span style="display:flex;flex-direction:column;gap:4px"><span style="font-size:14px;font-weight:500;line-height:1.35">{{ sp.name }}</span><span style="font-size:13px;font-weight:700">{{ sp.price }}</span></span></a></sc-for>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:4px"><span style="font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--sk-grey);margin-bottom:6px">{{ T.search.cats }}</span><sc-for list="{{ sCats }}" as="sc" hint-placeholder-count="3"><a href="{{ sc.href }}" onClick="{{ sc.open }}" style="display:flex;justify-content:space-between;align-items:center;min-height:44px;font-size:15px;font-weight:500;border-bottom:1px solid var(--sk-line)">{{ sc.name }}<span style="color:var(--sk-grey);font-size:13px">{{ sc.count }}</span></a></sc-for></div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ menuOpenM }}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-modal="true" aria-label="{{ T.nav.menu }}" style="position:fixed;top:56px;left:0;right:0;height:calc(100vh - 56px);max-height:calc(100% - 56px);z-index:39;background:var(--color-bg);display:flex;flex-direction:column;animation:sk-drop .3s ease">
+      <nav style="flex:1;overflow:auto;padding:8px 16px 0;display:flex;flex-direction:column">
+        <button onClick="{{ toggleMCat }}" aria-expanded="{{ mCatOpen }}" style="display:flex;align-items:center;justify-content:space-between;height:64px;padding:0;border:0;border-bottom:1px solid var(--sk-line);background:transparent;font:500 26px var(--font-body);letter-spacing:-.02em;color:var(--color-text);cursor:pointer">{{ T.nav.catalog }}<sk-icon name="{{ mCatIcon }}" size="20"></sk-icon></button>
+        <sc-if value="{{ mCatOpen }}" hint-placeholder-val="{{ true }}">
+          <div style="display:flex;flex-direction:column;padding:6px 0 10px;border-bottom:1px solid var(--sk-line);animation:sk-drop .3s ease">
+            <a href="#/catalog" onClick="{{ goCatalog }}" style="display:flex;justify-content:space-between;align-items:center;min-height:44px;font-size:16px;font-weight:700">{{ T.c.allCatalog }}<sk-icon name="arrow-right" size="16"></sk-icon></a>
+            <sc-for list="{{ mCats }}" as="c" hint-placeholder-count="7"><a href="{{ c.href }}" onClick="{{ c.open }}" style="display:flex;justify-content:space-between;align-items:center;min-height:44px;font-size:16px;font-weight:500">{{ c.name }}<span style="font-size:12px;color:var(--sk-grey)">{{ c.count }}</span></a></sc-for>
+          </div>
+        </sc-if>
+        <sc-for list="{{ mMain }}" as="mm" hint-placeholder-count="3"><a href="{{ mm.href }}" onClick="{{ mm.open }}" style="display:flex;align-items:center;justify-content:space-between;height:64px;border-bottom:1px solid var(--sk-line);font-size:26px;font-weight:500;letter-spacing:-.02em">{{ mm.label }}<sk-icon name="arrow-right" size="20"></sk-icon></a></sc-for>
+        <div style="display:flex;flex-direction:column;padding:16px 0">
+          <sc-for list="{{ mLinks }}" as="ml" hint-placeholder-count="4"><a href="{{ ml.href }}" onClick="{{ ml.open }}" style="display:flex;align-items:center;gap:12px;min-height:44px;font-size:15px;font-weight:500"><sk-icon name="{{ ml.icon }}" size="18"></sk-icon>{{ ml.label }}</a></sc-for>
+        </div>
+      </nav>
+      <div style="flex:none;padding:14px 16px 20px;border-top:2px solid var(--color-divider);display:flex;align-items:center;justify-content:space-between">
+        <span style="font-size:13px;font-weight:600">{{ T.nav.lang }}</span>
+        <div role="group" aria-label="{{ T.nav.lang }}" style="display:flex;border:1px solid var(--sk-line)"><sc-for list="{{ langs }}" as="g" hint-placeholder-count="2"><button onClick="{{ g.onClick }}" aria-pressed="{{ g.on }}" style="height:44px;width:64px;border:0;background:{{ g.bg }};color:{{ g.fg }};font:700 12px var(--font-body);letter-spacing:.08em;cursor:pointer">{{ g.label }}</button></sc-for></div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ drawerOpen }}" hint-placeholder-val="{{ false }}">
+    <div onClick="{{ closeOverlay }}" style="position:fixed;top:0;left:0;right:0;height:100vh;max-height:100%;z-index:95;background:rgba(32,37,34,.36);animation:sk-fade .3s ease"></div>
+    <div style="position:fixed;top:0;right:0;width:{{ drawerW }};height:100vh;max-height:100%;z-index:96;animation:sk-rise .35s cubic-bezier(.2,.7,.2,1)">
+      <dc-import name="CartDrawer" variant="{{ drawerV }}" on-close="{{ closeOverlay }}" on-nav="{{ nav }}" hint-size="100%,100%"></dc-import>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ toastOn }}" hint-placeholder-val="{{ false }}">
+    <div role="status" aria-live="polite" style="position:fixed;top:{{ toastTop }};right:{{ toastRight }};left:{{ toastLeft }};bottom:{{ toastBottom }};width:{{ toastW }};z-index:120;animation:sk-drop .3s cubic-bezier(.2,.7,.2,1)">
+      <sc-if value="{{ toastCart }}" hint-placeholder-val="{{ false }}">
+        <div style="background:var(--color-surface);box-shadow:var(--shadow-lg);padding:14px;display:grid;grid-template-columns:56px 1fr 32px;gap:14px;align-items:start">
+          <span style="position:relative;width:56px;height:75px;background:{{ toastTone }}"><image-slot id="{{ toastImg }}" src="{{ toastSrc }}" shape="rect" placeholder=" " data-mini="1" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></image-slot></span>
+          <div style="display:flex;flex-direction:column;gap:4px;min-width:0">
+            <span style="display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--color-accent)"><sk-icon name="check" size="16" stroke="2.5"></sk-icon>{{ toastMsg }}</span>
+            <span style="font-size:13px;line-height:1.35">{{ toastName }}</span><span style="font-size:12px;color:var(--sk-grey)">{{ toastMeta }}</span>
+            <button onClick="{{ toastToCart }}" style="align-self:flex-start;min-height:32px;border:0;background:transparent;padding:0;font:700 13px var(--font-body);color:var(--color-text);text-decoration:underline;text-underline-offset:4px;cursor:pointer">{{ T.c.toCart }}</button>
+          </div>
+          <button onClick="{{ hideToast }}" aria-label="{{ T.c.close }}" style="width:32px;height:32px;display:flex;align-items:center;justify-content:center;border:0;background:transparent;color:var(--sk-grey);cursor:pointer"><sk-icon name="x" size="16"></sk-icon></button>
+        </div>
+      </sc-if>
+      <sc-if value="{{ notToastCart }}" hint-placeholder-val="{{ true }}">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;background:var(--color-text);color:var(--color-bg);font-size:13px;box-shadow:var(--shadow-lg)">
+          <span style="display:flex;align-items:center;gap:8px"><sk-icon name="check" size="16" stroke="2.5"></sk-icon>{{ toastMsg }}</span>
+          <sc-if value="{{ toastUndo }}"><button onClick="{{ doUndo }}" style="min-height:32px;border:0;background:transparent;padding:0;font:700 13px var(--font-body);color:var(--color-bg);text-decoration:underline;text-underline-offset:3px;cursor:pointer">{{ T.c.undo }}</button></sc-if>
+          <sc-if value="{{ toastFav }}"><button onClick="{{ toastToFav }}" style="min-height:32px;border:0;background:transparent;padding:0;font:700 13px var(--font-body);color:var(--color-bg);text-decoration:underline;text-underline-offset:3px;cursor:pointer">{{ T.nav.favs }}</button></sc-if>
+        </div>
+      </sc-if>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:900},&quot;route&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;/home&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;variant&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;desktop&quot;,&quot;tablet&quot;,&quot;mobile&quot;,&quot;auto&quot;],&quot;default&quot;:&quot;desktop&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;frameH&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:0,&quot;tsType&quot;:&quot;number&quot;},&quot;hash&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;},&quot;overlay&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;&quot;,&quot;search&quot;,&quot;menu&quot;,&quot;drawer&quot;],&quot;default&quot;:&quot;&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;demo&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;q&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;&quot;,&quot;tsType&quot;:&quot;string&quot;}}">
+class Component extends DCLogic {
+  state = { route: null, overlay: null, q: null, compact: false, mcat: true, w: 1440 };
+  rootRef = React.createRef();
+  id = 'sh' + Math.random().toString(36).slice(2, 7);
+  componentDidMount() {
+    const go = () => { if (window.SKOS && SKOS.ready()) { this.u = SKOS.subscribe(() => this.forceUpdate()); this.forceUpdate(); } else this.t = setTimeout(go, 40); };
+    go();
+    if (this.props.hash) {
+      this.onHash = () => { const r = decodeURIComponent(location.hash.slice(1)) || '/home'; if (r !== this.state.route) this.setState({ route: r, overlay: '' }, () => this.scrollTo(r)); };
+      addEventListener('hashchange', this.onHash); this.onHash();
+      this.onWin = () => { this.setState({ w: innerWidth, compact: scrollY > 80 }); };
+      addEventListener('resize', this.onWin); addEventListener('scroll', this.onWin, { passive: true }); this.onWin();
+    }
+  }
+  componentWillUnmount() { clearTimeout(this.t); this.u && this.u(); if (this.onHash) { removeEventListener('hashchange', this.onHash); removeEventListener('resize', this.onWin); removeEventListener('scroll', this.onWin); } }
+  scrollTo(r) {
+    const anchor = (r.split('#')[1] || '');
+    requestAnimationFrame(() => setTimeout(() => {
+      const root = this.rootRef.current; if (!root) return;
+      const el = anchor ? root.querySelector('#' + anchor) : null;
+      if (this.props.frameH) root.scrollTop = el ? el.offsetTop - 60 : 0;
+      else if (this.props.hash) window.scrollTo(0, el ? el.getBoundingClientRect().top + scrollY - 70 : 0);
+    }, 60));
+  }
+  nav = (r) => {
+    if (r === '/search') return this.setState({ overlay: 'search' });
+    SKOS.activeShell = this.id;
+    if (this.props.hash) { location.hash = r; }
+    this.setState({ route: r, overlay: '' }, () => this.scrollTo(r));
+  };
+  parse(r) {
+    const [path] = r.split('#'); const seg = path.split('/').filter(Boolean); const a = seg[0] || 'home';
+    const R = { home: false, catalog: false, product: false, cart: false, checkout: false, success: false, info: false, mode: '', cat: '', pid: '', page: '' };
+    if (a === 'catalog') { R.catalog = true; R.cat = seg[1] || ''; }
+    else if (a === 'new') { R.catalog = true; R.mode = 'new'; }
+    else if (a === 'collections') { R.catalog = true; R.mode = 'coll'; }
+    else if (a === 'favorites') { R.catalog = true; R.mode = 'fav'; }
+    else if (a === 'product') { R.product = true; R.pid = seg[1] || 'p01'; }
+    else if (a === 'cart' || a === 'checkout' || a === 'success') R[a] = true;
+    else if (a === 'info') { R.info = true; R.page = seg[1] || 'delivery'; }
+    else R.home = true;
+    return R;
+  }
+  renderVals() {
+    const route = this.state.route || this.props.route || '/home';
+    let v = this.props.variant || 'desktop';
+    if (v === 'auto') v = this.state.w >= 1180 ? 'desktop' : this.state.w >= 700 ? 'tablet' : 'mobile';
+    const d = v === 'desktop', m = v === 'mobile';
+    const overlay = this.state.overlay === null ? (this.props.overlay || '') : this.state.overlay;
+    const ready = window.SKOS && SKOS.ready();
+    const T = ready ? SKOS.t() : { nav: {}, c: {}, search: {} };
+    const r = this.parse(route);
+    const seg = route.split('/')[1] || 'home';
+    const fh = this.props.frameH ? this.props.frameH + 'px' : 'auto';
+    const base = {
+      T, v, r, nav: this.nav, rootRef: this.rootRef, lang: ready ? SKOS.state.lang : 'ru', demo: this.props.demo || '',
+      frameTf: this.props.hash ? 'none' : 'translateZ(0)', fh, ovY: this.props.frameH ? 'auto' : 'visible',
+      active: { new: 'new', catalog: 'catalog', collections: 'collections' }[seg] || '',
+      compact: this.state.compact, menuOpen: overlay === 'menu', showFooter: !r.checkout,
+      activate: () => { if (window.SKOS) SKOS.activeShell = this.id; },
+      onScroll: (e) => { if (!this.props.frameH) return; const c = e.target.scrollTop > 80; if (c !== this.state.compact) this.setState({ compact: c }); },
+      openSearch: () => this.setState({ overlay: 'search' }), openDrawer: () => this.setState({ overlay: 'drawer' }),
+      toggleMenu: () => this.setState({ overlay: overlay === 'menu' ? '' : 'menu' }), closeOverlay: () => this.setState({ overlay: '', q: '' }),
+      searchDesk: d && overlay === 'search', searchMob: !d && overlay === 'search', drawerOpen: overlay === 'drawer', menuOpenM: !d && overlay === 'menu'
+    };
+    if (!ready) return Object.assign(base, { popular: [], sCats: [], sProducts: [], mCats: [], mLinks: [], langs: [] });
+    const qv = this.state.q === null ? (this.props.q || '') : this.state.q;
+    const q = qv.trim().toLowerCase();
+    const hit = (p) => [SKOS.name(p), T.types[p.type], T.cats[p.cat], T.mats[p.mat]].join(' ').toLowerCase().includes(q);
+    const sp = q ? SKOS.products.filter(hit) : SKOS.products.slice().sort((a, b) => a.pop - b.pop).slice(0, 4);
+    const toast = SKOS.toastNow;
+    const showToast = !!toast && (toast.shell === this.id || (!toast.shell && this.props.hash));
+    const tp = toast && toast.pid ? SKOS.byId[toast.pid] : null;
+    const lang = SKOS.state.lang;
+    return Object.assign(base, {
+      q: qv, onQ: (e) => this.setState({ q: e.target.value }),
+      popular: T.search.list.map((label) => ({ label, onClick: () => this.setState({ q: label.split(' ')[0] }) })),
+      sCats: SKOS.cats.filter((c) => !q || T.cats[c.id].toLowerCase().includes(q)).slice(0, 5).map((c) => ({ name: T.cats[c.id], count: c.count, href: '#/catalog/' + c.id, open: (e) => { e.preventDefault(); this.nav('/catalog/' + c.id); } })),
+      sProducts: sp.slice(0, m ? 6 : 4).map((p) => ({ name: SKOS.name(p), price: SKOS.price(p), tone: p.tone, img: p.id + '-a', src: SKOS.photo(p.photos[0]), href: '#/product/' + p.id, open: (e) => { e.preventDefault(); this.nav('/product/' + p.id); } })),
+      sTitle: q ? T.search.results(sp.length) : T.search.often, sEmpty: !!q && !sp.length, sNoneT: T.search.noneT(qv.trim()), hasQ: !!q, clearQ: () => this.setState({ q: '' }),
+      toastOn: showToast, toastKind: toast ? toast.kind : '', toastCart: showToast && toast.kind === 'cart', notToastCart: showToast && toast.kind !== 'cart', toastMsg: !toast ? '' : toast.kind === 'fav' ? T.c.favAdded : toast.kind === 'unfav' ? T.c.favRemoved : toast.kind === 'removed' ? T.c.removed : T.c.added,
+      toastName: tp ? SKOS.name(tp) : '', toastMeta: toast && toast.kind === 'cart' && tp ? SKOS.colorName(toast.color) + ' · ' + T.c.sizeN(SKOS.sizeLabel(toast.size)) : '',
+      toastSrc: tp ? SKOS.photo(tp.photos[0]) : '', toastTone: tp ? tp.tone : '#ddd', toastImg: tp ? tp.id + '-a' : 'x',
+      toastUndo: !!(toast && toast.undo), doUndo: () => { toast.undo(); SKOS.hideToast(); }, hideToast: () => SKOS.hideToast(),
+      toastToCart: () => { SKOS.hideToast(); this.nav('/cart'); }, toastToFav: () => { SKOS.hideToast(); this.nav('/favorites'); }, toastFav: showToast && toast.kind === 'fav',
+      toastPos: d ? 'top:92px;right:24px;width:380px' : 'left:12px;right:12px;bottom:96px',
+      toastTop: d ? '92px' : 'auto', toastRight: d ? '24px' : '12px', toastLeft: d ? 'auto' : '12px', toastBottom: d ? 'auto' : '100px', toastW: d ? '380px' : 'auto',
+      drawerW: m ? '100%' : '460px', drawerV: m ? 'mobile' : 'desktop', drawerX: overlay === 'drawer' ? '0' : '100%',
+      mCatOpen: this.state.mcat, mCatIcon: this.state.mcat ? 'chevron-up' : 'chevron-down', toggleMCat: () => this.setState((s) => ({ mcat: !s.mcat })),
+      mCats: SKOS.cats.map((c) => ({ name: T.cats[c.id], count: c.count, href: '#/catalog/' + c.id, open: (e) => { e.preventDefault(); this.nav('/catalog/' + c.id); } })),
+      mMain: [['new', '/new'], ['collections', '/collections'], ['about', '/home#about']].map(([k, rr]) => ({ label: T.nav[k], href: '#' + rr, open: (e) => { e.preventDefault(); this.nav(rr); } })),
+      mLinks: [['heart', T.nav.favs, '/favorites'], ['truck', T.info.delivery, '/info/delivery'], ['return', T.info.returns, '/info/returns'], ['message', T.info.contacts, '/info/contacts']].map(([icon, label, rr]) => ({ icon, label, href: '#' + rr, open: (e) => { e.preventDefault(); this.nav(rr); } })),
+      goCatalog: (e) => { e && e.preventDefault && e.preventDefault(); this.nav('/catalog'); },
+      langs: SKOS.market().langs.map((k) => ({ label: k.toUpperCase(), on: lang === k, bg: lang === k ? 'var(--color-text)' : 'transparent', fg: lang === k ? 'var(--color-bg)' : 'var(--color-text)', onClick: () => SKOS.setLang(k) })),
+      recent: ['Pidžak', 'Chinos'].length ? [T.search.list[2], T.search.list[1]].map((label) => ({ label, onClick: () => this.setState({ q: label }) })) : []
+    });
+  }
+}
+</script>
+</body>
+</html>

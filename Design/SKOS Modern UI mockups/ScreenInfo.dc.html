@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300..800&display=swap">
+<link rel="stylesheet" href="_ds/modernist-272e5b61-69e7-4222-8480-ed1036f9b7dd/styles.css">
+<link rel="stylesheet" href="skos-tokens.css">
+<script src="_ds/modernist-272e5b61-69e7-4222-8480-ed1036f9b7dd/_ds_bundle.js"></script>
+<script src="skos-core.js"></script>
+<script src="skos-i18n.js"></script>
+<script src="skos-icons.js"></script>
+</helmet>
+<div style="font-family:var(--font-body);color:var(--color-text);background:var(--color-bg);padding:{{ pad }};display:grid;grid-template-columns:{{ cols }};column-gap:24px;row-gap:32px;min-height:560px;align-content:start">
+  <nav style="grid-column:{{ navCol }};display:flex;flex-direction:column;border-top:2px solid var(--color-divider)">
+    <sc-for list="{{ pages }}" as="pg" hint-placeholder-count="6"><a href="{{ pg.href }}" onClick="{{ pg.open }}" aria-current="{{ pg.cur }}" style="display:flex;align-items:center;justify-content:space-between;min-height:52px;border-bottom:1px solid var(--sk-line);font-size:15px;font-weight:{{ pg.w }};color:var(--color-text)">{{ pg.label }}<sk-icon name="arrow-right" size="16"></sk-icon></a></sc-for>
+  </nav>
+  <div style="grid-column:{{ bodyCol }};display:flex;flex-direction:column;gap:20px;max-width:640px">
+    <h1 style="margin:0;font-size:{{ h1 }};line-height:1.05;font-weight:500;letter-spacing:-.04em">{{ title }}</h1>
+    <div style="display:flex;gap:12px;align-items:flex-start;padding:16px 18px;background:var(--color-surface);font-size:15px;line-height:1.6"><sk-icon name="info" size="18"></sk-icon><span>{{ T.info.ph }}</span></div>
+    <sc-if value="{{ isSizes }}" hint-placeholder-val="{{ false }}"><span style="font-size:14px;color:var(--sk-grey)">{{ T.pdp.chartNote }}</span></sc-if>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:700},&quot;variant&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;desktop&quot;,&quot;tablet&quot;,&quot;mobile&quot;],&quot;default&quot;:&quot;desktop&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;page&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;about&quot;,&quot;delivery&quot;,&quot;returns&quot;,&quot;sizes&quot;,&quot;contacts&quot;,&quot;stores&quot;,&quot;privacy&quot;],&quot;default&quot;:&quot;delivery&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;onNav&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;(route:string)=&gt;void&quot;}}">
+class Component extends DCLogic {
+  componentDidMount() { const go = () => { if (window.SKOS && SKOS.ready()) { this.u = SKOS.subscribe(() => this.forceUpdate()); this.forceUpdate(); } else this.t = setTimeout(go, 40); }; go(); }
+  componentWillUnmount() { clearTimeout(this.t); this.u && this.u(); }
+  renderVals() {
+    const v = this.props.variant || 'desktop', d = v === 'desktop', m = v === 'mobile';
+    if (!window.SKOS || !SKOS.ready()) return { T: { info: {}, pdp: {} }, pages: [] };
+    const T = SKOS.t(), page = this.props.page || 'delivery';
+    const nav = (r) => (e) => { e && e.preventDefault && e.preventDefault(); this.props.onNav ? this.props.onNav(r) : SKOS.go(r); };
+    const keys = ['about', 'delivery', 'returns', 'sizes', 'contacts', 'stores', 'privacy'];
+    return {
+      T, title: T.info[page] || T.info.delivery, isSizes: page === 'sizes',
+      pad: d ? '56px 48px 112px' : m ? '24px 16px 56px' : '40px 32px 72px', cols: d ? 'repeat(12,minmax(0,1fr))' : '1fr', navCol: d ? '1 / span 3' : 'auto', bodyCol: d ? '5 / -1' : 'auto', h1: d ? '48px' : m ? '30px' : '40px',
+      pages: keys.map((k) => ({ label: T.info[k], href: '#/info/' + k, open: nav('/info/' + k), cur: k === page ? 'page' : 'false', w: k === page ? 700 : 500 }))
+    };
+  }
+}
+</script>
+</body>
+</html>

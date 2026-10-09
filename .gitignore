@@ -1,0 +1,9 @@
+# ОС и редакторы
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Локальные настройки Claude Code (launch.json — общий, остаётся в репозитории)
+.claude/settings.local.json

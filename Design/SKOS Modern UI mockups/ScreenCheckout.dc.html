@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300..800&display=swap">
+<link rel="stylesheet" href="_ds/modernist-272e5b61-69e7-4222-8480-ed1036f9b7dd/styles.css">
+<link rel="stylesheet" href="skos-tokens.css">
+<script src="_ds/modernist-272e5b61-69e7-4222-8480-ed1036f9b7dd/_ds_bundle.js"></script>
+<script src="skos-core.js"></script>
+<script src="skos-i18n.js"></script>
+<script src="skos-icons.js"></script>
+<script src="image-slot.js"></script>
+</helmet>
+<div style="font-family:var(--font-body);color:var(--color-text);background:var(--color-bg)">
+  <div style="display:grid;grid-template-columns:{{ ly.cols }};column-gap:24px;row-gap:28px;padding:{{ ly.pad }};align-items:start">
+    <div style="grid-column:{{ ly.formCol }};display:flex;flex-direction:column;gap:{{ ly.gap }};min-width:0">
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <a href="#/cart" onClick="{{ goCart }}" style="align-self:flex-start;display:flex;align-items:center;gap:8px;min-height:44px;font-size:14px;font-weight:600"><sk-icon name="arrow-left" size="16"></sk-icon>{{ T.co.back }}</a>
+        <h1 style="margin:0;font-size:{{ ly.h1 }};line-height:1;font-weight:500;letter-spacing:-.04em">{{ T.co.title }}</h1>
+        <div role="note" style="display:flex;gap:10px;align-items:flex-start;padding:12px 14px;background:var(--sk-tint);font-size:13px;line-height:1.5"><sk-icon name="info" size="16"></sk-icon><span>{{ T.co.demoNote }}</span></div>
+      </div>
+      <sc-if value="{{ isEmpty }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;flex-direction:column;gap:14px;padding:24px 0"><sk-icon name="bag" size="32" stroke="1.25"></sk-icon><span style="font-size:24px;font-weight:500">{{ T.co.emptyT }}</span><span style="font-size:14px;color:var(--sk-grey)">{{ T.co.emptyD }}</span><button onClick="{{ goCatalog }}" class="btn btn-primary" style="align-self:flex-start;height:52px;min-width:240px;padding:0 20px;justify-content:space-between;font-size:14px">{{ T.c.toCatalog }}<sk-icon name="arrow-right" size="18"></sk-icon></button></div>
+      </sc-if>
+      <sc-if value="{{ hasItems }}" hint-placeholder-val="{{ true }}">
+        <sc-if value="{{ isBuyNow }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;padding:14px 16px;border:1px solid var(--color-text);font-size:13px;line-height:1.5"><span>{{ T.co.buyNowNote }}</span><button onClick="{{ allCart }}" style="min-height:44px;border:0;background:transparent;padding:0;font:700 13px var(--font-body);color:var(--color-text);text-decoration:underline;text-underline-offset:4px;cursor:pointer">{{ T.co.toCartAll }}</button></div>
+        </sc-if>
+        <sc-if value="{{ hasErrors }}" hint-placeholder-val="{{ false }}">
+          <div role="alert" style="display:flex;gap:12px;align-items:center;padding:14px 16px;border:1.5px solid var(--sk-error);color:var(--sk-error);font-size:14px;font-weight:600;animation:sk-drop .3s ease"><sk-icon name="alert" size="18"></sk-icon>{{ errBanner }}</div>
+        </sc-if>
+        <section style="display:flex;flex-direction:column;gap:18px">
+          <div style="display:flex;align-items:baseline;gap:14px;padding-bottom:12px;border-bottom:2px solid var(--color-divider)"><span style="font-size:13px;font-weight:700;color:var(--color-accent)">01</span><h2 style="margin:0;font-size:{{ ly.h2 }};font-weight:600;letter-spacing:-.01em">{{ T.co.s1 }}</h2></div>
+          <div style="display:grid;grid-template-columns:{{ ly.fieldCols }};gap:16px">
+            <label style="grid-column:1 / -1;display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600"><span>{{ T.co.name }} *</span><input class="input" value="{{ fName.v }}" onChange="{{ fName.on }}" autocomplete="name" placeholder="{{ T.co.namePh }}" aria-invalid="{{ fName.bad }}" style="height:52px;font-size:16px;border-color:{{ fName.border }}"><sc-if value="{{ fName.err }}"><span style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:var(--sk-error)"><sk-icon name="alert" size="14"></sk-icon>{{ fName.err }}</span></sc-if></label>
+            <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600"><span>{{ T.co.phone }} *</span><input class="input" type="tel" value="{{ fPhone.v }}" onChange="{{ fPhone.on }}" autocomplete="tel" placeholder="{{ phoneMask }}" aria-invalid="{{ fPhone.bad }}" style="height:52px;font-size:16px;border-color:{{ fPhone.border }};font-variant-numeric:tabular-nums"><sc-if value="{{ fPhone.err }}"><span style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:var(--sk-error)"><sk-icon name="alert" size="14"></sk-icon>{{ fPhone.err }}</span></sc-if></label>
+            <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600"><span>{{ T.co.email }} <span style="font-weight:500;color:var(--sk-grey)">{{ T.co.optional }}</span></span><input class="input" type="email" value="{{ fEmail.v }}" onChange="{{ fEmail.on }}" autocomplete="email" placeholder="name@mail.tm" style="height:52px;font-size:16px"></label>
+          </div>
+        </section>
+        <section style="display:flex;flex-direction:column;gap:18px">
+          <div style="display:flex;align-items:baseline;gap:14px;padding-bottom:12px;border-bottom:2px solid var(--color-divider)"><span style="font-size:13px;font-weight:700;color:var(--color-accent)">02</span><h2 style="margin:0;font-size:{{ ly.h2 }};font-weight:600;letter-spacing:-.01em">{{ T.co.s2 }}</h2></div>
+          <div style="display:grid;grid-template-columns:{{ ly.fieldCols }};gap:16px">
+            <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600">{{ T.co.country }}<select class="input" value="{{ market }}" onChange="{{ onMarket }}" style="height:52px;font-size:16px"><sc-for list="{{ markets }}" as="mk" hint-placeholder-count="2"><option value="{{ mk.v }}" disabled="{{ mk.dis }}">{{ mk.l }}</option></sc-for></select></label>
+            <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600"><span>{{ T.co.region }} *</span><select class="input" value="{{ fRegion.v }}" onChange="{{ fRegion.on }}" aria-invalid="{{ fRegion.bad }}" style="height:52px;font-size:16px;border-color:{{ fRegion.border }}"><option value="">{{ T.co.choose }}</option><sc-for list="{{ regions }}" as="rg" hint-placeholder-count="6"><option value="{{ rg.v }}">{{ rg.l }}</option></sc-for></select><sc-if value="{{ fRegion.err }}"><span style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:var(--sk-error)"><sk-icon name="alert" size="14"></sk-icon>{{ fRegion.err }}</span></sc-if></label>
+          </div>
+          <div role="radiogroup" aria-label="{{ T.co.s2 }}" style="display:flex;flex-direction:column;gap:8px">
+            <sc-for list="{{ deliveries }}" as="dl" hint-placeholder-count="3">
+              <button onClick="{{ dl.onClick }}" role="radio" aria-checked="{{ dl.on }}" style="display:grid;grid-template-columns:20px 1fr auto;gap:14px;align-items:start;padding:16px 18px;border:1px solid {{ dl.border }};background:var(--color-surface);text-align:left;cursor:pointer;font-family:var(--font-body);color:var(--color-text);transition:border-color .2s" style-hover="border-color:var(--color-text)"><span style="width:18px;height:18px;margin-top:2px;border-radius:50%;box-shadow:{{ dl.dot }}"></span><span style="display:flex;flex-direction:column;gap:4px"><span style="font-size:15px;font-weight:600">{{ dl.t }}</span><span style="font-size:13px;line-height:1.45;color:var(--sk-grey)">{{ dl.d }}</span></span><span style="font-size:13px;font-weight:600;color:var(--sk-grey);white-space:nowrap">{{ dl.p }}</span></button>
+            </sc-for>
+          </div>
+          <sc-if value="{{ needsAddress }}" hint-placeholder-val="{{ true }}">
+            <div style="display:grid;grid-template-columns:{{ ly.fieldCols }};gap:16px">
+              <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600"><span>{{ T.co.city }} *</span><input class="input" value="{{ fCity.v }}" onChange="{{ fCity.on }}" placeholder="{{ T.co.cityPh }}" aria-invalid="{{ fCity.bad }}" style="height:52px;font-size:16px;border-color:{{ fCity.border }}"><sc-if value="{{ fCity.err }}"><span style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:var(--sk-error)"><sk-icon name="alert" size="14"></sk-icon>{{ fCity.err }}</span></sc-if></label>
+              <label style="grid-column:1 / -1;display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600"><span>{{ T.co.address }} *</span><input class="input" value="{{ fAddress.v }}" onChange="{{ fAddress.on }}" autocomplete="street-address" placeholder="{{ T.co.addressPh }}" aria-invalid="{{ fAddress.bad }}" style="height:52px;font-size:16px;border-color:{{ fAddress.border }}"><sc-if value="{{ fAddress.err }}"><span style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:var(--sk-error)"><sk-icon name="alert" size="14"></sk-icon>{{ fAddress.err }}</span></sc-if></label>
+            </div>
+          </sc-if>
+          <sc-if value="{{ isPickup }}" hint-placeholder-val="{{ false }}"><div style="display:flex;gap:12px;align-items:flex-start;padding:16px;background:var(--sk-tint);font-size:13px;line-height:1.5"><sk-icon name="store" size="18"></sk-icon><span>{{ T.co.pickupNote }}</span></div></sc-if>
+        </section>
+        <section style="display:flex;flex-direction:column;gap:18px">
+          <div style="display:flex;align-items:baseline;gap:14px;padding-bottom:12px;border-bottom:2px solid var(--color-divider)"><span style="font-size:13px;font-weight:700;color:var(--color-accent)">03</span><h2 style="margin:0;font-size:{{ ly.h2 }};font-weight:600;letter-spacing:-.01em">{{ T.co.s3 }}</h2></div>
+          <div role="radiogroup" aria-label="{{ T.co.s3 }}" style="display:grid;grid-template-columns:{{ ly.payCols }};gap:8px">
+            <sc-for list="{{ pays }}" as="py" hint-placeholder-count="3">
+              <button onClick="{{ py.onClick }}" role="radio" aria-checked="{{ py.on }}" aria-disabled="{{ py.dis }}" style="display:flex;flex-direction:column;gap:12px;align-items:flex-start;padding:16px 18px;border:1px solid {{ py.border }};background:var(--color-surface);text-align:left;cursor:{{ py.cursor }};opacity:{{ py.op }};font-family:var(--font-body);color:var(--color-text)">
+                <span style="display:flex;width:100%;justify-content:space-between;align-items:center"><sk-icon name="{{ py.icon }}" size="22"></sk-icon><span style="width:18px;height:18px;border-radius:50%;box-shadow:{{ py.dot }}"></span></span>
+                <span style="font-size:14px;font-weight:600;line-height:1.3">{{ py.t }}</span><span style="font-size:12px;line-height:1.45;color:var(--sk-grey)">{{ py.d }}</span>
+              </button>
+            </sc-for>
+          </div>
+          <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600">{{ T.co.comment }}<textarea class="input" value="{{ fComment.v }}" onChange="{{ fComment.on }}" placeholder="{{ T.co.commentPh }}" style="min-height:96px;font-size:16px;padding:12px;font-family:var(--font-body)"></textarea></label>
+        </section>
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <button onClick="{{ toggleAgree }}" role="checkbox" aria-checked="{{ agree }}" style="display:flex;gap:12px;align-items:flex-start;padding:4px 0;border:0;background:transparent;text-align:left;font:500 13px/1.5 var(--font-body);color:var(--color-text);cursor:pointer">
+            <span style="width:20px;height:20px;flex:none;display:flex;align-items:center;justify-content:center;border:1.5px solid {{ agreeBorder }};background:{{ agreeBg }};color:var(--color-bg)"><sc-if value="{{ agree }}"><sk-icon name="check" size="14" stroke="3"></sk-icon></sc-if></span>
+            <span>{{ T.co.agree }} <u>{{ T.co.policy }}</u></span>
+          </button>
+          <sc-if value="{{ agreeErr }}"><span style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:var(--sk-error);margin-top:-8px"><sk-icon name="alert" size="14"></sk-icon>{{ T.co.err.agree }}</span></sc-if>
+          <sc-if value="{{ d }}" hint-placeholder-val="{{ true }}">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:16px 20px">
+              <button onClick="{{ submit }}" class="btn btn-primary" style="height:60px;min-width:340px;padding:0 22px;justify-content:space-between;font-size:16px">{{ T.co.confirm }} · {{ total }}<sk-icon name="arrow-right" size="20"></sk-icon></button>
+              <button onClick="{{ fillDemo }}" style="min-height:44px;border:0;background:transparent;padding:0;font:600 13px var(--font-body);color:var(--sk-grey);text-decoration:underline;text-underline-offset:4px;cursor:pointer">{{ T.co.fillDemo }}</button>
+            </div>
+          </sc-if>
+          <sc-if value="{{ nd }}"><button onClick="{{ fillDemo }}" style="align-self:flex-start;min-height:44px;border:0;background:transparent;padding:0;font:600 13px var(--font-body);color:var(--sk-grey);text-decoration:underline;text-underline-offset:4px;cursor:pointer">{{ T.co.fillDemo }}</button></sc-if>
+        </div>
+      </sc-if>
+    </div>
+    <aside style="grid-column:{{ ly.sumCol }};position:{{ ly.sumPos }};top:96px;background:var(--color-surface);padding:{{ ly.sumPad }};display:flex;flex-direction:column;gap:14px">
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:18px;font-weight:600">{{ T.cart.order }}</span><a href="#/cart" onClick="{{ goCart }}" style="font-size:13px;font-weight:600;text-decoration:underline;text-underline-offset:4px">{{ T.cart.edit }}</a></div>
+      <sc-for list="{{ rows }}" as="r" hint-placeholder-count="2">
+        <div style="display:grid;grid-template-columns:56px 1fr auto;gap:14px;align-items:start;padding-bottom:14px;border-bottom:1px solid var(--sk-line)">
+          <div style="position:relative;width:56px;height:75px;background:{{ r.tone }}"><image-slot id="{{ r.img }}" src="{{ r.src }}" shape="rect" placeholder=" " data-mini="1" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></image-slot></div>
+          <div style="display:flex;flex-direction:column;gap:4px;min-width:0"><span style="font-size:13px;font-weight:500;line-height:1.35">{{ r.name }}</span><span style="font-size:12px;color:var(--sk-grey)">{{ r.meta }}</span></div>
+          <span style="font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap">{{ r.total }}</span>
+        </div>
+      </sc-for>
+      <div style="display:flex;justify-content:space-between;font-size:14px"><span style="color:var(--sk-grey)">{{ T.c.goods }}</span><span style="font-variant-numeric:tabular-nums">{{ total }}</span></div>
+      <div style="display:flex;justify-content:space-between;gap:12px;font-size:14px"><span style="color:var(--sk-grey)">{{ deliveryLabel }}</span><span style="white-space:nowrap">{{ deliveryPrice }}</span></div>
+      <div style="display:flex;justify-content:space-between;align-items:baseline;padding-top:14px;border-top:2px solid var(--color-divider)"><span style="font-size:16px;font-weight:600">{{ T.c.total }}</span><span style="font-size:24px;font-weight:700;font-variant-numeric:tabular-nums">{{ total }}</span></div>
+      <span style="font-size:12px;line-height:1.5;color:var(--sk-grey)">{{ T.co.shipNote }} {{ T.co.payLabel }}: {{ payLabel }}.</span>
+    </aside>
+  </div>
+  <sc-if value="{{ stickyBar }}" hint-placeholder-val="{{ false }}">
+    <div style="position:sticky;bottom:0;z-index:6;padding:12px {{ ly.side }} 20px;background:var(--color-bg);border-top:1px solid var(--sk-line);display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><span style="font-size:13px;color:var(--sk-grey)">{{ countLabel }} · {{ T.co.s2 }} {{ deliveryPrice }}</span><span style="font-size:18px;font-weight:700;font-variant-numeric:tabular-nums">{{ total }}</span></div>
+      <button onClick="{{ submit }}" class="btn btn-primary" style="height:52px;padding:0 18px;justify-content:space-between;font-size:14px">{{ T.co.confirm }}<sk-icon name="arrow-right" size="18"></sk-icon></button>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:1600},&quot;variant&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;desktop&quot;,&quot;tablet&quot;,&quot;mobile&quot;],&quot;default&quot;:&quot;desktop&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;demo&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;&quot;,&quot;errors&quot;],&quot;default&quot;:&quot;&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;onNav&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;(route:string)=&gt;void&quot;}}">
+class Component extends DCLogic {
+  state = { tried: false };
+  componentDidMount() { const go = () => { if (window.SKOS && SKOS.ready()) { this.u = SKOS.subscribe(() => this.forceUpdate()); this.forceUpdate(); } else this.t = setTimeout(go, 40); }; go(); }
+  componentWillUnmount() { clearTimeout(this.t); this.u && this.u(); }
+  renderVals() {
+    const v = this.props.variant || 'desktop', d = v === 'desktop', tb = v === 'tablet';
+    if (!window.SKOS || !SKOS.ready()) return { d, nd: !d, T: { co: { err: {} }, c: {}, cart: {} }, ly: {}, rows: [], deliveries: [], pays: [], regions: [], markets: [] };
+    const T = SKOS.t(), M = SKOS.market(), demo = this.props.demo || '';
+    const nav = (r) => (e) => { e && e.preventDefault && e.preventDefault(); this.props.onNav ? this.props.onNav(r) : SKOS.go(r); };
+    const DEF = { name: '', phone: M.phone.prefix + ' ', email: '', region: '', city: '', address: '', comment: '', delivery: M.delivery[0].id, pay: M.payment.find((p) => p.enabled).id, agree: false };
+    const F = Object.assign({}, DEF, SKOS.state.coDraft || {});
+    if (!M.delivery.find((x) => x.id === F.delivery)) F.delivery = DEF.delivery;
+    const setF = (patch) => SKOS.set((s) => ({ coDraft: Object.assign({}, F, patch) }));
+    const del = M.delivery.find((x) => x.id === F.delivery), needsAddress = del.address;
+    const tried = this.state.tried || demo === 'errors';
+    const err = (k) => (tried ? bad(k) : '');
+    const bad = (k) => {
+      const val = (F[k] || '').trim();
+      if (k === 'name' && val.length < 2) return T.co.err.name;
+      if (k === 'phone' && val.replace(/\D/g, '').length < M.phone.digits) return T.co.err.phone(M.phone.mask);
+      if (k === 'region' && !val) return T.co.err.region;
+      if (k === 'city' && needsAddress && !val) return T.co.err.city;
+      if (k === 'address' && needsAddress && !val) return T.co.err.address;
+      return '';
+    };
+    const field = (k) => ({ v: F[k], err: err(k), bad: !!err(k), border: err(k) ? 'var(--sk-error)' : 'var(--color-divider)', on: (e) => setF({ [k]: e.target.value }) });
+    const errs = ['name', 'phone', 'region', 'city', 'address'].filter((k) => err(k));
+    const agreeErr = tried && !F.agree;
+    const items = SKOS.checkoutItems();
+    const total = SKOS.sum(items);
+    const ly = d ? { cols: 'repeat(12,minmax(0,1fr))', formCol: '1 / span 7', sumCol: '9 / -1', sumPos: 'sticky', pad: '40px 48px 112px', gap: '40px', h1: '48px', h2: '22px', fieldCols: '1fr 1fr', payCols: 'repeat(3,1fr)', sumPad: '28px', side: '48px' }
+      : tb ? { cols: 'minmax(0,1fr)', formCol: 'auto', sumCol: 'auto', sumPos: 'static', pad: '24px 32px 40px', gap: '32px', h1: '40px', h2: '20px', fieldCols: '1fr 1fr', payCols: 'repeat(3,1fr)', sumPad: '24px', side: '32px' }
+      : { cols: 'minmax(0,1fr)', formCol: 'auto', sumCol: 'auto', sumPos: 'static', pad: '16px 16px 32px', gap: '28px', h1: '30px', h2: '18px', fieldCols: '1fr', payCols: '1fr', sumPad: '20px', side: '16px' };
+    const submit = () => {
+      const ok = !['name', 'phone', 'region', 'city', 'address'].some((k) => bad(k)) && F.agree;
+      this.setState({ tried: true });
+      if (ok && items.length) { SKOS.placeOrder({ name: F.name, phone: F.phone, region: F.region, city: F.city, address: F.address, delivery: F.delivery, pay: F.pay, comment: F.comment }); this.setState({ tried: false }); SKOS.set({ coDraft: null }); nav('/success')(); }
+    };
+    return {
+      T, d, nd: !d, ly,
+      isEmpty: !items.length, hasItems: items.length > 0, isBuyNow: !!SKOS.state.buyNow, stickyBar: !d && items.length > 0,
+      allCart: () => SKOS.clearBuyNow(), goCart: nav('/cart'), goCatalog: nav('/catalog'),
+      hasErrors: errs.length > 0 || agreeErr, errBanner: T.co.errBanner(errs.length + (agreeErr ? 1 : 0)),
+      fName: field('name'), fPhone: field('phone'), fEmail: field('email'), fRegion: field('region'), fCity: field('city'), fAddress: field('address'), fComment: field('comment'),
+      phoneMask: M.phone.mask,
+      market: SKOS.state.market, onMarket: (e) => { const mk = SKOS.MARKETS[e.target.value]; if (mk && mk.enabled) SKOS.set({ market: mk.code }); },
+      markets: Object.values(SKOS.MARKETS).map((mk) => ({ v: mk.code, l: T.countries[mk.code] + (mk.enabled ? '' : ' — ' + T.co.soon), dis: !mk.enabled })),
+      regions: M.regions.map((r) => ({ v: r, l: T.regions[r] })),
+      deliveries: M.delivery.map((x) => { const on = F.delivery === x.id; return { t: T.del[x.id][0], d: T.del[x.id][1], p: x.price === 0 ? T.co.free : T.co.byTariff, on, border: on ? 'var(--color-text)' : 'var(--sk-line)', dot: on ? 'inset 0 0 0 5px var(--color-accent)' : 'inset 0 0 0 1.5px rgba(32,37,34,.45)', onClick: () => setF({ delivery: x.id }) }; }),
+      needsAddress, isPickup: !needsAddress,
+      pays: M.payment.map((x) => { const on = F.pay === x.id; return { t: T.pay[x.id][0], d: T.pay[x.id][1], icon: x.id === 'cash' ? 'cash' : x.id === 'online' ? 'lock' : 'card', dis: !x.enabled, on, op: x.enabled ? 1 : 0.55, cursor: x.enabled ? 'pointer' : 'not-allowed', border: on ? 'var(--color-text)' : 'var(--sk-line)', dot: on ? 'inset 0 0 0 5px var(--color-accent)' : 'inset 0 0 0 1.5px rgba(32,37,34,.45)', onClick: () => x.enabled && setF({ pay: x.id }) }; }),
+      agree: F.agree, toggleAgree: () => setF({ agree: !F.agree }), agreeBg: F.agree ? 'var(--color-accent)' : 'transparent', agreeBorder: agreeErr ? 'var(--sk-error)' : F.agree ? 'var(--color-accent)' : 'rgba(32,37,34,.45)', agreeErr,
+      submit, fillDemo: () => setF({ name: T.co.namePh, phone: M.phone.prefix + ' 65 12 34 56', region: M.regions[0], city: T.regions[M.regions[0]], address: T.co.addrDemo, agree: true }),
+      rows: items.map((it) => { const p = SKOS.byId[it.pid]; return { name: SKOS.name(p), tone: p.tone, img: p.id + '-a', src: SKOS.photo(p.photos[0]), meta: SKOS.colorName(it.color) + ' · ' + SKOS.sizeLabel(it.size) + ' · ' + it.qty + ' × ' + SKOS.price(p), total: SKOS.fmt(SKOS.priceOf(p) * it.qty) }; }),
+      total: SKOS.fmt(total), countLabel: T.c.items(items.reduce((a, b) => a + b.qty, 0)),
+      deliveryLabel: T.del[F.delivery][0], deliveryPrice: del.price === 0 ? T.co.free : T.co.byTariff, payLabel: T.pay[F.pay][0]
+    };
+  }
+}
+</script>
+</body>
+</html>

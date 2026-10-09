@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300..800&display=swap">
+<link rel="stylesheet" href="_ds/modernist-272e5b61-69e7-4222-8480-ed1036f9b7dd/styles.css">
+<link rel="stylesheet" href="skos-tokens.css">
+<script src="_ds/modernist-272e5b61-69e7-4222-8480-ed1036f9b7dd/_ds_bundle.js"></script>
+<script src="skos-core.js"></script>
+<script src="skos-i18n.js"></script>
+<script src="skos-icons.js"></script>
+<script src="image-slot.js"></script>
+</helmet>
+<div style="font-family:var(--font-body);color:var(--color-text);background:var(--color-bg)">
+  <div style="padding:{{ ly.headPad }};display:flex;align-items:flex-end;justify-content:space-between;gap:16px;border-bottom:{{ ly.headBorder }}">
+    <h1 style="margin:0;font-size:{{ ly.h1 }};line-height:1;font-weight:500;letter-spacing:-.04em">{{ T.cart.title }}</h1>
+    <span style="font-size:14px;color:var(--sk-grey);padding-bottom:4px">{{ countLabel }}</span>
+  </div>
+  <div style="display:grid;grid-template-columns:{{ ly.cols }};column-gap:24px;row-gap:32px;padding:{{ ly.bodyPad }};align-items:start">
+    <div style="grid-column:{{ ly.listCol }};min-width:0">
+      <sc-if value="{{ isEmpty }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;flex-direction:column;align-items:flex-start;gap:18px;padding:40px 0;border-top:{{ ly.emptyBorder }};animation:sk-rise .4s ease">
+          <sk-icon name="bag" size="36" stroke="1.25"></sk-icon>
+          <span style="font-size:{{ ly.emptyH }};font-weight:500;letter-spacing:-.03em;line-height:1.15">{{ T.cart.emptyT }}</span>
+          <span style="font-size:15px;line-height:1.6;color:var(--sk-grey);max-width:440px">{{ T.cart.emptyD }}</span>
+          <div style="display:flex;flex-wrap:wrap;gap:8px"><button onClick="{{ goCatalog }}" class="btn btn-primary" style="height:52px;min-width:240px;padding:0 20px;justify-content:space-between;font-size:14px">{{ T.c.toCatalog }}<sk-icon name="arrow-right" size="18"></sk-icon></button><button onClick="{{ goFavs }}" class="btn btn-secondary" style="height:52px;padding:0 20px;font-size:14px">{{ T.nav.favs }}</button></div>
+        </div>
+      </sc-if>
+      <sc-if value="{{ hasItems }}" hint-placeholder-val="{{ true }}">
+        <sc-if value="{{ d }}" hint-placeholder-val="{{ true }}">
+          <div style="display:grid;grid-template-columns:120px minmax(0,1fr) 140px 120px 120px;column-gap:24px;padding:0 0 12px;border-bottom:2px solid var(--color-divider);font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--sk-grey)"><sc-for list="{{ T.cart.cols }}" as="h" hint-placeholder-count="5"><span>{{ h }}</span></sc-for></div>
+        </sc-if>
+        <sc-for list="{{ rows }}" as="r" hint-placeholder-count="2">
+          <div style="display:grid;grid-template-columns:{{ ly.rowCols }};column-gap:{{ ly.rowGap }};padding:{{ ly.rowPad }};border-bottom:1px solid var(--sk-line);align-items:start;animation:sk-rise .35s ease">
+            <a href="{{ r.href }}" onClick="{{ r.open }}" style="position:relative;width:{{ ly.imgW }};height:{{ ly.imgH }};background:{{ r.tone }}"><image-slot id="{{ r.img }}" src="{{ r.src }}" shape="rect" placeholder=" " data-mini="1" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></image-slot></a>
+            <div style="display:flex;flex-direction:column;gap:8px;min-height:{{ ly.imgH }};min-width:0">
+              <div style="display:flex;justify-content:space-between;gap:8px"><a href="{{ r.href }}" onClick="{{ r.open }}" style="font-size:{{ ly.nameSize }};font-weight:500;line-height:1.35">{{ r.name }}</a><sc-if value="{{ nd }}"><span style="font-size:14px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums">{{ r.total }}</span></sc-if></div>
+              <span style="font-size:13px;color:var(--sk-grey)">{{ T.c.color }}: {{ r.color }}</span>
+              <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--sk-grey)">{{ T.c.size }}:
+                <select value="{{ r.size }}" onChange="{{ r.onSize }}" aria-label="{{ T.c.size }}" style="height:36px;padding:0 8px;border:1px solid var(--sk-line);background:var(--color-surface);font:600 13px var(--font-body);color:var(--color-text)"><sc-for list="{{ r.sizes }}" as="o" hint-placeholder-count="4"><option value="{{ o.v }}" disabled="{{ o.dis }}">{{ o.l }}</option></sc-for></select>
+              </label>
+              <span style="display:flex;align-items:center;gap:6px;font-size:12px;color:{{ r.stockColor }}"><span style="width:6px;height:6px;background:{{ r.stockDot }}"></span>{{ r.stock }}</span>
+              <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-top:auto">
+                <sc-if value="{{ nd }}">
+                  <div style="display:flex;align-items:center;border:1px solid var(--sk-line)"><button onClick="{{ r.dec }}" disabled="{{ r.min }}" aria-label="{{ T.cart.dec }}" style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;border:0;background:transparent;color:var(--color-text);cursor:pointer"><sk-icon name="minus" size="16"></sk-icon></button><span style="width:28px;text-align:center;font-size:14px;font-weight:600">{{ r.qty }}</span><button onClick="{{ r.inc }}" disabled="{{ r.max }}" aria-label="{{ T.cart.inc }}" style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;border:0;background:transparent;color:var(--color-text);cursor:pointer"><sk-icon name="plus" size="16"></sk-icon></button></div>
+                </sc-if>
+                <div style="display:flex;gap:16px">
+                  <button onClick="{{ r.fav }}" aria-pressed="{{ r.isFav }}" style="display:flex;align-items:center;gap:6px;min-height:44px;border:0;background:transparent;padding:0;font:500 13px var(--font-body);color:{{ r.favColor }};cursor:pointer" style-hover="color:var(--color-text)"><sk-icon name="heart" size="16" fill="{{ r.favFill }}"></sk-icon><sc-if value="{{ d }}">{{ r.favLabel }}</sc-if></button>
+                  <button onClick="{{ r.remove }}" aria-label="{{ T.c.remove }}" style="display:flex;align-items:center;gap:6px;min-height:44px;border:0;background:transparent;padding:0;font:500 13px var(--font-body);color:var(--sk-grey);cursor:pointer" style-hover="color:var(--color-text)"><sk-icon name="trash" size="16"></sk-icon><sc-if value="{{ d }}">{{ T.c.remove }}</sc-if></button>
+                </div>
+              </div>
+              <sc-if value="{{ r.maxNote }}"><span style="font-size:12px;color:var(--sk-sand-deep)">{{ T.cart.max }}</span></sc-if>
+            </div>
+            <sc-if value="{{ d }}">
+              <div style="display:flex;align-items:center;border:1px solid var(--sk-line);width:fit-content"><button onClick="{{ r.dec }}" disabled="{{ r.min }}" aria-label="{{ T.cart.dec }}" style="width:40px;height:40px;display:flex;align-items:center;justify-content:center;border:0;background:transparent;cursor:pointer;color:var(--color-text)"><sk-icon name="minus" size="16"></sk-icon></button><span style="width:36px;text-align:center;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums">{{ r.qty }}</span><button onClick="{{ r.inc }}" disabled="{{ r.max }}" aria-label="{{ T.cart.inc }}" style="width:40px;height:40px;display:flex;align-items:center;justify-content:center;border:0;background:transparent;cursor:pointer;color:var(--color-text)"><sk-icon name="plus" size="16"></sk-icon></button></div>
+              <span style="font-size:15px;line-height:40px;font-variant-numeric:tabular-nums;color:var(--sk-grey)">{{ r.price }}</span>
+              <span style="font-size:16px;line-height:40px;font-weight:700;font-variant-numeric:tabular-nums">{{ r.total }}</span>
+            </sc-if>
+          </div>
+        </sc-for>
+        <a href="#/catalog" onClick="{{ goCatalog }}" style="display:inline-flex;align-items:center;gap:8px;margin-top:20px;min-height:44px;font-size:14px;font-weight:600"><sk-icon name="arrow-left" size="16"></sk-icon>{{ T.c.continue }}</a>
+      </sc-if>
+    </div>
+    <aside style="grid-column:{{ ly.sumCol }};position:{{ ly.sumPos }};top:96px;background:var(--color-surface);padding:{{ ly.sumPad }};display:flex;flex-direction:column;gap:14px">
+      <span style="font-size:20px;font-weight:600;letter-spacing:-.01em">{{ T.cart.order }}</span>
+      <div style="display:flex;justify-content:space-between;font-size:14px"><span style="color:var(--sk-grey)">{{ T.c.goods }} ({{ count }})</span><span style="font-variant-numeric:tabular-nums">{{ subtotal }}</span></div>
+      <div style="display:flex;justify-content:space-between;font-size:14px"><span style="color:var(--sk-grey)">{{ T.co.s2 }}</span><span>{{ T.cart.shipLater }}</span></div>
+      <div style="display:flex;justify-content:space-between;align-items:baseline;padding-top:14px;border-top:2px solid var(--color-divider)"><span style="font-size:16px;font-weight:600">{{ T.c.total }}</span><span style="font-size:26px;font-weight:700;font-variant-numeric:tabular-nums">{{ subtotal }}</span></div>
+      <button onClick="{{ toCheckout }}" disabled="{{ isEmpty }}" class="btn btn-primary" style="height:56px;padding:0 20px;justify-content:space-between;font-size:15px;margin-top:6px">{{ T.cart.checkout }}<sk-icon name="arrow-right" size="20"></sk-icon></button>
+      <div style="display:flex;gap:10px;align-items:flex-start;font-size:12px;line-height:1.5;color:var(--sk-grey)"><sk-icon name="info" size="16"></sk-icon><span>{{ T.cart.note }}</span></div>
+    </aside>
+  </div>
+  <div style="padding:0 {{ ly.pad }} {{ ly.secB }}">
+    <div style="border-top:2px solid var(--color-divider);padding-top:28px;margin-bottom:24px"><h2 style="margin:0;font-size:{{ ly.h2 }};line-height:1.1;font-weight:500;letter-spacing:-.03em">{{ T.cart.recs }}</h2></div>
+    <div style="display:grid;grid-template-columns:repeat({{ ly.recCols }},minmax(0,1fr));gap:28px 16px"><sc-for list="{{ recs }}" as="pid" hint-placeholder-count="4"><dc-import name="ProductCard" pid="{{ pid }}" quick="{{ d }}" small="{{ m }}" on-open="{{ openP }}" hint-size="100%,420px"></dc-import></sc-for></div>
+  </div>
+  <sc-if value="{{ stickyBar }}" hint-placeholder-val="{{ false }}">
+    <div style="position:sticky;bottom:0;z-index:6;padding:12px {{ ly.pad }} 20px;background:var(--color-bg);border-top:1px solid var(--sk-line);display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:14px;font-weight:600">{{ T.c.total }} · {{ countLabel }}</span><span style="font-size:20px;font-weight:700;font-variant-numeric:tabular-nums">{{ subtotal }}</span></div>
+      <button onClick="{{ toCheckout }}" class="btn btn-primary" style="height:52px;padding:0 18px;justify-content:space-between;font-size:14px">{{ T.cart.checkout }}<sk-icon name="arrow-right" size="18"></sk-icon></button>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:1200},&quot;variant&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;desktop&quot;,&quot;tablet&quot;,&quot;mobile&quot;],&quot;default&quot;:&quot;desktop&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;onNav&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;(route:string)=&gt;void&quot;}}">
+class Component extends DCLogic {
+  componentDidMount() { const go = () => { if (window.SKOS && SKOS.ready()) { this.u = SKOS.subscribe(() => this.forceUpdate()); this.forceUpdate(); } else this.t = setTimeout(go, 40); }; go(); }
+  componentWillUnmount() { clearTimeout(this.t); this.u && this.u(); }
+  renderVals() {
+    const v = this.props.variant || 'desktop', d = v === 'desktop', tb = v === 'tablet', m = v === 'mobile';
+    if (!window.SKOS || !SKOS.ready()) return { d, nd: !d, T: { cart: { cols: [] }, c: {}, co: {}, nav: {} }, ly: {}, rows: [], recs: [] };
+    const T = SKOS.t(), cart = SKOS.state.cart;
+    const nav = (r) => (e) => { e && e.preventDefault && e.preventDefault(); this.props.onNav ? this.props.onNav(r) : SKOS.go(r); };
+    const inCart = cart.map((c) => c.pid);
+    const ly = d ? { pad: '48px', headPad: '40px 48px 0', headBorder: '0', h1: '56px', cols: 'repeat(12,minmax(0,1fr))', listCol: '1 / span 8', sumCol: '9 / -1', sumPos: 'sticky', sumPad: '32px', bodyPad: '32px 48px 96px', rowCols: '120px minmax(0,1fr) 140px 120px 120px', rowGap: '24px', rowPad: '24px 0', imgW: '120px', imgH: '160px', nameSize: '16px', emptyBorder: '2px solid var(--color-divider)', emptyH: '32px', h2: '32px', recCols: 4, secB: '96px' }
+      : { pad: tb ? '32px' : '16px', headPad: tb ? '32px 32px 16px' : '20px 16px 14px', headBorder: '2px solid var(--color-divider)', h1: tb ? '44px' : '32px', cols: 'minmax(0,1fr)', listCol: 'auto', sumCol: 'auto', sumPos: 'static', sumPad: tb ? '28px' : '20px', bodyPad: tb ? '0 32px 56px' : '0 16px 40px', rowCols: tb ? '120px minmax(0,1fr)' : '96px minmax(0,1fr)', rowGap: '14px', rowPad: '18px 0', imgW: tb ? '120px' : '96px', imgH: tb ? '160px' : '128px', nameSize: '14px', emptyBorder: '0', emptyH: '24px', h2: '26px', recCols: tb ? 4 : 2, secB: '40px' };
+    return {
+      T, d, nd: !d, m, ly,
+      isEmpty: !cart.length, hasItems: cart.length > 0, stickyBar: !d && cart.length > 0,
+      count: SKOS.cartCount(), countLabel: T.c.items(SKOS.cartCount()), subtotal: SKOS.fmt(SKOS.sum()),
+      goCatalog: nav('/catalog'), goFavs: nav('/favorites'), openP: (pid) => nav('/product/' + pid)(),
+      toCheckout: () => { SKOS.clearBuyNow(); nav('/checkout')(); },
+      rows: cart.map((it, i) => {
+        const p = SKOS.byId[it.pid], max = p.stock[it.size] || 0, tone = SKOS.stockTone(p, it.size), fav = SKOS.isFav(p.id);
+        return {
+          name: SKOS.name(p), tone: p.tone, img: p.id + '-a', src: SKOS.photo(p.photos[0]), href: '#/product/' + p.id, open: nav('/product/' + p.id),
+          color: SKOS.colorName(it.color), size: it.size, qty: it.qty, min: it.qty <= 1, max: it.qty >= max, maxNote: it.qty >= max && max > 0 && max <= 3,
+          price: SKOS.price(p), total: SKOS.fmt(SKOS.priceOf(p) * it.qty),
+          sizes: p.sizes.map((s) => ({ v: s, l: SKOS.sizeLabel(s) + (p.stock[s] ? '' : ' — ' + T.c.out.toLowerCase()), dis: !p.stock[s] })),
+          stock: SKOS.stockText(p, it.size), stockColor: tone === 'low' ? 'var(--sk-sand-deep)' : 'var(--sk-grey)', stockDot: tone === 'low' ? 'var(--sk-sand)' : tone === 'out' ? 'var(--sk-muted)' : 'var(--color-accent)',
+          onSize: (e) => SKOS.setSize(i, e.target.value), inc: () => SKOS.setQty(i, it.qty + 1), dec: () => SKOS.setQty(i, it.qty - 1), remove: () => SKOS.removeAt(i),
+          isFav: fav, fav: () => SKOS.toggleFav(p.id), favFill: fav ? 'currentColor' : 'none', favColor: fav ? 'var(--color-accent)' : 'var(--sk-grey)', favLabel: fav ? T.c.favRemove : T.c.favAdd
+        };
+      }),
+      recs: SKOS.products.filter((p) => !inCart.includes(p.id) && p.status !== 'out').sort((a, b) => a.pop - b.pop).slice(0, 4).map((p) => p.id)
+    };
+  }
+}
+</script>
+</body>
+</html>

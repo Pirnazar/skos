@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300..800&display=swap">
+<link rel="stylesheet" href="_ds/modernist-272e5b61-69e7-4222-8480-ed1036f9b7dd/styles.css">
+<link rel="stylesheet" href="skos-tokens.css">
+<script src="_ds/modernist-272e5b61-69e7-4222-8480-ed1036f9b7dd/_ds_bundle.js"></script>
+<script src="skos-core.js"></script>
+<script src="skos-i18n.js"></script>
+<script src="skos-icons.js"></script>
+<script src="image-slot.js"></script>
+</helmet>
+<div style="font-family:var(--font-body);color:var(--color-text);background:var(--color-bg)">
+  <nav aria-label="breadcrumbs" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:{{ ly.crumbPad }};font-size:13px;color:var(--sk-grey)">
+    <a href="#/home" onClick="{{ goHome }}" style="display:inline-flex;align-items:center;min-height:44px">{{ T.nav.home }}</a><sk-icon name="chevron-right" size="14"></sk-icon>
+    <a href="#/catalog" onClick="{{ goCatalog }}" style="display:inline-flex;align-items:center;min-height:44px">{{ T.nav.catalog }}</a><sk-icon name="chevron-right" size="14"></sk-icon>
+    <a href="{{ catHref }}" onClick="{{ goCat }}" style="display:inline-flex;align-items:center;min-height:44px">{{ catName }}</a>
+    <sc-if value="{{ d }}"><sk-icon name="chevron-right" size="14"></sk-icon><span style="color:var(--color-text)">{{ name }}</span></sc-if>
+  </nav>
+  <div style="display:grid;grid-template-columns:{{ ly.mainCols }};column-gap:24px;row-gap:24px;padding:{{ ly.mainPad }};align-items:start">
+    <sc-if value="{{ d }}" hint-placeholder-val="{{ true }}">
+      <div style="grid-column:1 / span 7;display:grid;grid-template-columns:80px minmax(0,1fr);gap:16px">
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <sc-for list="{{ views }}" as="v" hint-placeholder-count="5">
+            <button onClick="{{ v.onClick }}" aria-label="{{ v.label }}" aria-current="{{ v.on }}" style="position:relative;width:80px;height:107px;padding:0;border:0;background:{{ tone }};cursor:pointer;outline:{{ v.outline }};outline-offset:2px;color:rgba(32,37,34,.35)"><image-slot id="{{ v.img }}" src="{{ v.src }}" shape="rect" placeholder=" " data-mini="1" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></image-slot></button>
+          </sc-for>
+        </div>
+        <div style="position:relative;aspect-ratio:4/5;background:{{ tone }};color:rgba(32,37,34,.45);overflow:hidden">
+          <div style="position:absolute;inset:0;animation:{{ imgAnim }}"><image-slot id="{{ mainImg }}" src="{{ mainSrc }}" shape="rect" placeholder="{{ mainPh }}" style="position:absolute;inset:0;width:100%;height:100%"></image-slot></div>
+          <div style="position:absolute;left:16px;bottom:16px;display:flex;gap:8px;pointer-events:none"><span style="font-size:12px;font-weight:700;padding:6px 8px;background:var(--color-bg);font-variant-numeric:tabular-nums">{{ counter }}</span><span style="font-size:12px;font-weight:600;padding:6px 8px;background:var(--color-bg)">{{ viewLabel }}</span></div>
+          <div style="position:absolute;right:16px;bottom:16px;display:flex;gap:4px">
+            <button onClick="{{ prevImg }}" aria-label="{{ T.pdp.prev }}" style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;border:0;background:var(--color-bg);color:var(--color-text);cursor:pointer" style-hover="background:var(--color-text);color:var(--color-bg)"><sk-icon name="arrow-left" size="18"></sk-icon></button>
+            <button onClick="{{ nextImg }}" aria-label="{{ T.pdp.next }}" style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;border:0;background:var(--color-bg);color:var(--color-text);cursor:pointer" style-hover="background:var(--color-text);color:var(--color-bg)"><sk-icon name="arrow-right" size="18"></sk-icon></button>
+            <button onClick="{{ openZoom }}" aria-label="{{ T.pdp.zoom }}" style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;border:0;background:var(--color-bg);color:var(--color-text);cursor:pointer" style-hover="background:var(--color-text);color:var(--color-bg)"><sk-icon name="zoom-in" size="18"></sk-icon></button>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+    <sc-if value="{{ nd }}" hint-placeholder-val="{{ false }}">
+      <div style="position:relative;margin:{{ ly.galMargin }}">
+        <div onScroll="{{ onGalleryScroll }}" style="display:flex;gap:{{ ly.galGap }};overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none">
+          <sc-for list="{{ views }}" as="v" hint-placeholder-count="3"><div style="flex:none;width:{{ ly.galW }};aspect-ratio:4/5;position:relative;scroll-snap-align:start;background:{{ tone }};color:rgba(32,37,34,.45)"><image-slot id="{{ v.img }}" src="{{ v.src }}" shape="rect" placeholder="{{ v.label }}" style="position:absolute;inset:0;width:100%;height:100%"></image-slot></div></sc-for>
+        </div>
+        <div style="position:absolute;left:16px;right:16px;bottom:14px;display:flex;gap:4px;pointer-events:none"><sc-for list="{{ dots }}" as="dt" hint-placeholder-count="3"><span style="flex:1;height:2px;background:{{ dt.bg }};transition:background .3s"></span></sc-for></div>
+        <button onClick="{{ toggleFav }}" aria-label="{{ favLabel }}" aria-pressed="{{ fav }}" style="position:absolute;top:8px;right:8px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border:0;background:var(--color-bg);color:{{ favColor }};cursor:pointer"><sk-icon name="heart" size="22" fill="{{ favFill }}"></sk-icon></button>
+      </div>
+    </sc-if>
+
+    <div style="grid-column:{{ ly.infoCol }};position:{{ ly.infoPos }};top:96px;padding:0 {{ ly.infoPad }};display:flex;flex-direction:column;gap:{{ ly.infoGap }};max-width:{{ ly.infoMax }}">
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div style="display:flex;align-items:center;gap:12px"><sc-if value="{{ isNew }}"><span style="font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:5px 8px;background:var(--color-text);color:var(--color-bg)">{{ T.c.new }}</span></sc-if><span style="font-size:12px;color:var(--sk-grey)">{{ article }}</span></div>
+        <h1 style="margin:0;font-size:{{ ly.h1 }};line-height:1.15;font-weight:500;letter-spacing:-.03em">{{ name }}</h1>
+        <span style="font-size:{{ ly.price }};font-weight:700;font-variant-numeric:tabular-nums">{{ price }}</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px;padding-top:22px;border-top:2px solid var(--color-divider)">
+        <span style="font-size:13px"><span style="color:var(--sk-grey)">{{ T.c.color }}:</span> <b>{{ colorName }}</b></span>
+        <div role="radiogroup" aria-label="{{ T.c.color }}" style="display:flex;gap:10px"><sc-for list="{{ colors }}" as="c" hint-placeholder-count="3"><button onClick="{{ c.onClick }}" role="radio" aria-label="{{ c.name }}" aria-checked="{{ c.on }}" style="width:44px;height:44px;padding:0;border:0;background:{{ c.hex }};box-shadow:inset 0 0 0 1px rgba(32,37,34,.2);outline:{{ c.outline }};outline-offset:3px;cursor:pointer"></button></sc-for></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px;animation:{{ sizeAnim }}">
+        <div style="display:flex;align-items:center;justify-content:space-between"><span style="font-size:13px"><span style="color:var(--sk-grey)">{{ T.c.size }}:</span> <b>{{ sizeName }}</b></span><button onClick="{{ openChart }}" style="display:flex;align-items:center;gap:6px;height:44px;border:0;background:transparent;padding:0;font:600 13px var(--font-body);color:var(--color-text);text-decoration:underline;text-underline-offset:4px;cursor:pointer"><sk-icon name="ruler" size="16"></sk-icon>{{ T.c.sizeChart }}</button></div>
+        <div role="radiogroup" aria-label="{{ T.c.size }}" style="display:grid;grid-template-columns:repeat({{ ly.sizeCols }},1fr);gap:6px">
+          <sc-for list="{{ sizes }}" as="s" hint-placeholder-count="5">
+            <button onClick="{{ s.onClick }}" role="radio" aria-checked="{{ s.on }}" aria-label="{{ s.aria }}" style="position:relative;height:52px;border:1px solid {{ s.border }};background:{{ s.bg }};color:{{ s.fg }};font:600 14px var(--font-body);cursor:pointer;transition:background .15s,color .15s" style-hover="border-color:var(--color-text)"><span style="text-decoration:{{ s.deco }}">{{ s.label }}</span><sc-if value="{{ s.out }}"><span style="position:absolute;left:0;right:0;bottom:3px;font-size:9px;font-weight:600;color:var(--sk-grey)">{{ T.c.notify }}</span></sc-if></button>
+          </sc-for>
+        </div>
+        <sc-if value="{{ sizeErr }}" hint-placeholder-val="{{ false }}"><span role="alert" style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--sk-error)"><sk-icon name="alert" size="16"></sk-icon>{{ T.pdp.sizeErr }}</span></sc-if>
+        <span style="font-size:12px;color:var(--sk-grey)">{{ T.pdp.fit }}</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:500;color:{{ stockColor }}"><span style="width:8px;height:8px;background:{{ stockDot }}"></span>{{ stockText }}</div>
+      <sc-if value="{{ d }}" hint-placeholder-val="{{ true }}">
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div style="display:grid;grid-template-columns:1fr 56px;gap:8px">
+            <button onClick="{{ addToCart }}" disabled="{{ isOut }}" class="btn btn-primary" style="height:56px;padding:0 20px;justify-content:space-between;font-size:15px;background:{{ addBg }}">{{ addLabel }}<sk-icon name="{{ addIcon }}" size="20"></sk-icon></button>
+            <button onClick="{{ toggleFav }}" aria-label="{{ favLabel }}" aria-pressed="{{ fav }}" class="btn btn-secondary" style="height:56px;width:56px;padding:0;justify-content:center;color:{{ favColor }}"><sk-icon name="heart" size="22" fill="{{ favFill }}"></sk-icon></button>
+          </div>
+          <button onClick="{{ buyNow }}" disabled="{{ isOut }}" class="btn btn-secondary" style="height:56px;padding:0 20px;justify-content:space-between;font-size:15px">{{ T.c.buyNow }}<sk-icon name="arrow-right" size="20"></sk-icon></button>
+          <span style="font-size:12px;color:var(--sk-grey)">{{ T.pdp.buyHint }}</span>
+        </div>
+      </sc-if>
+      <sc-if value="{{ nd }}" hint-placeholder-val="{{ false }}"><button onClick="{{ buyNow }}" disabled="{{ isOut }}" class="btn btn-secondary" style="height:52px;padding:0 18px;justify-content:space-between;font-size:14px">{{ T.c.buyNow }}<sk-icon name="arrow-right" size="18"></sk-icon></button></sc-if>
+      <div style="display:flex;flex-direction:column;gap:12px;padding:18px 20px;background:var(--color-surface)">
+        <div style="display:flex;gap:12px;align-items:flex-start;font-size:13px;line-height:1.5"><sk-icon name="truck" size="18"></sk-icon><span><b>{{ T.pdp.delT }}</b> <span style="color:var(--sk-grey)">{{ T.pdp.delD }}</span></span></div>
+        <div style="display:flex;gap:12px;align-items:flex-start;font-size:13px;line-height:1.5"><sk-icon name="return" size="18"></sk-icon><span><b>{{ T.pdp.retT }}</b> <span style="color:var(--sk-grey)">{{ T.pdp.retD }}</span></span></div>
+      </div>
+      <div style="display:flex;flex-direction:column;border-bottom:1px solid var(--sk-line)">
+        <sc-for list="{{ accs }}" as="a" hint-placeholder-count="4">
+          <div style="border-top:1px solid var(--sk-line)">
+            <button onClick="{{ a.toggle }}" aria-expanded="{{ a.open }}" style="display:flex;align-items:center;justify-content:space-between;width:100%;height:58px;padding:0;border:0;background:transparent;font:600 15px var(--font-body);color:var(--color-text);cursor:pointer">{{ a.title }}<sk-icon name="{{ a.icon }}" size="18"></sk-icon></button>
+            <sc-if value="{{ a.open }}" hint-placeholder-val="{{ false }}">
+              <div style="padding:0 0 20px;display:flex;flex-direction:column;gap:8px;animation:sk-drop .25s ease">
+                <sc-if value="{{ a.text }}"><p style="margin:0;font-size:14px;line-height:1.65;color:var(--sk-grey)">{{ a.text }}</p></sc-if>
+                <sc-for list="{{ a.rows }}" as="r" hint-placeholder-count="0"><div style="display:grid;grid-template-columns:140px 1fr;gap:12px;font-size:13px;line-height:1.5;padding:6px 0;border-bottom:1px solid var(--sk-line)"><span style="color:var(--sk-grey)">{{ r.k }}</span><span>{{ r.v }}</span></div></sc-for>
+              </div>
+            </sc-if>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+
+  <div style="padding:0 {{ ly.pad }} {{ ly.secB }}">
+    <div style="border-top:2px solid var(--color-divider);padding-top:28px;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 24px;margin-bottom:28px">
+      <div style="display:flex;flex-direction:column;gap:12px"><span style="font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--color-accent)">{{ T.pdp.lookK }}</span><h2 style="margin:0;font-size:{{ ly.h2 }};line-height:1.05;font-weight:500;letter-spacing:-.03em">{{ T.pdp.look }}</h2></div>
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px">
+        <span style="font-size:14px;color:var(--sk-grey)">{{ T.pdp.lookTotal }}: <b style="color:var(--color-text);font-variant-numeric:tabular-nums">{{ lookTotal }}</b></span>
+        <button onClick="{{ addLook }}" class="btn btn-primary" style="height:48px;min-width:240px;padding:0 18px;justify-content:space-between;font-size:14px">{{ lookLabel }}<sk-icon name="{{ lookIcon }}" size="18"></sk-icon></button>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:{{ lookGrid }};gap:24px 16px">
+      <sc-if value="{{ d }}"><div style="position:relative;background:#D6D1C5;min-height:420px"><image-slot id="look-01" src="{{ lookPhoto }}" shape="rect" placeholder="Look" style="position:absolute;inset:0;width:100%;height:100%"></image-slot></div></sc-if>
+      <div style="display:grid;grid-template-columns:repeat({{ ly.lookCols }},minmax(0,1fr));gap:24px 16px">
+        <sc-for list="{{ look }}" as="pid" hint-placeholder-count="3"><dc-import name="ProductCard" pid="{{ pid }}" quick="{{ d }}" small="{{ m }}" on-open="{{ openP }}" hint-size="100%,420px"></dc-import></sc-for>
+      </div>
+    </div>
+    <span style="display:block;margin-top:12px;font-size:12px;color:var(--sk-grey)">{{ T.pdp.lookNote }}</span>
+  </div>
+  <div style="padding:0 {{ ly.pad }} {{ ly.secB }}">
+    <div style="border-top:2px solid var(--color-divider);padding-top:28px;margin-bottom:28px"><h2 style="margin:0;font-size:{{ ly.h2 }};line-height:1.05;font-weight:500;letter-spacing:-.03em">{{ T.pdp.similar }}</h2></div>
+    <div style="display:grid;grid-template-columns:repeat({{ ly.simCols }},minmax(0,1fr));gap:32px 16px"><sc-for list="{{ similar }}" as="pid" hint-placeholder-count="4"><dc-import name="ProductCard" pid="{{ pid }}" quick="{{ d }}" small="{{ m }}" on-open="{{ openP }}" hint-size="100%,420px"></dc-import></sc-for></div>
+  </div>
+  <div style="padding:0 {{ ly.pad }} {{ ly.secB }}">
+    <div style="border-top:2px solid var(--color-divider);padding-top:28px;margin-bottom:24px"><h2 style="margin:0;font-size:24px;line-height:1.1;font-weight:500;letter-spacing:-.02em">{{ T.pdp.recs }}</h2></div>
+    <div style="display:grid;grid-template-columns:repeat({{ ly.recCols }},minmax(0,1fr));gap:28px 16px"><sc-for list="{{ recs }}" as="pid" hint-placeholder-count="6"><dc-import name="ProductCard" pid="{{ pid }}" quick="{{ false }}" small="{{ true }}" on-open="{{ openP }}" hint-size="100%,340px"></dc-import></sc-for></div>
+  </div>
+
+  <sc-if value="{{ nd }}" hint-placeholder-val="{{ false }}">
+    <div style="position:sticky;bottom:0;z-index:6;padding:12px {{ ly.pad }} 20px;background:var(--color-bg);border-top:1px solid var(--sk-line);display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center">
+      <div style="display:flex;flex-direction:column"><span style="font-size:16px;font-weight:700;font-variant-numeric:tabular-nums">{{ price }}</span><span style="font-size:11px;color:var(--sk-grey)">{{ barHint }}</span></div>
+      <button onClick="{{ barAdd }}" disabled="{{ isOut }}" class="btn btn-primary" style="height:52px;padding:0 18px;justify-content:space-between;font-size:14px;background:{{ addBg }}">{{ barLabel }}<sk-icon name="{{ addIcon }}" size="18"></sk-icon></button>
+    </div>
+    <sc-if value="{{ sheetOpen }}" hint-placeholder-val="{{ false }}">
+      <div onClick="{{ closeSheet }}" style="position:fixed;inset:0;z-index:60;background:rgba(32,37,34,.4);animation:sk-fade .3s ease"></div>
+      <div role="dialog" aria-modal="true" aria-label="{{ T.pdp.sheetT }}" style="position:fixed;left:0;right:0;bottom:0;z-index:61;background:var(--color-bg);padding:8px {{ ly.pad }} 24px;display:flex;flex-direction:column;gap:14px;animation:sk-rise .35s cubic-bezier(.2,.7,.2,1)">
+        <div style="display:flex;justify-content:center"><span style="width:40px;height:3px;background:rgba(32,37,34,.25)"></span></div>
+        <div style="display:flex;align-items:center;justify-content:space-between"><span style="font-size:20px;font-weight:600">{{ T.pdp.sheetT }}</span><button onClick="{{ openChart }}" style="height:44px;border:0;background:transparent;padding:0;font:600 13px var(--font-body);color:var(--color-text);text-decoration:underline;text-underline-offset:4px;cursor:pointer">{{ T.c.sizeChart }}</button></div>
+        <div style="display:flex;flex-direction:column;border-top:1px solid var(--sk-line)">
+          <sc-for list="{{ sheetSizes }}" as="s" hint-placeholder-count="5"><button onClick="{{ s.onClick }}" aria-disabled="{{ s.out }}" style="display:flex;align-items:center;justify-content:space-between;height:56px;padding:0 4px;border:0;border-bottom:1px solid var(--sk-line);background:transparent;font:600 16px var(--font-body);color:{{ s.fg }};cursor:pointer" style-hover="background:var(--sk-tint)"><span style="text-decoration:{{ s.deco }}">{{ s.label }}</span><span style="font-size:12px;font-weight:500;color:var(--sk-grey)">{{ s.note }}</span></button></sc-for>
+        </div>
+      </div>
+    </sc-if>
+  </sc-if>
+  <sc-if value="{{ chartOpen }}" hint-placeholder-val="{{ false }}">
+    <div onClick="{{ closeChart }}" style="position:fixed;inset:0;z-index:70;background:rgba(32,37,34,.45);animation:sk-fade .25s ease"></div>
+    <div role="dialog" aria-modal="true" aria-label="{{ T.pdp.chart }}" style="position:fixed;z-index:71;left:50%;top:{{ chartTop }};transform:translateX(-50%);width:{{ chartW }};max-width:calc(100% - 24px);background:var(--color-bg);box-shadow:var(--shadow-lg);animation:sk-fade .3s ease">
+      <div style="display:flex;align-items:center;justify-content:space-between;height:64px;padding:0 24px;border-bottom:2px solid var(--color-divider)"><span style="font-size:20px;font-weight:600;letter-spacing:-.01em">{{ T.pdp.chart }} · {{ catName }}</span><button onClick="{{ closeChart }}" aria-label="{{ T.c.close }}" style="width:44px;height:44px;margin-right:-12px;display:flex;align-items:center;justify-content:center;border:0;background:transparent;color:var(--color-text);cursor:pointer"><sk-icon name="x" size="22"></sk-icon></button></div>
+      <div style="padding:20px 24px 24px;display:flex;flex-direction:column;gap:16px;overflow-x:auto">
+        <sc-if value="{{ hasChart }}" hint-placeholder-val="{{ true }}">
+          <table class="table" style="font-size:14px;font-variant-numeric:tabular-nums;min-width:440px">
+            <thead><tr><sc-for list="{{ chartCols }}" as="hc" hint-placeholder-count="5"><th>{{ hc }}</th></sc-for></tr></thead>
+            <tbody><sc-for list="{{ chart }}" as="row" hint-placeholder-count="5"><tr style="background:{{ row.bg }}"><td style="font-weight:700">{{ row.s }}</td><td>{{ row.c }}</td><td>{{ row.w }}</td><td>{{ row.l }}</td><td>{{ row.h }}</td></tr></sc-for></tbody>
+          </table>
+        </sc-if>
+        <span style="font-size:12px;line-height:1.5;color:var(--sk-grey)">{{ T.pdp.chartNote }}</span>
+      </div>
+    </div>
+  </sc-if>
+  <sc-if value="{{ zoomOpen }}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-modal="true" aria-label="{{ T.pdp.zoom }}" style="position:fixed;inset:0;z-index:80;background:var(--color-bg);display:grid;grid-template-columns:96px 1fr 96px;max-height:100vh;animation:sk-fade .3s ease">
+      <div style="display:flex;align-items:center;justify-content:center"><button onClick="{{ prevImg }}" aria-label="{{ T.pdp.prev }}" class="btn btn-secondary btn-icon" style="width:56px;height:56px"><sk-icon name="arrow-left" size="22"></sk-icon></button></div>
+      <div style="position:relative;background:{{ tone }};margin:32px 0"><image-slot id="{{ mainImg }}" src="{{ mainSrc }}" shape="rect" fit="contain" placeholder="{{ mainPh }}" style="position:absolute;inset:0;width:100%;height:100%"></image-slot></div>
+      <div style="display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:32px 0">
+        <button onClick="{{ closeZoom }}" aria-label="{{ T.c.close }}" class="btn btn-secondary btn-icon" style="width:56px;height:56px"><sk-icon name="x" size="22"></sk-icon></button>
+        <button onClick="{{ nextImg }}" aria-label="{{ T.pdp.next }}" class="btn btn-secondary btn-icon" style="width:56px;height:56px"><sk-icon name="arrow-right" size="22"></sk-icon></button>
+        <span style="font-size:13px;font-weight:700;font-variant-numeric:tabular-nums">{{ counter }}</span>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:1800},&quot;variant&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;desktop&quot;,&quot;tablet&quot;,&quot;mobile&quot;],&quot;default&quot;:&quot;desktop&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;pid&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;p01&quot;,&quot;p02&quot;,&quot;p03&quot;,&quot;p04&quot;,&quot;p05&quot;,&quot;p06&quot;,&quot;p07&quot;,&quot;p08&quot;,&quot;p09&quot;,&quot;p10&quot;,&quot;p11&quot;,&quot;p12&quot;,&quot;p13&quot;,&quot;p14&quot;,&quot;p15&quot;,&quot;p16&quot;],&quot;default&quot;:&quot;p01&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;demo&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;&quot;,&quot;sizeErr&quot;,&quot;sheet&quot;,&quot;chart&quot;,&quot;zoom&quot;],&quot;default&quot;:&quot;&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;onNav&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;(route:string)=&gt;void&quot;}}">
+class Component extends DCLogic {
+  state = { img: 0, anim: 0, err: 0, added: false, acc: { 0: true }, chart: false, zoom: false, idx: 0, sheet: false, lookAdded: false, pid: null };
+  componentDidMount() { const go = () => { if (window.SKOS && SKOS.ready()) { this.u = SKOS.subscribe(() => this.forceUpdate()); this.forceUpdate(); } else this.t = setTimeout(go, 40); }; go(); }
+  componentWillUnmount() { clearTimeout(this.t); clearTimeout(this.at); this.u && this.u(); }
+  renderVals() {
+    const v = this.props.variant || 'desktop', d = v === 'desktop', tb = v === 'tablet', m = v === 'mobile';
+    if (!window.SKOS || !SKOS.ready()) return { d, nd: !d, T: { nav: {}, c: {}, pdp: {} }, ly: {}, views: [], colors: [], sizes: [], accs: [], dots: [] };
+    const T = SKOS.t(), p = SKOS.byId[this.props.pid || 'p01'] || SKOS.byId.p01, demo = this.props.demo || '';
+    if (this.state.pid !== p.id) { this.state.pid = p.id; this.state.img = 0; this.state.added = false; this.state.err = 0; this.state.lookAdded = false; }
+    const S = this.state, sel = SKOS.sel(p.id);
+    const nav = (r) => (e) => { e && e.preventDefault && e.preventDefault(); this.props.onNav ? this.props.onNav(r) : SKOS.go(r); };
+    const slotMode = SKOS.state.photos !== 'demo';
+    const keys = slotMode ? ['a', 'b', 'c', 'd', 'e'] : (p.gallery.length ? p.gallery : ['']);
+    const views = keys.map((k, i) => ({ label: T.pdp.views[i] || T.pdp.views[0], img: p.id + '-g' + i, src: slotMode ? '' : SKOS.photo(k), on: S.img === i, outline: S.img === i ? '2px solid var(--color-text)' : 'none', onClick: () => this.setState((s) => ({ img: i, anim: s.anim + 1 })) }));
+    const n = views.length, cur = views[Math.min(S.img, n - 1)];
+    const isOut = p.status === 'out', size = sel.size && p.stock[sel.size] !== undefined ? sel.size : null;
+    const errOn = (S.err > 0 && !size) || demo === 'sizeErr';
+    const sizes = p.sizes.map((s) => { const out = !p.stock[s], on = size === s; return { label: SKOS.sizeLabel(s), out, on, deco: out ? 'line-through' : 'none', aria: T.c.sizeN(SKOS.sizeLabel(s)) + ' · ' + SKOS.stockText(p, s), bg: on ? 'var(--color-text)' : 'transparent', fg: on ? 'var(--color-bg)' : out ? 'var(--sk-muted)' : 'var(--color-text)', border: on ? 'var(--color-text)' : errOn ? 'var(--sk-error)' : 'var(--sk-line)', onClick: () => { SKOS.setSel(p.id, { size: s }); this.setState({ err: 0, added: false }); } }; });
+    const tone = size ? SKOS.stockTone(p, size) : SKOS.stockTone(p);
+    const stockText = isOut ? T.c.out : size ? (!p.stock[size] ? T.pdp.outSize(SKOS.sizeLabel(size)) : p.stock[size] <= 3 ? T.pdp.leftSize(p.stock[size], SKOS.sizeLabel(size)) : T.pdp.inSize(SKOS.sizeLabel(size))) : SKOS.stockText(p);
+    const needSize = () => { this.setState((s) => ({ err: s.err + 1 })); if (!d) this.setState({ sheet: true }); return false; };
+    const add = () => { if (!size) return needSize(); if (!p.stock[size]) return false; SKOS.addToCart({ pid: p.id, color: sel.color, size }); this.setState({ added: true }); clearTimeout(this.at); this.at = setTimeout(() => this.setState({ added: false }), 2600); return true; };
+    const buyNow = () => { if (!size) return needSize(); if (!p.stock[size]) return; SKOS.buyNow({ pid: p.id, color: sel.color, size, qty: 1 }); nav('/checkout')(); };
+    const tops = !['trousers'].includes(p.cat);
+    const look = (tops ? ['p05', 'p15', 'p10'] : ['p01', 'p03', 'p15']).filter((id) => id !== p.id).slice(0, 3);
+    const similar = SKOS.products.filter((x) => x.cat === p.cat && x.id !== p.id).concat(SKOS.products.filter((x) => x.cat !== p.cat && x.id !== p.id && !look.includes(x.id)).sort((a, b) => a.pop - b.pop)).slice(0, 4).map((x) => x.id);
+    const recs = SKOS.products.filter((x) => x.id !== p.id && !look.includes(x.id) && !similar.includes(x.id)).sort((a, b) => a.pop - b.pop).slice(0, d ? 6 : 4).map((x) => x.id);
+    const midSize = (q) => { const s2 = SKOS.sel(q.id).size; if (s2 && q.stock[s2]) return s2; const ok = q.sizes.filter((s) => q.stock[s] > 0); return ok[Math.floor(ok.length / 2)]; };
+    const CH = { S: [96, 82, 62, '170–176'], M: [100, 86, 63, '176–182'], L: [104, 90, 64, '176–182'], XL: [108, 94, 65, '182–188'], XXL: [112, 98, 66, '182–188'], 46: [92, 80, 62, '170–176'], 48: [96, 84, 63, '176–182'], 50: [100, 88, 64, '176–182'], 52: [104, 92, 65, '182–188'], 54: [108, 96, 65, '182–188'] };
+    const fav = SKOS.isFav(p.id);
+    const ly = d ? { crumbPad: '20px 48px 0', mainCols: 'repeat(12,minmax(0,1fr))', mainPad: '24px 48px 96px', infoCol: '9 / -1', infoPos: 'sticky', infoGap: '26px', infoMax: 'none', h1: '34px', price: '22px', sizeCols: 5, pad: '48px', h2: '40px', lookCols: 3, simCols: 4, recCols: 6 }
+      : tb ? { crumbPad: '16px 32px 0', mainCols: 'minmax(0,1fr)', mainPad: '16px 0 56px', galMargin: '0', galGap: '8px', galW: '62%', infoCol: 'auto', infoPos: 'static', infoGap: '24px', infoMax: 'none', h1: '30px', price: '20px', sizeCols: 6, pad: '32px', h2: '32px', lookCols: 3, simCols: 4, recCols: 4 }
+      : { crumbPad: '12px 16px 0', mainCols: 'minmax(0,1fr)', mainPad: '12px 0 40px', galMargin: '0', galGap: '0', galW: '100%', infoCol: 'auto', infoPos: 'static', infoGap: '20px', infoMax: 'none', h1: '24px', price: '18px', sizeCols: 4, pad: '16px', h2: '26px', lookCols: 2, simCols: 2, recCols: 2 };
+    ly.infoPad = d ? '0px' : ly.pad; ly.secB = d ? '104px' : '56px';
+    return {
+      T, d, nd: !d, m, tb, ly, lookGrid: d ? '5fr 7fr' : '1fr', chartTop: d ? '140px' : '80px', chartW: d ? '680px' : '560px',
+      name: SKOS.name(p), price: SKOS.price(p), tone: p.tone, isNew: p.isNew, isOut,
+      article: T.pdp.article + ' SK-' + p.id.toUpperCase() + ' · mock',
+      catName: T.cats[p.cat], catHref: '#/catalog/' + p.cat,
+      goHome: nav('/home'), goCatalog: nav('/catalog'), goCat: nav('/catalog/' + p.cat), openP: (pid) => nav('/product/' + pid)(),
+      views, mainImg: cur.img, mainSrc: cur.src, mainPh: cur.label, viewLabel: cur.label, counter: '0' + (Math.min(S.img, n - 1) + 1) + ' / 0' + n,
+      imgAnim: S.anim ? (S.anim % 2 ? 'sk-fade' : 'sk-fade2') + ' .45s ease' : 'none',
+      prevImg: () => this.setState((s) => ({ img: (s.img - 1 + n) % n, anim: s.anim + 1 })), nextImg: () => this.setState((s) => ({ img: (s.img + 1) % n, anim: s.anim + 1 })),
+      zoomOpen: S.zoom || demo === 'zoom', openZoom: () => this.setState({ zoom: true }), closeZoom: () => this.setState({ zoom: false }),
+      onGalleryScroll: (e) => { const w = e.target.firstElementChild ? e.target.firstElementChild.offsetWidth : 1; const i = Math.round(e.target.scrollLeft / w); if (i !== S.idx) this.setState({ idx: i }); },
+      dots: views.map((x, i) => ({ bg: i === S.idx ? 'var(--color-text)' : 'rgba(32,37,34,.2)' })),
+      colorName: SKOS.colorName(sel.color),
+      colors: p.colors.map((k) => ({ name: SKOS.colorName(k), hex: SKOS.COLORS[k], on: sel.color === k, outline: sel.color === k ? '1.5px solid var(--color-text)' : '1.5px solid transparent', onClick: () => SKOS.setSel(p.id, { color: k }) })),
+      sizeName: size ? SKOS.sizeLabel(size) : T.c.notSelected, sizes, sizeErr: errOn,
+      sizeAnim: S.err ? 'sk-shake .4s ease' : 'none',
+      stockText, stockColor: tone === 'out' ? 'var(--sk-muted)' : tone === 'low' ? 'var(--sk-sand-deep)' : 'var(--sk-grey)', stockDot: tone === 'out' ? 'var(--sk-muted)' : tone === 'low' ? 'var(--sk-sand)' : 'var(--color-accent)',
+      addLabel: S.added ? T.c.added : T.c.addToCart, addIcon: S.added ? 'check' : 'bag', addBg: S.added ? 'var(--color-accent-600)' : 'var(--color-accent)',
+      addToCart: add, buyNow,
+      fav, toggleFav: () => SKOS.toggleFav(p.id), favFill: fav ? 'currentColor' : 'none', favColor: fav ? 'var(--color-accent)' : 'var(--color-text)', favLabel: fav ? T.c.favRemove : T.c.favAdd,
+      accs: T.pdp.acc.map((title, i) => {
+        const rows = i === 1 ? [{ k: T.pdp.spec.article, v: 'SK-' + p.id.toUpperCase() + ' (mock)' }, { k: T.pdp.spec.cat, v: T.cats[p.cat] }, { k: T.pdp.spec.fit, v: T.pdp.spec.fitV }, { k: T.pdp.spec.country, v: T.pdp.spec.countryV }] : i === 2 ? [{ k: T.pdp.comp, v: T.mats[p.mat] + ' (mock)' }, { k: T.pdp.care, v: T.pdp.careV }] : [];
+        return { title, rows, text: i === 0 ? T.pdp.desc : i === 3 ? T.pdp.ship : '', open: !!S.acc[i], icon: S.acc[i] ? 'minus' : 'plus', toggle: () => this.setState((s) => ({ acc: Object.assign({}, s.acc, { [i]: !s.acc[i] }) })) };
+      }),
+      chartOpen: S.chart || demo === 'chart', openChart: () => this.setState({ chart: true, sheet: false }), closeChart: () => this.setState({ chart: false }),
+      chartCols: T.pdp.chartCols, chart: p.sizes.filter((s) => CH[s]).map((s) => ({ s, c: CH[s][0], w: CH[s][1], l: CH[s][2], h: CH[s][3], bg: size === s ? 'var(--sk-tint)' : 'transparent' })), hasChart: p.sizes.some((s) => CH[s]),
+      look, lookTotal: SKOS.fmt([p.id].concat(look).reduce((a, id) => a + SKOS.priceOf(SKOS.byId[id]), 0)), lookPhoto: SKOS.photo('pm'),
+      lookLabel: S.lookAdded ? T.pdp.lookAdded : T.pdp.addLook, lookIcon: S.lookAdded ? 'check' : 'bag',
+      addLook: () => { if (S.lookAdded) return; look.forEach((id) => { const q = SKOS.byId[id]; const s2 = midSize(q); if (s2) SKOS.addToCart({ pid: id, color: SKOS.sel(id).color, size: s2 }); }); this.setState({ lookAdded: true }); },
+      similar, recs,
+      sheetOpen: S.sheet || demo === 'sheet', closeSheet: () => this.setState({ sheet: false }),
+      sheetSizes: p.sizes.map((s) => { const out = !p.stock[s]; return { label: SKOS.sizeLabel(s), out, deco: out ? 'line-through' : 'none', fg: out ? 'var(--sk-muted)' : 'var(--color-text)', note: SKOS.stockText(p, s), onClick: () => { if (out) return; SKOS.setSel(p.id, { size: s }); this.setState({ sheet: false, err: 0 }); SKOS.addToCart({ pid: p.id, color: sel.color, size: s }); this.setState({ added: true }); } }; }),
+      barHint: size ? T.c.sizeN(SKOS.sizeLabel(size)) : T.c.size + ': ' + T.c.notSelected,
+      barLabel: S.added ? T.c.addedShort : size ? T.c.toCartShort : T.c.chooseSize,
+      barAdd: () => { if (!size) this.setState({ sheet: true }); else add(); }
+    };
+  }
+}
+</script>
+</body>
+</html>

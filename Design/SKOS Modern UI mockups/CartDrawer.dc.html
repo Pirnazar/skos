@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300..800&display=swap">
+<link rel="stylesheet" href="_ds/modernist-272e5b61-69e7-4222-8480-ed1036f9b7dd/styles.css">
+<link rel="stylesheet" href="skos-tokens.css">
+<script src="_ds/modernist-272e5b61-69e7-4222-8480-ed1036f9b7dd/_ds_bundle.js"></script>
+<script src="skos-core.js"></script>
+<script src="skos-i18n.js"></script>
+<script src="skos-icons.js"></script>
+<script src="image-slot.js"></script>
+</helmet>
+<aside role="dialog" aria-label="{{ T.cart.title }}" style="height:100%;width:100%;display:flex;flex-direction:column;background:var(--color-bg);font-family:var(--font-body);color:var(--color-text);box-shadow:var(--shadow-lg)">
+  <div style="display:flex;align-items:center;justify-content:space-between;height:{{ headH }};padding:0 {{ pad }};border-bottom:2px solid var(--color-divider);flex:none">
+    <div style="display:flex;align-items:baseline;gap:10px"><span style="font-size:20px;font-weight:600;letter-spacing:-.01em">{{ T.cart.title }}</span><span style="font-size:13px;color:var(--sk-grey)">{{ countLabel }}</span></div>
+    <button onClick="{{ close }}" aria-label="{{ T.c.close }}" style="width:44px;height:44px;margin-right:-12px;display:flex;align-items:center;justify-content:center;border:0;background:transparent;cursor:pointer;color:var(--color-text)"><sk-icon name="x" size="22"></sk-icon></button>
+  </div>
+  <sc-if value="{{ isEmpty }}" hint-placeholder-val="{{ false }}">
+    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px;padding:0 {{ pad }}">
+      <sk-icon name="bag" size="32" stroke="1.25"></sk-icon>
+      <span style="font-size:22px;font-weight:600;letter-spacing:-.01em">{{ T.cart.emptyT }}</span>
+      <span style="font-size:14px;line-height:1.55;color:var(--sk-grey);max-width:300px">{{ T.cart.emptyD }}</span>
+      <button onClick="{{ toCatalog }}" class="btn btn-primary" style="height:52px;padding:0 20px;justify-content:space-between;width:100%;max-width:320px;margin-top:8px">{{ T.c.toCatalog }}<sk-icon name="arrow-right" size="18"></sk-icon></button>
+    </div>
+  </sc-if>
+  <sc-if value="{{ hasItems }}" hint-placeholder-val="{{ true }}">
+    <div style="flex:1;overflow:auto;padding:0 {{ pad }}">
+      <sc-for list="{{ rows }}" as="r" hint-placeholder-count="2">
+        <div style="display:grid;grid-template-columns:88px minmax(0,1fr);gap:16px;padding:20px 0;border-bottom:1px solid var(--sk-line)">
+          <a href="{{ r.href }}" onClick="{{ r.open }}" style="position:relative;width:88px;height:117px;background:{{ r.tone }}"><image-slot id="{{ r.img }}" src="{{ r.src }}" shape="rect" placeholder=" " data-mini="1" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></image-slot></a>
+          <div style="display:flex;flex-direction:column;gap:6px;min-width:0">
+            <div style="display:flex;justify-content:space-between;gap:12px;align-items:baseline"><a href="{{ r.href }}" onClick="{{ r.open }}" style="font-size:14px;line-height:1.4;font-weight:500">{{ r.name }}</a><span style="font-size:14px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums">{{ r.total }}</span></div>
+            <span style="font-size:12px;color:var(--sk-grey)">{{ r.meta }}</span>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-top:auto">
+              <div style="display:flex;align-items:center;border:1px solid var(--sk-line)">
+                <button onClick="{{ r.dec }}" disabled="{{ r.min }}" aria-label="{{ T.cart.dec }}" style="width:40px;height:40px;display:flex;align-items:center;justify-content:center;border:0;background:transparent;cursor:pointer;color:var(--color-text)"><sk-icon name="minus" size="16"></sk-icon></button>
+                <span style="width:28px;text-align:center;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums">{{ r.qty }}</span>
+                <button onClick="{{ r.inc }}" disabled="{{ r.max }}" aria-label="{{ T.cart.inc }}" style="width:40px;height:40px;display:flex;align-items:center;justify-content:center;border:0;background:transparent;cursor:pointer;color:var(--color-text)"><sk-icon name="plus" size="16"></sk-icon></button>
+              </div>
+              <button onClick="{{ r.remove }}" style="display:flex;align-items:center;gap:6px;height:40px;border:0;background:transparent;font:500 12px var(--font-body);color:var(--sk-grey);cursor:pointer;padding:0" style-hover="color:var(--color-text)"><sk-icon name="trash" size="16"></sk-icon>{{ T.c.remove }}</button>
+            </div>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+    <div style="flex:none;padding:20px {{ pad }} {{ padB }};border-top:2px solid var(--color-divider);display:flex;flex-direction:column;gap:12px;background:var(--color-bg)">
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:15px;font-weight:600">{{ T.c.total }}</span><span style="font-size:20px;font-weight:700;font-variant-numeric:tabular-nums">{{ subtotal }}</span></div>
+      <span style="font-size:12px;line-height:1.5;color:var(--sk-grey)">{{ T.cart.note }}</span>
+      <button onClick="{{ toCheckout }}" class="btn btn-primary" style="height:52px;padding:0 20px;justify-content:space-between;width:100%;font-size:14px">{{ T.cart.checkout }}<sk-icon name="arrow-right" size="18"></sk-icon></button>
+      <button onClick="{{ toCart }}" class="btn btn-secondary" style="height:48px;padding:0 20px;justify-content:flex-start;width:100%;font-size:14px">{{ T.c.toCart }}</button>
+    </div>
+  </sc-if>
+</aside>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:460,&quot;height&quot;:900},&quot;variant&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;desktop&quot;,&quot;mobile&quot;],&quot;default&quot;:&quot;desktop&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;onClose&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;()=&gt;void&quot;},&quot;onNav&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;(route:string)=&gt;void&quot;}}">
+class Component extends DCLogic {
+  componentDidMount() { const go = () => { if (window.SKOS && SKOS.ready()) { this.u = SKOS.subscribe(() => this.forceUpdate()); this.forceUpdate(); } else this.t = setTimeout(go, 40); }; go(); }
+  componentWillUnmount() { clearTimeout(this.t); this.u && this.u(); }
+  renderVals() {
+    if (!window.SKOS || !SKOS.ready()) return { T: { cart: {}, c: {} }, rows: [], isEmpty: false, hasItems: false };
+    const T = SKOS.t(), cart = SKOS.state.cart, m = this.props.variant === 'mobile';
+    const nav = (r) => () => { this.props.onClose && this.props.onClose(); this.props.onNav ? this.props.onNav(r) : SKOS.go(r); };
+    return {
+      T, isEmpty: !cart.length, hasItems: cart.length > 0,
+      rows: cart.map((it, i) => {
+        const p = SKOS.byId[it.pid];
+        return {
+          name: SKOS.name(p), tone: p.tone, img: p.id + '-a', src: SKOS.photo(p.photos[0]), qty: it.qty,
+          href: '#/product/' + p.id, open: (e) => { e.preventDefault(); nav('/product/' + p.id)(); },
+          meta: SKOS.colorName(it.color) + ' · ' + T.c.sizeN(SKOS.sizeLabel(it.size)) + ' · ' + SKOS.price(p),
+          total: SKOS.fmt(SKOS.priceOf(p) * it.qty), min: it.qty <= 1, max: it.qty >= (p.stock[it.size] || 1),
+          inc: () => SKOS.setQty(i, it.qty + 1), dec: () => SKOS.setQty(i, it.qty - 1), remove: () => SKOS.removeAt(i)
+        };
+      }),
+      countLabel: T.c.items(SKOS.cartCount()), subtotal: SKOS.fmt(SKOS.sum()),
+      pad: m ? '16px' : '32px', padB: m ? '24px' : '32px', headH: m ? '56px' : '76px',
+      close: () => this.props.onClose && this.props.onClose(),
+      toCatalog: nav('/catalog'), toCart: nav('/cart'), toCheckout: () => { SKOS.clearBuyNow(); nav('/checkout')(); }
+    };
+  }
+}
+</script>
+</body>
+</html>

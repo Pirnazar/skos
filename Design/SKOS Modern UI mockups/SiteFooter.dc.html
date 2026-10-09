@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300..800&display=swap">
+<link rel="stylesheet" href="_ds/modernist-272e5b61-69e7-4222-8480-ed1036f9b7dd/styles.css">
+<link rel="stylesheet" href="skos-tokens.css">
+<script src="_ds/modernist-272e5b61-69e7-4222-8480-ed1036f9b7dd/_ds_bundle.js"></script>
+<script src="skos-core.js"></script>
+<script src="skos-i18n.js"></script>
+<script src="skos-icons.js"></script>
+</helmet>
+<footer style="background:var(--color-accent);color:var(--color-bg);font-family:var(--font-body);padding:{{ pad }}">
+  <div style="display:grid;grid-template-columns:{{ cols }};gap:{{ gap }};padding-bottom:40px;border-bottom:2px solid rgba(246,245,240,.28)">
+    <div style="display:flex;flex-direction:column;gap:16px;grid-column:{{ brandSpan }}">
+      <span title="{{ T.c.logoPh }}" style="align-self:flex-start;padding:4px 10px;outline:1px dashed rgba(246,245,240,.4);font-size:24px;font-weight:800;letter-spacing:.2em">SKOS</span>
+      <p style="margin:0;font-size:15px;line-height:1.5;max-width:300px;color:rgba(246,245,240,.86)">{{ T.f.slogan }}</p>
+    </div>
+    <sc-for list="{{ groups }}" as="g" hint-placeholder-count="3">
+      <div style="display:flex;flex-direction:column;gap:4px">
+        <span style="font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--sk-sand);margin-bottom:8px">{{ g.title }}</span>
+        <sc-for list="{{ g.items }}" as="it" hint-placeholder-count="4">
+          <a href="{{ it.href }}" onClick="{{ it.onClick }}" style="display:flex;align-items:center;min-height:32px;font-size:14px;line-height:1.4;color:var(--color-bg)" style-hover="text-decoration:underline;text-underline-offset:4px;color:var(--color-bg)">{{ it.label }}</a>
+        </sc-for>
+      </div>
+    </sc-for>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <span style="font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--sk-sand)">{{ T.f.social }}</span>
+      <div style="display:flex;gap:8px">
+        <a href="#/info/contacts" onClick="{{ goContacts }}" aria-label="Instagram" style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;border:1px solid rgba(246,245,240,.4);color:var(--color-bg)" style-hover="background:var(--color-bg);color:var(--color-accent)"><sk-icon name="instagram" size="18"></sk-icon></a>
+        <a href="#/info/contacts" onClick="{{ goContacts }}" aria-label="Telegram" style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;border:1px solid rgba(246,245,240,.4);color:var(--color-bg)" style-hover="background:var(--color-bg);color:var(--color-accent)"><sk-icon name="send" size="18"></sk-icon></a>
+        <a href="#/info/contacts" onClick="{{ goContacts }}" aria-label="Messenger" style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;border:1px solid rgba(246,245,240,.4);color:var(--color-bg)" style-hover="background:var(--color-bg);color:var(--color-accent)"><sk-icon name="message" size="18"></sk-icon></a>
+      </div>
+      <span style="font-size:12px;line-height:1.5;color:rgba(246,245,240,.78)">{{ T.f.socialNote }}</span>
+    </div>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding-top:12px;font-size:13px;color:rgba(246,245,240,.82)">
+    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:0 24px">
+      <span>{{ T.f.rights }}</span>
+      <a href="#/info/privacy" onClick="{{ goPrivacy }}" style="display:inline-flex;align-items:center;min-height:44px;color:rgba(246,245,240,.9)" style-hover="color:var(--color-bg);text-decoration:underline">{{ T.info.privacy }}</a>
+      <span>{{ T.c.demo }} · {{ T.c.demoPhotos }}</span>
+    </div>
+    <div role="group" aria-label="{{ T.nav.lang }}" style="display:flex;align-items:center;gap:12px">
+      <sk-icon name="globe" size="16"></sk-icon>
+      <span>{{ country }}</span>
+      <div style="display:flex;border:1px solid rgba(246,245,240,.4)">
+        <sc-for list="{{ langs }}" as="l" hint-placeholder-count="2"><button onClick="{{ l.onClick }}" aria-pressed="{{ l.on }}" style="height:36px;padding:0 12px;border:0;background:{{ l.bg }};color:{{ l.fg }};font:700 11px/1 var(--font-body);letter-spacing:.08em;cursor:pointer">{{ l.label }}</button></sc-for>
+      </div>
+    </div>
+  </div>
+</footer>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:440},&quot;variant&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;desktop&quot;,&quot;tablet&quot;,&quot;mobile&quot;],&quot;default&quot;:&quot;desktop&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;onNav&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;(route:string)=&gt;void&quot;}}">
+class Component extends DCLogic {
+  componentDidMount() { const go = () => { if (window.SKOS && SKOS.ready()) { this.u = SKOS.subscribe(() => this.forceUpdate()); this.forceUpdate(); } else this.t = setTimeout(go, 40); }; go(); }
+  componentWillUnmount() { clearTimeout(this.t); this.u && this.u(); }
+  renderVals() {
+    if (!window.SKOS || !SKOS.ready()) return { T: { c: {}, f: {}, info: {}, nav: {} }, groups: [], langs: [] };
+    const T = SKOS.t(), lang = SKOS.state.lang, v = this.props.variant || 'desktop';
+    const nav = (r) => (e) => { e.preventDefault(); this.props.onNav ? this.props.onNav(r) : SKOS.go(r); };
+    const L = (label, r) => ({ label, href: '#' + r, onClick: nav(r) });
+    const m = v === 'mobile', tb = v === 'tablet';
+    return {
+      T, country: T.countries[SKOS.state.market],
+      groups: [
+        { title: T.f.catalog, items: [L(T.nav.new, '/new')].concat(['suits', 'shirts', 'trousers', 'outer', 'acc'].map((c) => L(T.cats[c], '/catalog/' + c))) },
+        { title: T.f.buyers, items: [L(T.info.delivery, '/info/delivery'), L(T.info.returns, '/info/returns'), L(T.info.sizes, '/info/sizes'), L(T.info.contacts, '/info/contacts')] },
+        { title: T.f.brand, items: [L(T.nav.about, '/home#about'), L(T.nav.collections, '/collections'), L(T.info.stores, '/info/stores')] }
+      ],
+      goContacts: nav('/info/contacts'), goPrivacy: nav('/info/privacy'),
+      pad: m ? '48px 16px 32px' : tb ? '56px 32px 32px' : '72px 48px 32px',
+      cols: m ? '1fr 1fr' : tb ? 'repeat(4,minmax(0,1fr))' : '2fr repeat(4,minmax(0,1fr))',
+      gap: m ? '36px 16px' : '40px 24px', brandSpan: m || tb ? '1 / -1' : 'auto',
+      langs: SKOS.market().langs.map((k) => ({ label: k.toUpperCase(), on: lang === k, bg: lang === k ? 'var(--color-bg)' : 'transparent', fg: lang === k ? 'var(--color-accent)' : 'var(--color-bg)', onClick: () => SKOS.setLang(k) }))
+    };
+  }
+}
+</script>
+</body>
+</html>
