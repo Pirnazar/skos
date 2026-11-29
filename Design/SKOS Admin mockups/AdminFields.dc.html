@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,{{ minCol }}),1fr));gap:14px;font-family:Manrope,system-ui,sans-serif;color:var(--a-text)">
+  <sc-for list="{{ fields }}" as="f" hint-placeholder-count="4">
+    <div style="grid-column:{{ f.span }};display:flex;flex-direction:column;gap:5px;min-width:0">
+      <sc-if value="{{ f.isHeading }}" hint-placeholder-val="{{ false }}"><div style="padding-top:6px;border-top:1px solid var(--a-line);font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--a-faint)">{{ f.label }}</div></sc-if>
+      <sc-if value="{{ f.hasLabel }}" hint-placeholder-val="{{ true }}"><span style="font-size:12px;font-weight:650;color:var(--a-muted)">{{ f.label }}<sc-if value="{{ f.req }}" hint-placeholder-val="{{ false }}"> *</sc-if></span></sc-if>
+      <sc-if value="{{ f.isText }}" hint-placeholder-val="{{ true }}"><input type="{{ f.inputType }}" value="{{ f.value }}" onInput="{{ f.onInput }}" disabled="{{ f.dis }}" placeholder="{{ f.ph }}" aria-label="{{ f.label }}" style="height:36px;padding:0 10px;border:1px solid {{ f.border }};background:var(--a-surface);color:var(--a-text);font-size:13px;font-family:{{ f.ff }};opacity:{{ f.op }}"></sc-if>
+      <sc-if value="{{ f.isArea }}" hint-placeholder-val="{{ false }}"><textarea value="{{ f.value }}" onInput="{{ f.onInput }}" disabled="{{ f.dis }}" placeholder="{{ f.ph }}" rows="{{ f.rows }}" aria-label="{{ f.label }}" style="padding:8px 10px;border:1px solid {{ f.border }};background:var(--a-surface);color:var(--a-text);font-size:13px;line-height:1.5;resize:vertical;opacity:{{ f.op }}"></textarea></sc-if>
+      <sc-if value="{{ f.isSelect }}" hint-placeholder-val="{{ false }}"><select value="{{ f.value }}" onChange="{{ f.onInput }}" disabled="{{ f.dis }}" aria-label="{{ f.label }}" style="height:36px;padding:0 8px;border:1px solid {{ f.border }};background:var(--a-surface);color:var(--a-text);font-size:13px;opacity:{{ f.op }}"><sc-for list="{{ f.opts }}" as="o" hint-placeholder-count="3"><option value="{{ o.v }}">{{ o.l }}</option></sc-for></select></sc-if>
+      <sc-if value="{{ f.isChips }}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-wrap:wrap;gap:6px"><sc-for list="{{ f.opts }}" as="o" hint-placeholder-count="4"><button type="button" onClick="{{ o.toggle }}" aria-pressed="{{ o.on }}" disabled="{{ f.dis }}" style="height:30px;padding:0 10px;display:flex;align-items:center;gap:6px;border:1px solid {{ o.border }};background:{{ o.bg }};color:var(--a-text);cursor:pointer;font-weight:600;font-size:12.5px"><sc-if value="{{ o.hasHex }}" hint-placeholder-val="{{ false }}"><span style="width:12px;height:12px;background:{{ o.hex }};border:1px solid var(--a-line-2)"></span></sc-if><sc-if value="{{ o.on }}" hint-placeholder-val="{{ false }}"><sa-icon name="check" size="12"></sa-icon></sc-if>{{ o.l }}</button></sc-for></div></sc-if>
+      <sc-if value="{{ f.isSeg }}" hint-placeholder-val="{{ false }}"><div role="group" aria-label="{{ f.label }}" style="display:flex;flex-wrap:wrap;border:1px solid var(--a-line-2);align-self:flex-start;max-width:100%"><sc-for list="{{ f.opts }}" as="o" hint-placeholder-count="2"><button type="button" onClick="{{ o.pick }}" aria-pressed="{{ o.on }}" disabled="{{ f.dis }}" style="height:34px;padding:0 12px;border:0;border-right:1px solid var(--a-line);background:{{ o.sbg }};color:{{ o.sfg }};font-weight:650;cursor:pointer;font-size:12.5px">{{ o.l }}</button></sc-for></div></sc-if>
+      <sc-if value="{{ f.isToggle }}" hint-placeholder-val="{{ false }}"><label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;min-height:36px;padding-top:8px;opacity:{{ f.op }}"><input type="checkbox" checked="{{ f.on }}" onChange="{{ f.toggle }}" disabled="{{ f.dis }}" style="margin:1px 0 0;width:16px;height:16px;accent-color:var(--a-primary)"><span style="line-height:1.4"><span style="display:block;font-weight:600">{{ f.text }}</span><sc-if value="{{ f.sub }}" hint-placeholder-val="{{ false }}"><span style="display:block;font-size:11.5px;color:var(--a-muted)">{{ f.sub }}</span></sc-if></span></label></sc-if>
+      <sc-if value="{{ f.isColor }}" hint-placeholder-val="{{ false }}"><div style="display:flex;gap:6px"><input type="color" value="{{ f.value }}" onInput="{{ f.onInput }}" disabled="{{ f.dis }}" aria-label="{{ f.label }}" style="width:44px;height:36px;padding:0 2px;border:1px solid var(--a-line-2);background:var(--a-surface)"><input value="{{ f.value }}" onInput="{{ f.onInput }}" disabled="{{ f.dis }}" style="flex:1;min-width:0;height:36px;padding:0 10px;border:1px solid {{ f.border }};background:var(--a-surface);color:var(--a-text);font-family:ui-monospace,Menlo,monospace;font-size:12.5px"></div></sc-if>
+      <sc-if value="{{ f.isImage }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;gap:10px;align-items:flex-start">
+          <span style="flex:none;width:{{ f.imgW }};height:{{ f.imgH }};background:var(--a-surface-2);border:1px solid var(--a-line);overflow:hidden;display:flex;align-items:center;justify-content:center;color:var(--a-faint)"><sc-if value="{{ f.hasImg }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="display:block;width:100%;height:100%;background-image:url({{ f.value }});background-size:cover;background-position:center"></span></sc-if><sc-if value="{{ f.noImg }}" hint-placeholder-val="{{ true }}"><sa-icon name="image" size="18"></sa-icon></sc-if></span>
+          <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px">
+            <select value="{{ f.value }}" onChange="{{ f.onInput }}" disabled="{{ f.dis }}" aria-label="{{ f.label }}" style="height:34px;padding:0 8px;border:1px solid {{ f.border }};background:var(--a-surface);color:var(--a-text);font-size:12.5px"><option value="">Без изображения</option><sc-for list="{{ f.lib }}" as="o" hint-placeholder-count="4"><option value="{{ o.v }}">{{ o.l }}</option></sc-for></select>
+            <label style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--a-primary);cursor:pointer"><sa-icon name="upload" size="13"></sa-icon>Загрузить файл<input type="file" accept="image/*" onChange="{{ f.onFile }}" disabled="{{ f.dis }}" style="display:none"></label>
+          </div>
+        </div>
+      </sc-if>
+      <sc-if value="{{ f.isPicker }}" hint-placeholder-val="{{ false }}"><div style="border:1px solid {{ f.border }};background:var(--a-surface)"><div style="display:flex;align-items:center;gap:8px;padding:0 10px;height:36px;border-bottom:1px solid var(--a-line)"><sa-icon name="search" size="14"></sa-icon><input value="{{ f.pq }}" onInput="{{ f.onPq }}" placeholder="Поиск по названию или SKU" aria-label="Поиск" style="flex:1;min-width:0;height:34px;border:0;outline:0;background:transparent;color:var(--a-text)"><span style="font-size:11.5px;font-weight:650;color:var(--a-muted);white-space:nowrap">{{ f.selText }}</span></div><div style="max-height:220px;overflow-y:auto"><sc-for list="{{ f.opts }}" as="o" hint-placeholder-count="4"><label style="display:flex;align-items:center;gap:10px;padding:6px 10px;border-bottom:1px solid var(--a-line);cursor:pointer;background:{{ o.bg }}"><input type="checkbox" checked="{{ o.on }}" onChange="{{ o.toggle }}" disabled="{{ f.dis }}" style="width:15px;height:15px;accent-color:var(--a-primary)"><span style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ o.l }}</span><span style="font-size:11.5px;color:var(--a-muted);white-space:nowrap">{{ o.sub }}</span></label></sc-for></div></div></sc-if>
+      <sc-if value="{{ f.hint }}" hint-placeholder-val="{{ false }}"><span style="font-size:11.5px;color:var(--a-faint);line-height:1.4">{{ f.hint }}</span></sc-if>
+      <sc-if value="{{ f.err }}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size:12px;font-weight:600;color:var(--a-bad)">{{ f.err }}</span></sc-if>
+    </div>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:640,&quot;height&quot;:300},&quot;fields&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;PreparedField[]&quot;},&quot;minCol&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;220px&quot;,&quot;tsType&quot;:&quot;string&quot;}}">
+class Component extends DCLogic {
+  renderVals() { return { fields: this.props.fields || [], minCol: this.props.minCol || '220px' }; }
+}
+</script>
+</body>
+</html>

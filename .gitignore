@@ -7,3 +7,12 @@ desktop.ini
 
 # Локальные настройки Claude Code (launch.json — общий, остаётся в репозитории)
 .claude/settings.local.json
+
+# Local credentials and environment overrides
+.env
+.env.*
+!.env.example
+!.env.production.example
+.admin-local.json
+*.pem
+*.key

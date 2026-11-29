@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap">
+<link rel="stylesheet" href="_ds/modernist-272e5b61-69e7-4222-8480-ed1036f9b7dd/styles.css">
+<link rel="stylesheet" href="skos-tokens.css">
+<link rel="stylesheet" href="skos-admin.css">
+<script src="_ds/modernist-272e5b61-69e7-4222-8480-ed1036f9b7dd/_ds_bundle.js"></script>
+<script src="skos-admin-icons.js"></script>
+<script src="skos-admin-api.js"></script>
+</helmet>
+<div data-screen-label="Dashboard" style="display:flex;flex-direction:column;gap:20px;font-family:Manrope,system-ui,sans-serif;color:var(--a-text)">
+  <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;padding-bottom:16px;border-bottom:2px solid var(--a-strong)">
+    <div style="min-width:0">
+      <div style="font-size:12px;color:var(--a-muted);margin-bottom:4px">Обзор</div>
+      <h1 style="margin:0;font-size:24px;font-weight:700;letter-spacing:-.015em">Главная</h1>
+      <div style="margin-top:4px;font-size:12.5px;color:var(--a-muted)">{{ rangeLabel }} · демо-данные</div>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:flex-start;gap:8px;max-width:100%">
+      <div role="group" aria-label="Период" style="display:flex;max-width:100%;overflow-x:auto;border:1px solid var(--a-line-2);background:var(--a-surface)">
+        <sc-for list="{{ periods }}" as="p" hint-placeholder-count="6">
+          <button onClick="{{ p.pick }}" aria-pressed="{{ p.on }}" style="flex:none;height:32px;padding:0 12px;border:0;border-right:1px solid var(--a-line);background:{{ p.bg }};color:{{ p.fg }};font-weight:600;font-size:12.5px;cursor:pointer;white-space:nowrap">{{ p.label }}</button>
+        </sc-for>
+      </div>
+      <sc-if value="{{ isCustom }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <sa-icon name="calendar" size="15"></sa-icon>
+          <input type="date" aria-label="С даты" value="{{ from }}" onChange="{{ setFrom }}" style="height:32px;padding:0 8px;border:1px solid var(--a-line-2);background:var(--a-surface);color:var(--a-text)">
+          <span style="color:var(--a-muted)">—</span>
+          <input type="date" aria-label="По дату" value="{{ to }}" onChange="{{ setTo }}" style="height:32px;padding:0 8px;border:1px solid var(--a-line-2);background:var(--a-surface);color:var(--a-text)">
+          <button onClick="{{ applyCustom }}" style="height:32px;padding:0 12px;background:var(--a-primary);color:var(--a-on-primary);border:0;cursor:pointer;font-weight:650">Применить</button>
+          <sc-if value="{{ customErr }}" hint-placeholder-val="{{ false }}"><span style="color:var(--a-bad);font-size:12px">{{ customErr }}</span></sc-if>
+        </div>
+      </sc-if>
+    </div>
+  </div>
+
+  <sc-if value="{{ isError }}" hint-placeholder-val="{{ false }}">
+    <div role="alert" style="display:flex;align-items:flex-start;gap:12px;padding:16px 18px;background:var(--a-surface);border:1px solid var(--a-bad);color:var(--a-text)">
+      <span style="color:var(--a-bad);display:flex"><sa-icon name="alert" size="18"></sa-icon></span>
+      <div style="flex:1"><div style="font-weight:700">Не удалось загрузить сводку</div><div style="color:var(--a-muted);margin-top:2px">{{ error }}</div></div>
+      <button onClick="{{ reload }}" style="height:32px;padding:0 12px;background:var(--a-surface);border:1px solid var(--a-line-2);cursor:pointer;font-weight:600;color:var(--a-text);display:flex;align-items:center;gap:6px"><sa-icon name="refresh" size="14"></sa-icon>Повторить</button>
+    </div>
+  </sc-if>
+
+  <section aria-label="Ключевые показатели" style="display:grid;grid-template-columns:{{ kpiCols }};gap:1px;background:var(--a-line);border:1px solid var(--a-line);opacity:{{ dim }};transition:opacity .2s">
+    <sc-for list="{{ kpis }}" as="k" hint-placeholder-count="8">
+      <a href="{{ k.href }}" onClick="{{ k.go }}" style="display:flex;flex-direction:column;gap:6px;padding:16px 18px;min-height:112px;background:var(--a-surface);color:var(--a-text)" style-hover="background:var(--a-hover);color:var(--a-text)">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--a-muted);font-size:12px;font-weight:600"><span>{{ k.label }}</span><sa-icon name="{{ k.icon }}" size="15"></sa-icon></div>
+        <div style="font-size:{{ k.size }};font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums;color:{{ k.vc }};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ k.value }}</div>
+        <div style="display:flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;color:{{ k.dc }}"><sc-if value="{{ k.dIcon }}" hint-placeholder-val="{{ false }}"><sa-icon name="{{ k.dIcon }}" size="12"></sa-icon></sc-if><span>{{ k.delta }}</span></div>
+      </a>
+    </sc-for>
+  </section>
+
+  <div style="display:flex;flex-wrap:wrap;gap:20px;align-items:stretch">
+    <section aria-label="Динамика" style="flex:2 1 560px;min-width:0;background:var(--a-surface);border:1px solid var(--a-line);display:flex;flex-direction:column">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 18px;border-bottom:1px solid var(--a-line)">
+        <div><h2 style="margin:0;font-size:13.5px;font-weight:700">{{ chartTitle }}</h2><div style="font-size:12px;color:var(--a-muted)">{{ chartSub }}</div></div>
+        <div role="group" aria-label="Показатель" style="display:flex;border:1px solid var(--a-line-2)">
+          <sc-for list="{{ metrics }}" as="m" hint-placeholder-count="2"><button onClick="{{ m.pick }}" aria-pressed="{{ m.on }}" style="height:28px;padding:0 10px;border:0;background:{{ m.bg }};color:{{ m.fg }};font-weight:600;font-size:12px;cursor:pointer">{{ m.label }}</button></sc-for>
+        </div>
+      </div>
+      <div style="padding:16px 18px 12px;flex:1">
+        <div style="position:relative;height:220px;margin-left:52px;display:flex;align-items:flex-end;gap:{{ barGap }};border-bottom:1px solid var(--a-line-2)">
+          <sc-for list="{{ grid }}" as="gl" hint-placeholder-count="4">
+            <div style="position:absolute;left:0;right:0;bottom:{{ gl.pos }};border-top:1px dashed var(--a-line);pointer-events:none"><span style="position:absolute;right:calc(100% + 8px);top:-8px;white-space:nowrap;font-size:10.5px;color:var(--a-faint);font-variant-numeric:tabular-nums">{{ gl.label }}</span></div>
+          </sc-for>
+          <sc-for list="{{ bars }}" as="b" hint-placeholder-count="7">
+            <button onClick="{{ b.go }}" title="{{ b.tip }}" aria-label="{{ b.tip }}" style="position:relative;flex:1;min-width:0;height:100%;display:flex;align-items:flex-end;padding:0;background:transparent;border:0;cursor:{{ b.cursor }}" style-hover="background:var(--a-hover)">
+              <span style="display:block;width:100%;height:{{ b.h }};background:{{ b.color }};transition:height .3s ease"></span>
+            </button>
+          </sc-for>
+        </div>
+        <div style="margin-left:52px;display:flex;gap:{{ barGap }};padding-top:6px">
+          <sc-for list="{{ bars }}" as="b" hint-placeholder-count="7"><div style="flex:1;min-width:0;font-size:10.5px;color:var(--a-faint);white-space:nowrap;overflow:visible;font-variant-numeric:tabular-nums">{{ b.xl }}</div></sc-for>
+        </div>
+        <div style="margin-top:8px;font-size:11.5px;color:var(--a-faint)">{{ chartNote }}</div>
+      </div>
+    </section>
+
+    <section aria-label="Быстрые действия" style="flex:1 1 280px;min-width:0;background:var(--a-surface);border:1px solid var(--a-line)">
+      <div style="padding:12px 18px;border-bottom:1px solid var(--a-line)"><h2 style="margin:0;font-size:13.5px;font-weight:700">Быстрые действия</h2></div>
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--a-line)">
+        <sc-for list="{{ actions }}" as="a" hint-placeholder-count="6">
+          <button onClick="{{ a.run }}" disabled="{{ a.disabled }}" title="{{ a.title }}" style="display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:14px;min-height:88px;padding:14px 16px;background:var(--a-surface);border:0;cursor:pointer;text-align:left;color:var(--a-text);opacity:{{ a.op }}" style-hover="background:var(--a-hover)">
+            <span style="display:flex;width:100%;justify-content:space-between;color:var(--a-primary)"><sa-icon name="{{ a.icon }}" size="18"></sa-icon><sc-if value="{{ a.disabled }}" hint-placeholder-val="{{ false }}"><span style="color:var(--a-faint)"><sa-icon name="lock" size="13"></sa-icon></span></sc-if></span>
+            <span style="font-weight:650;font-size:13px;line-height:1.3">{{ a.label }}</span>
+          </button>
+        </sc-for>
+      </div>
+    </section>
+  </div>
+
+  <div style="display:flex;flex-wrap:wrap;gap:20px;align-items:stretch">
+    <section aria-label="Требует внимания" style="flex:1 1 360px;min-width:0;background:var(--a-surface);border:1px solid var(--a-line)">
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-bottom:1px solid var(--a-line)"><h2 style="margin:0;font-size:13.5px;font-weight:700">Требует внимания</h2><span style="font-size:12px;color:var(--a-muted)">сейчас</span></div>
+      <sc-for list="{{ attention }}" as="a" hint-placeholder-count="6">
+        <a href="{{ a.href }}" onClick="{{ a.go }}" style="display:flex;align-items:center;gap:12px;min-height:48px;padding:6px 18px;border-bottom:1px solid var(--a-line);color:var(--a-text)" style-hover="background:var(--a-hover);color:var(--a-text)">
+          <span style="flex:none;width:30px;height:30px;display:flex;align-items:center;justify-content:center;background:{{ a.tbg }};color:{{ a.tfg }}"><sa-icon name="{{ a.icon }}" size="15"></sa-icon></span>
+          <span style="flex:1;min-width:0;line-height:1.3"><span style="display:block;font-weight:600">{{ a.label }}</span><span style="display:block;font-size:11.5px;color:var(--a-muted)">{{ a.hint }}</span></span>
+          <span style="font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;color:{{ a.nc }}">{{ a.count }}</span>
+          <sa-icon name="chevron-right" size="14"></sa-icon>
+        </a>
+      </sc-for>
+    </section>
+
+    <section aria-label="Заказы по статусам" style="flex:1 1 360px;min-width:0;background:var(--a-surface);border:1px solid var(--a-line)">
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-bottom:1px solid var(--a-line)"><h2 style="margin:0;font-size:13.5px;font-weight:700">Заказы по статусам</h2><span style="font-size:12px;color:var(--a-muted)">{{ statusTotal }}</span></div>
+      <div style="padding:16px 18px 6px">
+        <div style="display:flex;height:14px;gap:2px;background:var(--a-surface-2)">
+          <sc-for list="{{ statusBar }}" as="s" hint-placeholder-count="5"><span title="{{ s.tip }}" style="display:block;width:{{ s.w }};background:{{ s.color }}"></span></sc-for>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr));padding:6px 8px 12px">
+        <sc-for list="{{ statusRows }}" as="s" hint-placeholder-count="8">
+          <a href="{{ s.href }}" onClick="{{ s.go }}" style="display:flex;align-items:center;gap:8px;height:34px;padding:0 10px;color:var(--a-text)" style-hover="background:var(--a-hover);color:var(--a-text)">
+            <span style="width:10px;height:10px;flex:none;background:{{ s.color }}"></span><span style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ s.label }}</span><span style="font-weight:700;font-variant-numeric:tabular-nums">{{ s.count }}</span>
+          </a>
+        </sc-for>
+      </div>
+    </section>
+  </div>
+
+  <div style="display:flex;flex-wrap:wrap;gap:20px;align-items:stretch">
+    <section aria-label="Продажи по категориям" style="flex:1 1 300px;min-width:0;background:var(--a-surface);border:1px solid var(--a-line)">
+      <div style="padding:12px 18px;border-bottom:1px solid var(--a-line)"><h2 style="margin:0;font-size:13.5px;font-weight:700">Продажи по категориям</h2></div>
+      <div style="padding:10px 18px 14px;display:flex;flex-direction:column;gap:10px">
+        <sc-for list="{{ cats }}" as="c" hint-placeholder-count="5">
+          <div style="display:flex;flex-direction:column;gap:4px">
+            <div style="display:flex;justify-content:space-between;gap:8px;font-size:12.5px"><span style="font-weight:600">{{ c.name }}</span><span style="font-variant-numeric:tabular-nums;color:var(--a-muted)">{{ c.value }} · {{ c.share }}</span></div>
+            <div style="height:6px;background:var(--a-surface-2)"><div style="height:100%;width:{{ c.w }};background:var(--a-c1)"></div></div>
+          </div>
+        </sc-for>
+        <sc-if value="{{ noCats }}" hint-placeholder-val="{{ false }}"><div style="padding:16px 0;color:var(--a-muted)">Нет продаж за период.</div></sc-if>
+      </div>
+    </section>
+
+    <section aria-label="Самые продаваемые товары" style="flex:1.4 1 380px;min-width:0;background:var(--a-surface);border:1px solid var(--a-line)">
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-bottom:1px solid var(--a-line)"><h2 style="margin:0;font-size:13.5px;font-weight:700">Самые продаваемые товары</h2><a href="#/products" onClick="{{ goProducts }}" style="font-size:12px;font-weight:600;color:var(--a-primary)">Все товары</a></div>
+      <sc-for list="{{ top }}" as="t" hint-placeholder-count="5">
+        <a href="{{ t.href }}" onClick="{{ t.go }}" style="display:flex;align-items:center;gap:12px;min-height:56px;padding:6px 18px;border-bottom:1px solid var(--a-line);color:var(--a-text)" style-hover="background:var(--a-hover);color:var(--a-text)">
+          <span style="width:16px;font-weight:700;color:var(--a-faint);font-variant-numeric:tabular-nums">{{ t.rank }}</span>
+          <span style="flex:none;width:34px;height:42px;background:var(--a-surface-2);overflow:hidden;display:flex;align-items:center;justify-content:center;color:var(--a-faint)"><sc-if value="{{ t.photo }}" hint-placeholder-val="{{ false }}"><img src="{{ t.photo }}" alt="" style="width:100%;height:100%;object-fit:cover"></sc-if><sc-if value="{{ t.noPhoto }}" hint-placeholder-val="{{ true }}"><sa-icon name="shirt" size="14"></sa-icon></sc-if></span>
+          <span style="flex:1;min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ t.name }}</span>
+          <span style="text-align:right;line-height:1.3;font-variant-numeric:tabular-nums"><span style="display:block;font-weight:700">{{ t.units }}</span><span style="display:block;font-size:11.5px;color:var(--a-muted)">{{ t.revenue }}</span></span>
+        </a>
+      </sc-for>
+      <sc-if value="{{ noTop }}" hint-placeholder-val="{{ false }}"><div style="padding:24px 18px;color:var(--a-muted)">Нет продаж за период.</div></sc-if>
+    </section>
+
+    <section aria-label="Новые и повторные покупатели" style="flex:1 1 260px;min-width:0;background:var(--a-surface);border:1px solid var(--a-line)">
+      <div style="padding:12px 18px;border-bottom:1px solid var(--a-line)"><h2 style="margin:0;font-size:13.5px;font-weight:700">Покупатели</h2></div>
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr))">
+        <a href="#/customers?segment=new" onClick="{{ goNewCust }}" style="padding:16px 18px;border-right:1px solid var(--a-line);color:var(--a-text)" style-hover="background:var(--a-hover);color:var(--a-text)"><div style="font-size:12px;color:var(--a-muted);font-weight:600">Новые</div><div style="font-size:26px;font-weight:700;font-variant-numeric:tabular-nums">{{ custNew }}</div></a>
+        <a href="#/customers?segment=regular" onClick="{{ goRegCust }}" style="padding:16px 18px;color:var(--a-text)" style-hover="background:var(--a-hover);color:var(--a-text)"><div style="font-size:12px;color:var(--a-muted);font-weight:600">Повторные</div><div style="font-size:26px;font-weight:700;font-variant-numeric:tabular-nums">{{ custRet }}</div></a>
+      </div>
+      <div style="padding:0 18px 16px">
+        <div style="display:flex;height:8px;gap:2px;background:var(--a-surface-2)"><span style="width:{{ custNewW }};background:var(--a-c2)"></span><span style="flex:1;background:var(--a-c1)"></span></div>
+        <div style="margin-top:10px;font-size:11.5px;color:var(--a-muted);line-height:1.45">Новый — первый заказ сделан в выбранном периоде. Считается по заказам, без данных о посещениях.</div>
+      </div>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { d: null, metric: 'revenue', from: '', to: '', customErr: '' };
+  componentDidMount() { const boot = () => { if (!window.SKA) return (this.t = setTimeout(boot, 30)); this.off = SKA.on('data', () => this.load()); this.load(); }; boot(); }
+  componentWillUnmount() { this.__dead = true; clearTimeout(this.t); this.off && this.off(); }
+  componentDidUpdate(p) { if (p.qs !== this.props.qs) this.load(); }
+  q() { return this.props.query || {}; }
+  load() { const q = this.q(); return SKA.load(this, 'd', () => SKA.api.dashboard({ period: q.period || '7d', from: q.from, to: q.to })); }
+  renderVals() {
+    if (!window.SKA) return { periods: [], kpis: [], bars: [], grid: [], actions: [], attention: [], statusBar: [], statusRows: [], cats: [], top: [], metrics: [] };
+    const q = this.q(), period = q.period || '7d', st = this.state.d || {}, d = st.data, bp = this.props.bp || 'desktop';
+    const nav = (r) => (e) => { e && e.preventDefault && e.preventDefault(); SKA.go(r); };
+    const P = [['today', 'Сегодня'], ['yesterday', 'Вчера'], ['7d', '7 дней'], ['30d', '30 дней'], ['90d', '90 дней'], ['custom', 'Период…']];
+    const iso = (t) => { const x = new Date(t); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
+    const pct = (x) => (x > 0 ? '+' : '') + Math.round(x * 100) + '%';
+    const compact = (n) => (n >= 1e6 ? (n / 1e6).toFixed(1).replace('.', ',') + ' млн' : n >= 1e4 ? Math.round(n / 1e3) + ' тыс.' : SKA.num(n));
+    const kd = (k, inverse) => { if (!k || k.delta == null) return { delta: k && k.prev === 0 && k.value > 0 ? 'в пред. периоде — 0' : 'нет сравнения', dc: 'var(--a-faint)', dIcon: '' }; const good = inverse ? k.delta <= 0 : k.delta >= 0; return { delta: pct(k.delta) + ' к пред. периоду', dc: k.delta === 0 ? 'var(--a-muted)' : good ? 'var(--a-ok)' : 'var(--a-bad)', dIcon: k.delta > 0 ? 'arrow-up' : k.delta < 0 ? 'arrow-down' : '' }; };
+    const K = d ? d.kpis : null, dash = '—';
+    const kpi = (label, icon, value, href, extra) => Object.assign({ label, icon, value: K ? value : '…', href: '#' + href, go: nav(href), vc: 'var(--a-text)', size: '24px', delta: '', dc: 'var(--a-faint)', dIcon: '' }, K ? extra : {});
+    const kpis = [
+      kpi('Выручка (оплачено)', 'card', K && SKA.fmt(K.revenue.value), '/orders?payment=paid', K && kd(K.revenue)),
+      kpi('Заказы', 'cart', K && SKA.num(K.orders.value), '/orders', K && kd(K.orders)),
+      kpi('Средний чек', 'tag', K && (K.avg.value ? SKA.fmt(K.avg.value) : dash), '/orders?payment=paid', K && kd(K.avg)),
+      kpi('Конверсия сайта', 'chart-line', 'Нет данных', '/integrations', { vc: 'var(--a-faint)', size: '18px', delta: 'Аналитика не подключена', dc: 'var(--a-faint)' }),
+      kpi('В обработке', 'clipboard', K && SKA.num(K.processing.value), '/orders?status=new', { delta: 'новые, подтверждённые, в сборке', dc: 'var(--a-muted)' }),
+      kpi('Ждут отправки', 'package', K && SKA.num(K.toShip.value), '/orders?status=ready', { delta: 'статус «Готов к отправке»', dc: 'var(--a-muted)' }),
+      kpi('Низкие остатки', 'warehouse', K && SKA.num(K.lowStock.value), '/inventory?filter=attention', { delta: 'вариантов на пороге или ниже', dc: 'var(--a-muted)', vc: K && K.lowStock.value ? 'var(--a-warn)' : 'var(--a-text)' }),
+      kpi('Возвраты', 'undo', K && SKA.num(K.returns.value), '/returns', K && kd(K.returns, true))
+    ];
+    const series = d ? d.series : [], unit = d ? d.range.unit : 'day', metric = this.state.metric;
+    const vals = series.map((s) => Math.max(0, s[metric])), max = Math.max(1, ...vals);
+    const niceMax = (() => { const p = Math.pow(10, Math.floor(Math.log10(max))); const m = [1, 2, 2.5, 5, 10].find((k) => k * p >= max); return m * p; })();
+    const pad2 = (n) => String(n).padStart(2, '0');
+    const lab = (t) => { const x = new Date(t); return unit === 'hour' ? pad2(x.getHours()) : pad2(x.getDate()) + '.' + pad2(x.getMonth() + 1); };
+    const every = unit === 'hour' ? 3 : Math.max(1, Math.ceil(series.length / (bp === 'mobile' ? 4 : 8)));
+    const total = vals.reduce((a, b) => a + b, 0);
+    const bars = series.map((s, i) => { const v = Math.max(0, s[metric]); const clickable = unit !== 'hour'; return { h: (v / niceMax) * 100 + '%', color: i === series.length - 1 && period !== 'yesterday' ? 'var(--a-c1)' : 'var(--a-c3)', xl: i % every === 0 ? lab(s.at) : '', tip: lab(s.at) + (unit === 'hour' ? ':00' : '') + (unit === 'week' ? ' (неделя)' : '') + ' — ' + (metric === 'revenue' ? SKA.fmt(v) : SKA.plural(v, ['заказ', 'заказа', 'заказов'])), cursor: clickable ? 'pointer' : 'default', go: () => { if (!clickable) return; const a = iso(s.at), b = iso(s.at + (unit === 'week' ? 6 : 0) * 864e5); SKA.go('/orders?period=custom&from=' + a + '&to=' + b); } }; });
+    const grid = [0.25, 0.5, 0.75, 1].map((f) => ({ pos: f * 100 + '%', label: metric === 'revenue' ? compact(niceMax * f) : String(Math.round(niceMax * f * 10) / 10).replace('.', ',') }));
+    const A = d ? d.attention : {};
+    const att = (label, hint, icon, count, href, toneName) => ({ label, hint, icon, count: d ? count : '…', href: '#' + href, go: nav(href), tbg: count ? SKA.tone(toneName).bg : 'var(--a-surface-2)', tfg: count ? SKA.tone(toneName).fg : 'var(--a-faint)', nc: count ? 'var(--a-text)' : 'var(--a-faint)' });
+    const attention = [
+      att('Необработанные заказы', 'Статус «Новый»', 'cart', A.newOrders || 0, '/orders?status=new', 'tint'),
+      att('Неуспешные оплаты', 'Платёж отклонён провайдером', 'card', A.failedPayments || 0, '/orders?payment=failed', 'bad'),
+      att('Проблемы с доставкой', 'Сообщение от службы доставки', 'truck', A.deliveryIssues || 0, '/orders?delivery=issue', 'bad'),
+      att('Заканчивающиеся товары', 'Доступно не больше порога', 'warehouse', A.lowStock || 0, '/inventory?filter=attention', 'warn'),
+      att('Новые возвраты', 'Раздел — этап 2', 'undo', A.newReturns || 0, '/returns', 'info'),
+      att('Отзывы на модерации', 'Раздел — этап 2', 'star', A.reviews || 0, '/reviews', 'info')
+    ];
+    if (A.refundsDue) attention.splice(2, 0, att('Отменены, но оплачены', 'Нужен возврат денег клиенту', 'refund', A.refundsDue, '/orders?status=cancelled&payment=paid', 'warn'));
+    const SC = { new: 'var(--a-c1)', confirmed: 'var(--a-c6)', picking: 'var(--a-c5)', ready: 'var(--a-c2)', shipped: 'var(--a-c3)', delivered: 'var(--a-c4)', completed: 'var(--a-neutral)', cancelled: 'var(--a-bad)', returned: 'var(--a-faint)', refunded: 'var(--a-warn)' };
+    const bs = d ? d.byStatus : [], bsTotal = bs.reduce((a, b) => a + b.count, 0);
+    const cats = d ? d.byCategory : [], cmax = Math.max(1, ...cats.map((c) => c.value)), csum = cats.reduce((a, b) => a + b.value, 0) || 1;
+    const nv = d ? d.customers : { new: 0, returning: 0 }, nvT = nv.new + nv.returning;
+    const rangeLabel = d ? (period === 'custom' ? SKA.date(d.range.a) + ' — ' + SKA.date(d.range.b - 1) : { today: 'Сегодня', yesterday: 'Вчера', '7d': 'Последние 7 дней', '30d': 'Последние 30 дней', '90d': 'Последние 90 дней' }[period] + ' · ' + SKA.date(d.range.a) + ' — ' + SKA.date(d.range.b - 1)) : 'Загрузка…';
+    const act = (label, icon, route, perm, external) => { const dis = perm && !SKA.can(perm); return { label, icon, disabled: dis, op: dis ? 0.5 : 1, title: dis ? 'Недостаточно прав для роли «' + SKA.ROLES[SKA.ui.role].name + '»' : '', run: () => { if (dis) return; external ? window.open(route, '_blank', 'noopener') : SKA.go(route); } }; };
+    const T0 = new Date(); T0.setHours(0, 0, 0, 0);
+    return {
+      rangeLabel, isCustom: period === 'custom', from: this.state.from || q.from || iso(T0.getTime() - 13 * 864e5), to: this.state.to || q.to || iso(T0.getTime()), customErr: this.state.customErr,
+      setFrom: (e) => this.setState({ from: e.target.value }), setTo: (e) => this.setState({ to: e.target.value }),
+      applyCustom: () => { const f = this.state.from || q.from || iso(T0.getTime() - 13 * 864e5), t = this.state.to || q.to || iso(T0.getTime()); if (f > t) return this.setState({ customErr: 'Дата начала позже даты окончания' }); this.setState({ customErr: '' }); SKA.go('/dashboard?period=custom&from=' + f + '&to=' + t, { replace: true }); },
+      periods: P.map(([k, label]) => ({ label, on: period === k, bg: period === k ? 'var(--a-strong)' : 'transparent', fg: period === k ? 'var(--a-bg)' : 'var(--a-text)', pick: () => { if (k === 'custom') { const f = iso(T0.getTime() - 13 * 864e5), t = iso(T0.getTime()); SKA.go('/dashboard?period=custom&from=' + (q.from || f) + '&to=' + (q.to || t), { replace: true }); } else SKA.go('/dashboard' + (k === '7d' ? '' : '?period=' + k), { replace: true }); } })),
+      isError: st.status === 'error' || st.status === 'denied', error: st.error, reload: () => this.load(), dim: st.status === 'loading' && d ? 0.55 : 1,
+      kpiCols: bp === 'mobile' ? 'repeat(2,minmax(0,1fr))' : 'repeat(4,minmax(0,1fr))', kpis,
+      metrics: [['revenue', 'Выручка'], ['orders', 'Заказы']].map(([k, label]) => ({ label, on: metric === k, bg: metric === k ? 'var(--a-strong)' : 'transparent', fg: metric === k ? 'var(--a-bg)' : 'var(--a-text)', pick: () => this.setState({ metric: k }) })),
+      chartTitle: metric === 'revenue' ? 'Динамика выручки' : 'Количество заказов', chartSub: d ? 'Итого: ' + (metric === 'revenue' ? SKA.fmt(total) : SKA.plural(total, ['заказ', 'заказа', 'заказов'])) + ' · по ' + (unit === 'hour' ? 'часам' : unit === 'week' ? 'неделям' : 'дням') : '…',
+      chartNote: metric === 'revenue' ? 'Выручка — поступившие платежи минус возвраты, по дате платежа. Нажмите на столбец, чтобы открыть заказы за день.' : 'Заказы по дате создания, включая отменённые.',
+      bars, grid, barGap: series.length > 40 ? '1px' : series.length > 14 ? '3px' : '8px',
+      actions: [act('Добавить товар', 'plus', '/products/new', 'products.create'), act('Создать заказ', 'cart', '/orders/new', 'orders.create'), act('Проверить новые заказы', 'clipboard', '/orders?status=new', 'orders.view'), act('Создать скидку', 'percent', '/discounts', 'marketing.view'), act('Изменить баннер', 'image', '/banners', 'content.view'), act('Перейти на сайт', 'external', 'SKOS%20Prototype.dc.html', null, true)],
+      attention,
+      statusTotal: d ? SKA.plural(bsTotal, ['заказ', 'заказа', 'заказов']) + ' за период' : '…',
+      statusBar: bs.filter((s) => s.count).map((s) => ({ w: (s.count / (bsTotal || 1)) * 100 + '%', color: SC[s.key], tip: SKA.badge('order', s.key).label + ': ' + s.count })),
+      statusRows: bs.map((s) => ({ label: SKA.badge('order', s.key).label, count: s.count, color: SC[s.key], href: '#/orders?status=' + s.key, go: nav('/orders?status=' + s.key + (period ? '&period=' + period + (q.from ? '&from=' + q.from + '&to=' + q.to : '') : '')) })),
+      cats: cats.map((c) => ({ name: c.name, value: SKA.fmt(c.value), share: Math.round((c.value / csum) * 100) + '%', w: (c.value / cmax) * 100 + '%' })), noCats: !!d && !cats.length,
+      top: (d ? d.top : []).map((t, i) => ({ rank: i + 1, name: t.name, photo: t.photo || '', noPhoto: !t.photo, units: SKA.plural(t.units, ['шт.', 'шт.', 'шт.']), revenue: SKA.fmt(t.revenue), href: '#/products/' + t.pid, go: nav('/products/' + t.pid) })), noTop: !!d && !d.top.length,
+      goProducts: nav('/products'), goNewCust: nav('/customers?segment=new'), goRegCust: nav('/customers?segment=regular'),
+      custNew: d ? nv.new : '…', custRet: d ? nv.returning : '…', custNewW: nvT ? (nv.new / nvT) * 100 + '%' : '50%'
+    };
+  }
+}
+</script>
+</body>
+</html>

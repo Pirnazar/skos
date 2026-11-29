@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap">
+<link rel="stylesheet" href="_ds/modernist-272e5b61-69e7-4222-8480-ed1036f9b7dd/styles.css">
+<link rel="stylesheet" href="skos-tokens.css">
+<link rel="stylesheet" href="skos-admin.css">
+<script src="_ds/modernist-272e5b61-69e7-4222-8480-ed1036f9b7dd/_ds_bundle.js"></script>
+<script src="skos-admin-icons.js"></script>
+<script src="skos-admin-api.js"></script>
+</helmet>
+<div data-screen-label="Audit log" style="display:flex;flex-direction:column;gap:16px;font-family:Manrope,system-ui,sans-serif;color:var(--a-text)">
+  <div style="padding-bottom:16px;border-bottom:2px solid var(--a-strong)"><div style="font-size:12px;color:var(--a-muted);margin-bottom:4px">Управление</div><h1 style="margin:0;font-size:24px;font-weight:700;letter-spacing:-.015em">История действий</h1><div style="margin-top:4px;font-size:12.5px;color:var(--a-muted)">Журнал только дополняется: записи нельзя изменить или удалить · {{ subtitle }}</div></div>
+  <div role="tablist" aria-label="Тип журнала" style="display:flex;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--a-line);margin-top:-4px">
+    <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="2"><button role="tab" aria-selected="{{ t.on }}" onClick="{{ t.pick }}" style="display:flex;align-items:center;gap:6px;height:40px;padding:0 12px;background:transparent;border:0;border-bottom:2px solid {{ t.border }};margin-bottom:-1px;cursor:pointer;font-weight:{{ t.fw }};color:{{ t.fg }}"><sa-icon name="{{ t.icon }}" size="14"></sa-icon>{{ t.label }}</button></sc-for>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+    <label style="flex:1 1 260px;min-width:0;display:flex;align-items:center;gap:8px;height:36px;padding:0 10px;background:var(--a-surface);border:1px solid var(--a-line-2)"><sa-icon name="search" size="15"></sa-icon><input value="{{ q }}" onInput="{{ onQ }}" placeholder="Действие или объект: SK-10220, Брюки…" aria-label="Поиск" style="flex:1;min-width:0;height:34px;border:0;outline:0;background:transparent;color:var(--a-text)"></label>
+    <sc-for list="{{ selects }}" as="s" hint-placeholder-count="3"><select aria-label="{{ s.label }}" value="{{ s.value }}" onChange="{{ s.change }}" style="height:36px;padding:0 28px 0 10px;background:var(--a-surface);border:1px solid {{ s.border }};color:var(--a-text);cursor:pointer;max-width:220px"><sc-for list="{{ s.options }}" as="o" hint-placeholder-count="4"><option value="{{ o.v }}">{{ o.l }}</option></sc-for></select></sc-for>
+  </div>
+  <sc-if value="{{ isError }}" hint-placeholder-val="{{ false }}"><div role="alert" style="display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:40px 24px;background:var(--a-surface);border:1px solid var(--a-line)"><span style="color:var(--a-bad)"><sa-icon name="alert" size="22"></sa-icon></span><div style="font-weight:700;font-size:15px">Журнал не загрузился</div><div style="color:var(--a-muted)">{{ error }}</div><button onClick="{{ reload }}" style="height:34px;padding:0 12px;background:var(--a-surface);border:1px solid var(--a-line-2);cursor:pointer;font-weight:600;color:var(--a-text)">Повторить</button></div></sc-if>
+  <sc-if value="{{ isEmpty }}" hint-placeholder-val="{{ false }}"><div style="padding:40px 24px;background:var(--a-surface);border:1px solid var(--a-line);color:var(--a-muted)">Записей по фильтрам нет.</div></sc-if>
+  <sc-if value="{{ showList }}" hint-placeholder-val="{{ true }}">
+    <div style="background:var(--a-surface);border:1px solid var(--a-line);opacity:{{ dim }}">
+      <sc-for list="{{ rows }}" as="r" hint-placeholder-count="8">
+        <div style="display:grid;grid-template-columns:{{ cols }};gap:8px 16px;align-items:start;padding:12px 16px;border-bottom:1px solid var(--a-line)">
+          <span style="font-size:12px;color:var(--a-muted);font-variant-numeric:tabular-nums;line-height:1.4">{{ r.at }}</span>
+          <span style="display:flex;align-items:center;gap:8px;min-width:0"><span style="flex:none;width:26px;height:26px;display:flex;align-items:center;justify-content:center;background:var(--a-surface-2);font-size:10.5px;font-weight:700;color:var(--a-muted)">{{ r.ini }}</span><span style="min-width:0;line-height:1.3"><span style="display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ r.actor }}</span><span style="display:block;font-size:11.5px;color:var(--a-muted)">{{ r.role }}</span></span></span>
+          <span style="min-width:0;line-height:1.4"><span style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-weight:650">{{ r.action }}<sc-if value="{{ r.sensitive }}" hint-placeholder-val="{{ false }}"><span style="display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 6px;background:var(--a-warn-bg);color:var(--a-warn);font-size:10.5px;font-weight:700"><sa-icon name="shield" size="11"></sa-icon>чувствительная</span></sc-if></span><span style="display:block;color:var(--a-muted)">{{ r.object }}</span></span>
+          <span style="display:flex;flex-direction:column;gap:3px;min-width:0">
+            <sc-for list="{{ r.changes }}" as="c" hint-placeholder-count="1"><span style="font-size:12.5px;line-height:1.4"><span style="color:var(--a-muted)">{{ c.field }}:</span> <s style="color:var(--a-faint)">{{ c.from }}</s> → <b>{{ c.to }}</b></span></sc-for>
+            <sc-if value="{{ r.reason }}" hint-placeholder-val="{{ false }}"><span style="font-size:11.5px;color:var(--a-muted)">Причина: {{ r.reason }}</span></sc-if>
+          </span>
+          <span style="display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:650;color:var(--a-ok)"><sa-icon name="check-circle" size="13"></sa-icon>Успешно</span>
+        </div>
+      </sc-for>
+    </div>
+  </sc-if>
+  <sc-if value="{{ showPager }}" hint-placeholder-val="{{ true }}">
+    <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px"><div style="color:var(--a-muted)">{{ rangeText }}</div><div style="display:flex;align-items:center;gap:8px"><button onClick="{{ prev }}" disabled="{{ noPrev }}" aria-label="Предыдущая страница" style="width:34px;height:34px;display:flex;align-items:center;justify-content:center;background:var(--a-surface);border:1px solid var(--a-line-2);cursor:pointer;color:var(--a-text);opacity:{{ prevOp }}"><sa-icon name="chevron-left" size="15"></sa-icon></button><span style="min-width:60px;text-align:center;font-weight:600">{{ pageText }}</span><button onClick="{{ next }}" disabled="{{ noNext }}" aria-label="Следующая страница" style="width:34px;height:34px;display:flex;align-items:center;justify-content:center;background:var(--a-surface);border:1px solid var(--a-line-2);cursor:pointer;color:var(--a-text);opacity:{{ nextOp }}"><sa-icon name="chevron-right" size="15"></sa-icon></button></div></div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { L: null, qLocal: null };
+  componentDidMount() { const boot = () => { if (!window.SKA) return (this.t = setTimeout(boot, 30)); this.off = SKA.on('data', () => this.load()); this.load(); }; boot(); }
+  componentWillUnmount() { this.__dead = true; clearTimeout(this.t); this.off && this.off(); }
+  componentDidUpdate(p) { if (p.qs !== this.props.qs) this.load(); }
+  q() { return this.props.query || {}; }
+  load() { return SKA.load(this, 'L', () => SKA.api.audit.list(Object.assign({ pageSize: 25 }, this.q()))); }
+  setQ(patch, keep) { const q = Object.assign({}, this.q(), patch); if (!keep) delete q.page; SKA.go('/audit' + SKA.qs(q), { replace: true }); }
+  renderVals() {
+    if (!window.SKA) return { tabs: [], selects: [], rows: [] };
+    const q = this.q(), L = this.state.L || {}, d = L.data, bp = this.props.bp || 'desktop';
+    const page = d ? d.page : 1, pages = d ? d.pages : 1;
+    const opt = (pairs) => pairs.map(([v, l]) => ({ v, l }));
+    const sel = (key, label, all, options) => ({ label, value: q[key] || '', border: q[key] ? 'var(--a-text)' : 'var(--a-line-2)', options: opt([['', all]].concat(options)), change: (e) => this.setQ({ [key]: e.target.value }) });
+    return {
+      subtitle: d ? SKA.plural(d.total, ['запись', 'записи', 'записей']) : '…',
+      tabs: [['', 'Все действия', 'history'], ['1', 'Чувствительные операции', 'shield']].map(([k, label, icon]) => { const on = (q.sensitive || '') === k; return { label, icon, on, border: on ? 'var(--a-strong)' : 'transparent', fw: on ? 700 : 550, fg: on ? 'var(--a-text)' : 'var(--a-muted)', pick: () => this.setQ({ sensitive: k }) }; }),
+      q: this.state.qLocal != null ? this.state.qLocal : q.q || '', onQ: (e) => { const v = e.target.value; this.setState({ qLocal: v }); clearTimeout(this.qt); this.qt = setTimeout(() => this.setQ({ q: v }), 300); },
+      selects: [sel('actor', 'Сотрудник', 'Все сотрудники', SKA.STAFF.map((s) => [s.id, s.name])), sel('type', 'Тип операции', 'Все типы', [['order', 'Заказы'], ['product', 'Товары и цены'], ['inventory', 'Остатки'], ['payment', 'Платежи и возвраты'], ['customer', 'Клиенты'], ['staff', 'Сотрудники'], ['settings', 'Настройки']]), sel('period', 'Период', 'За всё время', [['today', 'Сегодня'], ['7d', '7 дней'], ['30d', '30 дней'], ['90d', '90 дней']])],
+      isError: L.status === 'error' || L.status === 'denied', error: L.error, reload: () => this.load(), isEmpty: L.status === 'empty', showList: L.status !== 'empty' && L.status !== 'error', dim: L.status === 'loading' ? 0.5 : 1,
+      cols: bp === 'mobile' ? '1fr' : bp === 'tablet' ? '110px minmax(150px,1fr) minmax(0,1.6fr)' : '120px minmax(170px,1fr) minmax(220px,1.6fr) minmax(220px,1.6fr) 100px',
+      rows: (d ? d.items : []).map((a) => { const s = SKA.STAFF_BY[a.actor] || {}; return { at: SKA.rel(a.at), actor: a.actorName, ini: s.initials || '·', role: (s.role ? SKA.ROLES[s.role].name : '') + (a.device ? ' · ' + a.device : '') + (a.ip ? ' · IP ' + a.ip : ''), action: a.action, object: a.object, sensitive: a.sensitive, changes: a.changes, reason: a.reason || '' }; }),
+      showPager: L.status !== 'empty' && L.status !== 'error', rangeText: d ? (d.total ? (page - 1) * d.pageSize + 1 + '–' + Math.min(d.total, page * d.pageSize) + ' из ' + d.total : '0') : '…', pageText: page + ' / ' + pages,
+      noPrev: page <= 1, noNext: page >= pages, prevOp: page <= 1 ? 0.4 : 1, nextOp: page >= pages ? 0.4 : 1, prev: () => this.setQ({ page: page - 1 }, true), next: () => this.setQ({ page: page + 1 }, true)
+    };
+  }
+}
+</script>
+</body>
+</html>

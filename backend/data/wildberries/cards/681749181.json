@@ -1,0 +1,144 @@
+{
+  "imt_id": 697618123,
+  "nm_id": 681749181,
+  "imt_name": "Костюм спортивный",
+  "slug": "kostyum-sportivnyj",
+  "subj_name": "Костюмы спортивные",
+  "subj_root_name": "Спортивная одежда",
+  "vendor_code": "SKOS-RK серый",
+  "options": [
+    {
+      "name": "Цвет",
+      "value": "серый",
+      "charc_type": 1,
+      "is_variable": true,
+      "variable_values": [
+        "серый"
+      ],
+      "variable_value_IDs": [
+        20214430
+      ]
+    }
+  ],
+  "sizes_table": {
+    "details_props": [
+      "RU",
+      "Обхват груди, в см",
+      "Обхват бедер, в см",
+      "Обхват талии, в см"
+    ],
+    "values": [
+      {
+        "tech_size": "S",
+        "chrt_id": 919534712,
+        "details": [
+          "46",
+          "90-94",
+          "98-102",
+          "70-74"
+        ]
+      },
+      {
+        "tech_size": "M",
+        "chrt_id": 919534711,
+        "details": [
+          "48",
+          "94-98",
+          "102-106",
+          "74-78"
+        ]
+      },
+      {
+        "tech_size": "L",
+        "chrt_id": 919534710,
+        "details": [
+          "50",
+          "98-102",
+          "106-110",
+          "78-82"
+        ]
+      },
+      {
+        "tech_size": "XL",
+        "chrt_id": 919534713,
+        "details": [
+          "52",
+          "102-106",
+          "110-114",
+          "82-86"
+        ]
+      }
+    ]
+  },
+  "certificate": {
+    "verified": true
+  },
+  "nm_colors_names": "серый",
+  "colors": [
+    684641446,
+    681749181,
+    681749179,
+    681749180,
+    681749178
+  ],
+  "full_colors": [
+    {
+      "nm_id": 684641446
+    },
+    {
+      "nm_id": 681749181
+    },
+    {
+      "nm_id": 681749179
+    },
+    {
+      "nm_id": 681749180
+    },
+    {
+      "nm_id": 681749178
+    }
+  ],
+  "selling": {
+    "brand_name": "SKOS",
+    "brand_hash": "7F6DB2FFDAF3EE2",
+    "supplier_id": 431940
+  },
+  "media": {
+    "photo_count": 9
+  },
+  "data": {
+    "subject_id": 4853,
+    "subject_root_id": 1513,
+    "chrt_ids": [
+      919534710,
+      919534712,
+      919534711,
+      919534713
+    ]
+  },
+  "grouped_options": [
+    {
+      "group_name": "Основная информация",
+      "options": [
+        {
+          "name": "Цвет",
+          "value": "серый",
+          "charc_type": 1,
+          "is_variable": true,
+          "variable_values": [
+            "серый"
+          ],
+          "variable_value_IDs": [
+            20214430
+          ]
+        }
+      ]
+    }
+  ],
+  "need_kiz": true,
+  "has_tnvd_okpd": true,
+  "user_flags": 1,
+  "properties": 0,
+  "update_date": "2026-09-26T12:53:14.782634Z",
+  "create_date": "2025-12-03T13:07:25.705788Z"
+}

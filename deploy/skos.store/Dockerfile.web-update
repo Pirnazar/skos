@@ -1,0 +1,9 @@
+# Code-only update on top of a release image with the same package.json / node_modules (see README.md).
+ARG BASE_VERSION=1.0.2
+FROM skos-web:${BASE_VERSION}
+USER root
+RUN rm -rf /app/.next /app/public
+COPY --chown=app:app web/.next /app/.next
+COPY --chown=app:app web/public /app/public
+COPY --chown=app:app web/server.js web/package.json /app/
+USER app

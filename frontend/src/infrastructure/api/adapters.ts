@@ -19,6 +19,8 @@ import {
   searchSuggestionsDto,
   shippingMethodDto,
 } from "./dto/schemas";
+import { wardrobeCatalogDto, wardrobeSettingsDto } from "./dto/wardrobe";
+import { mapWardrobeCatalog, mapWardrobeSettings } from "../mappers/wardrobe";
 import { mapCategory, mapProduct, mapProductList, mapProductSummary, mapSearchSuggestions } from "../mappers/catalog";
 import {
   mapCartValidation,
@@ -80,7 +82,7 @@ export function createHttpRepositories(http: HttpClient): Repositories {
       signal: ctx.signal,
       accessToken: ctx.accessToken,
       schema,
-      ...(cacheable ? { next: { revalidate: CATALOG_REVALIDATE } } : { cache: "no-store" as const }),
+      ...(cacheable ? { next: { revalidate: CATALOG_REVALIDATE, tags: ["skos-catalog"] } } : { cache: "no-store" as const }),
     });
 
   const post = <T>(path: string, ctx: RequestContext, schema: z.ZodType<T>, body: unknown, headers: Record<string, string> = {}) =>
@@ -112,7 +114,7 @@ export function createHttpRepositories(http: HttpClient): Repositories {
           signal: ctx.signal,
           schema: productDto,
           nullOn404: true,
-          next: { revalidate: CATALOG_REVALIDATE },
+          next: { revalidate: CATALOG_REVALIDATE, tags: ["skos-catalog"] },
         });
         return dto ? mapProduct(dto) : null;
       },
@@ -190,6 +192,27 @@ export function createHttpRepositories(http: HttpClient): Repositories {
       async listAddresses(ctx) {
         requireAuth(ctx);
         return (await get("me/addresses", ctx, z.array(customerAddressDto), {}, false)).map(mapCustomerAddress);
+      },
+    },
+    wardrobe: {
+      async getSettings(ctx) {
+        return mapWardrobeSettings(
+          await http.request("public/virtual-wardrobe/settings", {
+            headers: contextHeaders(ctx),
+            signal: ctx.signal,
+            schema: wardrobeSettingsDto,
+            next: { revalidate: 30, tags: ["skos-wardrobe-settings"] },
+          }),
+        );
+      },
+      async listCatalog(query, ctx) {
+        const dto = await get("public/virtual-wardrobe/catalog", ctx, wardrobeCatalogDto, {
+          role: query.roles,
+          ids: query.productIds && query.productIds.length > 0 ? query.productIds.slice(0, 48) : undefined,
+          page: query.page,
+          page_size: query.pageSize,
+        });
+        return mapWardrobeCatalog(dto);
       },
     },
   };

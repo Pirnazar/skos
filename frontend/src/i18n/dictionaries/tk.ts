@@ -32,6 +32,7 @@ export const tk: Dictionary = {
     breadcrumbs: "Nawigasiýa zynjyry",
     skipToContent: "Mazmuna geçmek",
     categories: "Kategoriýalar",
+    virtualWardrobe: "AI Garderob",
     categoryLinks: { suits: "Kostýumlar", shirts: "Köýnekler", polo: "Polo", trousers: "Balaklar", knitwear: "Trikotaž" },
   },
   common: {
@@ -165,6 +166,8 @@ export const tk: Dictionary = {
     chipPriceTo: "Baha {to}-a çenli",
   },
   product: {
+    onWildberries: "Wildberries-de görmek",
+    tryOnLink: "Wirtual geýinme otagynda synap görmek",
     article: "Art.",
     sku: "Artikul",
     selectColor: "Reňk: {name}",

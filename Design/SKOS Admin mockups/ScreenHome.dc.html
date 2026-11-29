@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300..800&display=swap">
+<link rel="stylesheet" href="_ds/modernist-272e5b61-69e7-4222-8480-ed1036f9b7dd/styles.css">
+<link rel="stylesheet" href="skos-tokens.css">
+<script src="_ds/modernist-272e5b61-69e7-4222-8480-ed1036f9b7dd/_ds_bundle.js"></script>
+<script src="skos-core.js"></script>
+<script src="skos-i18n.js"></script>
+<script src="skos-icons.js"></script>
+<script src="image-slot.js"></script>
+</helmet>
+<div style="font-family:var(--font-body);color:var(--color-text);background:var(--color-bg)">
+  <sc-if value="{{ d }}" hint-placeholder-val="{{ true }}">
+    <div style="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px;padding-left:48px;height:820px;border-bottom:2px solid var(--color-divider)">
+      <div style="grid-column:1 / span 6;display:flex;flex-direction:column;justify-content:space-between;padding:72px 24px 40px 0">
+        <div style="display:flex;flex-direction:column;gap:36px">
+          <span style="font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--color-accent)">{{ T.home.kicker }}</span>
+          <h1 style="margin:0 0 0 -.05em;font-size:{{ ly.h1 }};line-height:.98;font-weight:500;letter-spacing:-.045em"><span style="display:block">{{ h1a }}</span><span style="display:block">{{ h1b }}</span><span style="display:block">{{ h1c }}</span><span style="display:block;color:var(--color-accent)">{{ h1d }}</span></h1>
+          <p style="margin:0;max-width:420px;font-size:17px;line-height:1.6;color:var(--sk-grey);text-wrap:pretty">{{ T.home.sub }}</p>
+          <div style="display:flex;gap:12px">
+            <button onClick="{{ goColl }}" class="btn btn-primary" style="height:52px;min-width:256px;padding:0 20px;justify-content:space-between;gap:24px;font-size:14px">{{ T.home.cta1 }}<sk-icon name="arrow-right" size="18"></sk-icon></button>
+            <button onClick="{{ goCat }}" class="btn btn-secondary" style="height:52px;padding:0 20px;justify-content:flex-start;font-size:14px">{{ T.home.cta2 }}</button>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;border-top:2px solid var(--color-divider);padding-top:16px">
+          <sc-for list="{{ uses }}" as="u" hint-placeholder-count="4"><div style="display:flex;flex-direction:column;gap:4px"><span style="font-size:11px;font-weight:700;color:var(--sk-grey)">{{ u.n }}</span><span style="font-size:14px;font-weight:600">{{ u.t }}</span></div></sc-for>
+        </div>
+      </div>
+      <div style="grid-column:7 / -1;position:relative;background:#D6D1C5;color:rgba(32,37,34,.5)">
+        <image-slot id="home-hero" src="{{ heroSrc }}" shape="rect" placeholder="Hero" style="position:absolute;inset:0;width:100%;height:100%"></image-slot>
+        <div style="position:absolute;left:24px;bottom:24px;width:300px;background:var(--color-bg);padding:18px 20px;display:flex;flex-direction:column;gap:10px;box-shadow:var(--shadow-sm)">
+          <span style="font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--sk-grey)">{{ T.home.look }}</span>
+          <sc-for list="{{ lookItems }}" as="li" hint-placeholder-count="3"><a href="{{ li.href }}" onClick="{{ li.open }}" style="display:flex;justify-content:space-between;gap:12px;font-size:13px;font-weight:500;min-height:24px;align-items:center"><span>{{ li.name }}</span><b style="font-variant-numeric:tabular-nums">{{ li.price }}</b></a></sc-for>
+          <a href="#/product/p01" onClick="{{ goLook }}" style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--color-accent);padding-top:8px;border-top:1px solid var(--sk-line)">{{ T.home.lookCta }}<sk-icon name="arrow-right" size="16"></sk-icon></a>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+  <sc-if value="{{ nd }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;flex-direction:{{ ly.heroDir }};border-bottom:2px solid var(--color-divider)">
+      <div style="padding:{{ ly.heroPad }};display:flex;flex-direction:column;gap:{{ ly.heroGap }}">
+        <span style="font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--color-accent)">{{ T.home.kicker }}</span>
+        <h1 style="margin:0 0 0 -.04em;font-size:{{ ly.h1 }};line-height:1;font-weight:500;letter-spacing:-.045em"><span style="display:block">{{ h1a }}</span><span style="display:block">{{ h1b }}</span><span style="display:block">{{ h1c }}</span><span style="display:block;color:var(--color-accent)">{{ h1d }}</span></h1>
+        <div style="display:grid;grid-template-columns:{{ ly.heroCols }};gap:20px;align-items:end">
+          <p style="margin:0;font-size:{{ ly.body }};line-height:1.6;color:var(--sk-grey)">{{ T.home.sub }}</p>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <button onClick="{{ goColl }}" class="btn btn-primary" style="height:52px;padding:0 18px;justify-content:space-between;font-size:14px">{{ T.home.cta1 }}<sk-icon name="arrow-right" size="18"></sk-icon></button>
+            <button onClick="{{ goCat }}" class="btn btn-secondary" style="height:52px;padding:0 18px;justify-content:flex-start;font-size:14px">{{ T.home.cta2 }}</button>
+          </div>
+        </div>
+      </div>
+      <div style="position:relative;height:{{ ly.heroH }};background:#D6D1C5;color:rgba(32,37,34,.5)"><image-slot id="home-hero" src="{{ heroSrc }}" shape="rect" placeholder="Hero" style="position:absolute;inset:0;width:100%;height:100%"></image-slot></div>
+    </div>
+  </sc-if>
+
+  <div style="padding:{{ ly.secPad }}">
+    <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:{{ ly.headMb }}">
+      <div style="display:flex;flex-direction:column;gap:12px"><span style="font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--color-accent)">{{ T.home.k1 }}</span><h2 style="margin:0;font-size:{{ ly.h2 }};line-height:1.05;font-weight:500;letter-spacing:-.03em">{{ T.home.s1 }}</h2></div>
+      <a href="#/catalog" onClick="{{ goCat }}" style="display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;padding:8px 0;border-bottom:2px solid var(--color-text);white-space:nowrap">{{ T.c.allCatalog }}<sk-icon name="arrow-right" size="16"></sk-icon></a>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat({{ ly.catCols }},minmax(0,1fr));gap:{{ ly.catGap }}">
+      <sc-for list="{{ cats }}" as="c" hint-placeholder-count="7">
+        <a href="{{ c.href }}" onClick="{{ c.open }}" onMouseEnter="{{ c.enter }}" onMouseLeave="{{ c.leave }}" style="display:flex;flex-direction:column;gap:12px;color:var(--color-text)">
+          <div style="position:relative;aspect-ratio:3/4;overflow:hidden;background:{{ c.tone }};color:rgba(32,37,34,.42)"><div style="position:absolute;inset:0;transform:scale({{ c.scale }});transition:transform .8s cubic-bezier(.2,.7,.2,1)"><image-slot id="{{ c.img }}" src="{{ c.src }}" shape="rect" placeholder="{{ c.name }}" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></image-slot></div></div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:10px;border-bottom:1px solid {{ c.line }};transition:border-color .3s">
+            <span style="font-size:{{ ly.catName }};font-weight:{{ ly.catW }};line-height:1.25">{{ c.name }}</span>
+            <span style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--sk-grey);white-space:nowrap"><sc-if value="{{ ly.showCount }}">{{ c.count }}</sc-if><span style="display:inline-flex;color:var(--color-text);transform:translateX({{ c.ax }});transition:transform .3s"><sk-icon name="arrow-right" size="16"></sk-icon></span></span>
+          </div>
+        </a>
+      </sc-for>
+      <a href="#/catalog" onClick="{{ goCat }}" style="display:flex;flex-direction:column;justify-content:space-between;aspect-ratio:3/4;padding:{{ ly.allPad }};background:var(--color-accent);color:var(--color-bg)" style-hover="background:var(--color-accent-600);color:var(--color-bg)">
+        <sk-icon name="arrow-up-right" size="32" stroke="1.25"></sk-icon>
+        <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:{{ ly.allSize }};line-height:1.1;font-weight:500;letter-spacing:-.02em">{{ T.c.allCatalog }}</span><span style="font-size:12px;color:rgba(246,245,240,.82)">{{ allCount }}</span></div>
+      </a>
+    </div>
+  </div>
+
+  <div style="padding:{{ ly.secPad2 }}">
+    <div style="border-top:2px solid var(--color-divider);padding-top:28px;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:20px 32px;margin-bottom:28px">
+      <div style="display:flex;flex-direction:column;gap:12px"><span style="font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--color-accent)">{{ T.home.k2 }}</span><h2 style="margin:0;font-size:{{ ly.h2 }};line-height:1.05;font-weight:500;letter-spacing:-.03em">{{ T.home.s2 }}</h2></div>
+      <div style="display:flex;align-items:center;gap:24px;max-width:100%;overflow-x:auto;scrollbar-width:none">
+        <div role="tablist" style="display:flex;gap:20px">
+          <sc-for list="{{ tabs }}" as="tb" hint-placeholder-count="4"><button role="tab" aria-selected="{{ tb.on }}" onClick="{{ tb.onClick }}" style="flex:none;height:44px;padding:0;border:0;border-bottom:2px solid {{ tb.border }};background:transparent;font:{{ tb.weight }} 14px var(--font-body);color:{{ tb.color }};cursor:pointer;white-space:nowrap" style-hover="color:var(--color-text)">{{ tb.label }}</button></sc-for>
+        </div>
+        <sc-if value="{{ d }}"><a href="#/new" onClick="{{ goNew }}" style="flex:none;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;padding:8px 0;border-bottom:2px solid var(--color-text)">{{ T.c.seeAll }}<sk-icon name="arrow-right" size="16"></sk-icon></a></sc-if>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat({{ ly.prodCols }},minmax(0,1fr));gap:{{ ly.prodGap }};animation:{{ gridAnim }}">
+      <sc-for list="{{ arrivals }}" as="pid" hint-placeholder-count="4"><dc-import name="ProductCard" pid="{{ pid }}" quick="{{ d }}" small="{{ m }}" on-open="{{ openP }}" hint-size="100%,420px"></dc-import></sc-for>
+    </div>
+    <sc-if value="{{ nd }}"><button onClick="{{ goNew }}" class="btn btn-secondary" style="width:100%;height:52px;margin-top:28px;padding:0 18px;justify-content:space-between;font-size:14px">{{ T.c.seeAll }}<sk-icon name="arrow-right" size="18"></sk-icon></button></sc-if>
+  </div>
+
+  <div style="padding:0 0 {{ ly.pad }}">
+    <div style="margin:0 {{ ly.pad }} 28px;border-top:2px solid var(--color-divider);padding-top:28px;display:flex;align-items:flex-end;justify-content:space-between;gap:16px">
+      <div style="display:flex;flex-direction:column;gap:12px"><span style="font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--color-accent)">{{ T.home.k3 }}</span><h2 style="margin:0;font-size:{{ ly.h2 }};line-height:1.05;font-weight:500;letter-spacing:-.03em">{{ T.home.s3 }}</h2></div>
+      <sc-if value="{{ d }}" hint-placeholder-val="{{ true }}">
+        <div style="display:flex;align-items:center;gap:16px">
+          <span style="font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--sk-grey)">{{ bestCounter }}</span>
+          <div style="display:flex"><button onClick="{{ bestPrev }}" disabled="{{ bestAtStart }}" aria-label="{{ T.c.back }}" class="btn btn-secondary btn-icon" style="width:48px;height:48px"><sk-icon name="arrow-left" size="18"></sk-icon></button><button onClick="{{ bestNext }}" disabled="{{ bestAtEnd }}" aria-label="→" class="btn btn-secondary btn-icon" style="width:48px;height:48px;margin-left:-1px"><sk-icon name="arrow-right" size="18"></sk-icon></button></div>
+        </div>
+      </sc-if>
+    </div>
+    <sc-if value="{{ d }}" hint-placeholder-val="{{ true }}">
+      <div style="overflow:hidden;padding:0 48px 80px"><div style="display:flex;gap:24px;transform:translateX({{ bestX }});transition:transform .6s cubic-bezier(.2,.7,.2,1)">
+        <sc-for list="{{ best }}" as="pid" hint-placeholder-count="4"><div style="flex:none;width:318px"><dc-import name="ProductCard" pid="{{ pid }}" on-open="{{ openP }}" hint-size="318px,520px"></dc-import></div></sc-for>
+      </div></div>
+    </sc-if>
+    <sc-if value="{{ nd }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;gap:{{ ly.prodGap }};overflow-x:auto;padding:0 {{ ly.pad }} 48px;scroll-snap-type:x mandatory;scroll-padding:0 {{ ly.pad }};scrollbar-width:none">
+        <sc-for list="{{ best }}" as="pid" hint-placeholder-count="3"><div style="flex:none;width:{{ ly.bestW }};scroll-snap-align:start"><dc-import name="ProductCard" pid="{{ pid }}" quick="{{ false }}" small="{{ m }}" on-open="{{ openP }}" hint-size="228px,400px"></dc-import></div></sc-for>
+      </div>
+    </sc-if>
+  </div>
+
+  <sc-if value="{{ m }}" hint-placeholder-val="{{ false }}">
+    <div style="position:relative;height:440px;background:#CFCBC0"><image-slot id="home-banner" src="{{ bannerSrc }}" shape="rect" placeholder="Lifestyle" style="position:absolute;inset:0;width:100%;height:100%"></image-slot></div>
+    <div style="background:var(--color-accent);color:var(--color-bg);padding:32px 16px 36px;display:flex;flex-direction:column;gap:24px">
+      <h2 style="margin:0;font-size:40px;line-height:1;font-weight:500;letter-spacing:-.04em"><span style="display:block">{{ T.home.b1 }}</span><span style="display:block">{{ T.home.b2 }}</span></h2>
+      <button onClick="{{ goColl }}" class="btn" style="height:52px;padding:0 18px;justify-content:space-between;border:1px solid var(--color-bg);color:var(--color-bg);font-size:14px" style-hover="background:var(--color-bg);color:var(--color-accent)">{{ T.home.bCta }}<sk-icon name="arrow-right" size="18"></sk-icon></button>
+    </div>
+  </sc-if>
+  <sc-if value="{{ nm }}" hint-placeholder-val="{{ true }}">
+    <div style="position:relative;height:{{ ly.bannerH }};background:#CFCBC0">
+      <image-slot id="home-banner" src="{{ bannerSrc }}" shape="rect" placeholder="Lifestyle" style="position:absolute;inset:0;width:100%;height:100%"></image-slot>
+      <div style="position:absolute;left:{{ ly.pad }};bottom:0;width:{{ ly.bannerW }};background:var(--color-accent);color:var(--color-bg);padding:{{ ly.bannerPad }};display:flex;flex-direction:column;gap:26px">
+        <span style="font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--sk-sand)">SKOS Modern</span>
+        <h2 style="margin:0;font-size:{{ ly.bannerH2 }};line-height:1;font-weight:500;letter-spacing:-.04em"><span style="display:block">{{ T.home.b1 }}</span><span style="display:block">{{ T.home.b2 }}</span></h2>
+        <button onClick="{{ goColl }}" class="btn" style="height:52px;max-width:280px;padding:0 20px;justify-content:space-between;border:1px solid var(--color-bg);color:var(--color-bg);font-size:14px" style-hover="background:var(--color-bg);color:var(--color-accent)">{{ T.home.bCta }}<sk-icon name="arrow-right" size="18"></sk-icon></button>
+      </div>
+    </div>
+  </sc-if>
+
+  <div id="about" style="display:grid;grid-template-columns:{{ aboutCols }};column-gap:24px;row-gap:32px;padding:{{ ly.aboutPad }}">
+    <div style="grid-column:{{ aboutImgCol }};position:relative;aspect-ratio:{{ aboutRatio }};background:#DED7C9"><image-slot id="home-about" src="{{ aboutSrc }}" shape="rect" placeholder="SKOS" style="position:absolute;inset:0;width:100%;height:100%"></image-slot></div>
+    <div style="grid-column:{{ aboutTxtCol }};display:flex;flex-direction:column;justify-content:space-between;gap:40px">
+      <div style="display:flex;flex-direction:column;gap:24px">
+        <span style="font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--color-accent)">{{ T.home.k4 }}</span>
+        <h2 style="margin:0;font-size:{{ ly.aboutH2 }};line-height:1.02;font-weight:500;letter-spacing:-.04em;max-width:560px">{{ T.home.s4 }}</h2>
+        <div style="display:grid;grid-template-columns:{{ aboutPCols }};gap:20px;font-size:15px;line-height:1.65;color:var(--sk-grey)"><p style="margin:0">{{ T.home.p1 }}</p><p style="margin:0">{{ T.home.p2 }}</p></div>
+        <a href="#/info/about" onClick="{{ goAbout }}" style="align-self:flex-start;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;padding:8px 0;border-bottom:2px solid var(--color-text)">{{ T.home.aboutCta }}<sk-icon name="arrow-right" size="16"></sk-icon></a>
+      </div>
+      <div style="display:grid;grid-template-columns:{{ aboutPCols }};gap:0 24px">
+        <sc-for list="{{ pr }}" as="x" hint-placeholder-count="4"><div style="display:flex;flex-direction:column;gap:6px;padding:18px 0 22px;border-top:2px solid var(--color-divider)"><span style="font-size:11px;font-weight:700;color:var(--sk-grey)">{{ x.n }}</span><span style="font-size:18px;font-weight:600;letter-spacing:-.01em">{{ x.t }}</span><span style="font-size:14px;line-height:1.55;color:var(--sk-grey)">{{ x.d }}</span></div></sc-for>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:2400},&quot;variant&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;desktop&quot;,&quot;tablet&quot;,&quot;mobile&quot;],&quot;default&quot;:&quot;desktop&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;onNav&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;(route:string)=&gt;void&quot;}}">
+class Component extends DCLogic {
+  state = { tab: 0, anim: 0, best: 0, hc: -1 };
+  componentDidMount() { const go = () => { if (window.SKOS && SKOS.ready()) { this.u = SKOS.subscribe(() => this.forceUpdate()); this.forceUpdate(); } else this.t = setTimeout(go, 40); }; go(); }
+  componentWillUnmount() { clearTimeout(this.t); this.u && this.u(); }
+  renderVals() {
+    const v = this.props.variant || 'desktop', d = v === 'desktop', tb = v === 'tablet', m = v === 'mobile';
+    if (!window.SKOS || !SKOS.ready()) return { d, nd: !d, m, T: { home: {}, c: {} }, cats: [], tabs: [], arrivals: [], uses: [], lookItems: [], best: [], pr: [], ly: {} };
+    const T = SKOS.t();
+    const nav = (r) => (e) => { e && e.preventDefault && e.preventDefault(); this.props.onNav ? this.props.onNav(r) : SKOS.go(r); };
+    const TABS = [['p01', 'p03', 'p09', 'p10'], ['p01', 'p02', 'p03', 'p04'], ['p05', 'p06', 'p07', 'p08'], ['p10', 'p09', 'p11', 'p14']];
+    const BEST = SKOS.products.slice().sort((a, b) => a.pop - b.pop).slice(0, 8).map((p) => p.id);
+    const bi = this.state.best, bmax = BEST.length - 4;
+    const ly = d ? { h1: '76px', h2: '44px', body: '17px', secPad: '32px 48px 104px', secPad2: '0 48px 104px', headMb: '40px', catCols: 4, catGap: '40px 24px', catName: '18px', catW: 500, showCount: true, allPad: '28px', allSize: '30px', prodCols: 4, prodGap: '24px', pad: '48px', bestW: '318px', bannerH: '720px', bannerW: '566px', bannerPad: '48px 48px 44px', bannerH2: '60px', aboutPad: '112px 48px', aboutH2: '56px' }
+      : tb ? { h1: '64px', h2: '36px', body: '16px', heroDir: 'column', heroPad: '56px 32px 40px', heroGap: '32px', heroCols: '1fr 1fr', heroH: '640px', secPad: '32px 32px 72px', secPad2: '0 32px 72px', headMb: '28px', catCols: 4, catGap: '28px 16px', catName: '14px', catW: 600, showCount: false, allPad: '16px', allSize: '18px', prodCols: 2, prodGap: '32px 16px', pad: '32px', bestW: '228px', bannerH: '600px', bannerW: '400px', bannerPad: '36px 32px', bannerH2: '46px', aboutPad: '72px 32px', aboutH2: '44px' }
+      : { h1: '44px', h2: '30px', body: '15px', heroDir: 'column-reverse', heroPad: '28px 16px 40px', heroGap: '22px', heroCols: '1fr', heroH: '500px', secPad: '28px 16px 56px', secPad2: '0 16px 56px', headMb: '20px', catCols: 2, catGap: '20px 8px', catName: '14px', catW: 600, showCount: false, allPad: '16px', allSize: '18px', prodCols: 2, prodGap: '28px 8px', pad: '16px', bestW: '252px', bannerH: '440px', bannerW: '100%', bannerPad: '32px 16px 36px', bannerH2: '40px', aboutPad: '56px 16px', aboutH2: '34px' };
+    const look = ['p01', 'p05', 'p15'].map((id) => SKOS.byId[id]);
+    return {
+      T, d, nd: !d, m, nm: !m, tb, ly,
+      aboutCols: d ? 'repeat(12,minmax(0,1fr))' : '1fr', aboutImgCol: d ? '1 / span 5' : 'auto', aboutTxtCol: d ? '7 / -1' : 'auto',
+      aboutRatio: d ? '4/5' : m ? '4/5' : '16/10', aboutPCols: m ? '1fr' : '1fr 1fr',
+      h1a: T.home.h1[0], h1b: T.home.h1[1], h1c: T.home.h1[2], h1d: T.home.h1[3],
+      uses: T.home.uses.map((t, i) => ({ n: '0' + (i + 1), t })),
+      heroSrc: SKOS.photo('hero'), bannerSrc: SKOS.photo('pm'), aboutSrc: SKOS.photo('c8'),
+      goColl: nav('/collections'), goCat: nav('/catalog'), goNew: nav('/new'), goLook: nav('/product/p01'), goAbout: nav('/info/about'),
+      openP: (pid) => nav('/product/' + pid)(),
+      lookItems: look.map((p) => ({ name: SKOS.name(p), price: SKOS.price(p), href: '#/product/' + p.id, open: nav('/product/' + p.id) })),
+      cats: SKOS.cats.map((c, i) => { const h = this.state.hc === i; return { name: T.cats[c.id], tone: c.tone, img: 'cat-' + c.id, src: SKOS.photo(c.photo), count: T.c.models(c.count), href: '#/catalog/' + c.id, open: nav('/catalog/' + c.id), scale: h ? 1.04 : 1, ax: h ? '4px' : '0', line: h ? 'var(--color-text)' : 'var(--sk-line)', enter: () => this.setState({ hc: i }), leave: () => this.setState({ hc: -1 }) }; }),
+      allCount: T.c.models(SKOS.products.length) + ' · ' + T.c.demo,
+      tabs: T.home.tabs.map((label, i) => { const on = this.state.tab === i; return { label, on, border: on ? 'var(--color-text)' : 'transparent', color: on ? 'var(--color-text)' : 'var(--sk-grey)', weight: on ? 600 : 500, onClick: () => this.setState((s) => ({ tab: i, anim: s.anim + 1 })) }; }),
+      arrivals: TABS[this.state.tab],
+      gridAnim: this.state.anim ? (this.state.anim % 2 ? 'sk-rise' : 'sk-rise2') + ' .5s cubic-bezier(.2,.7,.2,1)' : 'none',
+      best: BEST, bestX: -(bi * 342) + 'px',
+      bestCounter: String(bi + 1).padStart(2, '0') + '–' + String(bi + 4).padStart(2, '0') + ' / ' + String(BEST.length).padStart(2, '0'),
+      bestPrev: () => this.setState((s) => ({ best: Math.max(0, s.best - 1) })), bestNext: () => this.setState((s) => ({ best: Math.min(bmax, s.best + 1) })),
+      bestAtStart: bi === 0, bestAtEnd: bi >= bmax,
+      pr: T.home.pr.map((x, i) => ({ n: '0' + (i + 1), t: x[0], d: x[1] }))
+    };
+  }
+}
+</script>
+</body>
+</html>

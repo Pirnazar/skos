@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300..800&display=swap">
+<link rel="stylesheet" href="_ds/modernist-272e5b61-69e7-4222-8480-ed1036f9b7dd/styles.css">
+<link rel="stylesheet" href="skos-tokens.css">
+<script src="_ds/modernist-272e5b61-69e7-4222-8480-ed1036f9b7dd/_ds_bundle.js"></script>
+<script src="skos-core.js"></script>
+<script src="skos-i18n.js"></script>
+<script src="skos-icons.js"></script>
+<script src="image-slot.js"></script>
+</helmet>
+<dc-import name="BoardBar" current="01" title="Главная — финальные состояния · 1440 / 768 / 390" hint-size="100%,90px"></dc-import>
+<section data-screen-label="01 Главная" style="padding:24px 64px 120px;display:flex;flex-direction:column;gap:64px;font-family:var(--font-body)">
+  <p style="margin:0;max-width:980px;font-size:13px;line-height:1.6;color:var(--sk-grey)">Каждый фрейм — живой экран: клики по карточкам, категориям, шапке и подвалу переходят внутри фрейма. Корзина, избранное, язык и выбранные размеры общие для всех макетов и прототипа. Фото — демо-иллюстрации (переключатель «Слоты» возвращает пустые слоты для своих фото).</p>
+  <div style="display:flex;flex-direction:column;gap:14px">
+    <div style="display:flex;align-items:baseline;gap:12px"><span style="font:700 11px/1 var(--font-body);padding:5px 8px;background:var(--color-text);color:var(--color-bg)">D · 1440</span><span style="font-size:14px;font-weight:600">Главная — Desktop, полная страница</span></div>
+    <div style="width:1440px;box-shadow:0 1px 3px rgba(0,0,0,.1)"><dc-import name="Shell" route="/home" variant="desktop" hint-size="1440px,5200px"></dc-import></div>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:56px;align-items:flex-start">
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div style="display:flex;align-items:baseline;gap:12px"><span style="font:700 11px/1 var(--font-body);padding:5px 8px;background:var(--color-text);color:var(--color-bg)">D · 1440</span><span style="font-size:14px;font-weight:600">Поиск с подсказками — Desktop</span></div>
+      <div style="width:1440px;box-shadow:0 1px 3px rgba(0,0,0,.1)"><dc-import name="Shell" route="/home" variant="desktop" overlay="search" frame-h="{{ 760 }}" hint-size="1440px,760px"></dc-import></div>
+    </div>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:56px;align-items:flex-start">
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div style="display:flex;align-items:baseline;gap:12px"><span style="font:700 11px/1 var(--font-body);padding:5px 8px;background:var(--color-text);color:var(--color-bg)">T · 768</span><span style="font-size:14px;font-weight:600">Главная — Tablet (прокрутка внутри)</span></div>
+      <div style="width:768px;box-shadow:0 1px 3px rgba(0,0,0,.1)"><dc-import name="Shell" route="/home" variant="tablet" frame-h="{{ 1024 }}" hint-size="768px,1024px"></dc-import></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div style="display:flex;align-items:baseline;gap:12px"><span style="font:700 11px/1 var(--font-body);padding:5px 8px;background:var(--color-text);color:var(--color-bg)">M · 390</span><span style="font-size:14px;font-weight:600">Главная — Mobile</span></div>
+      <div style="width:390px;box-shadow:0 1px 3px rgba(0,0,0,.1)"><dc-import name="Shell" route="/home" variant="mobile" frame-h="{{ 844 }}" hint-size="390px,844px"></dc-import></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div style="display:flex;align-items:baseline;gap:12px"><span style="font:700 11px/1 var(--font-body);padding:5px 8px;background:var(--color-text);color:var(--color-bg)">M · 390</span><span style="font-size:14px;font-weight:600">Меню — открыто</span></div>
+      <div style="width:390px;box-shadow:0 1px 3px rgba(0,0,0,.1)"><dc-import name="Shell" route="/home" variant="mobile" overlay="menu" frame-h="{{ 844 }}" hint-size="390px,844px"></dc-import></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div style="display:flex;align-items:baseline;gap:12px"><span style="font:700 11px/1 var(--font-body);padding:5px 8px;background:var(--color-text);color:var(--color-bg)">M · 390</span><span style="font-size:14px;font-weight:600">Поиск — Mobile</span></div>
+      <div style="width:390px;box-shadow:0 1px 3px rgba(0,0,0,.1)"><dc-import name="Shell" route="/home" variant="mobile" overlay="search" frame-h="{{ 844 }}" hint-size="390px,844px"></dc-import></div>
+    </div>
+  </div>
+</section>
+</x-dc>
+</body>
+</html>

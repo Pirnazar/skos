@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { publicEnv } from "@/config/public-env";
 import { DataSourceError } from "@/domain/errors";
 import type { CheckoutDraft } from "@/domain/models/checkout";
 import { checkoutDraftSchema } from "@/features/checkout/schema";
@@ -24,7 +25,9 @@ export async function POST(request: NextRequest) {
     response.cookies.set(ORDER_COOKIE, order.id, {
       httpOnly: true,
       sameSite: "lax",
-      secure: process.env.NODE_ENV === "production" && request.nextUrl.protocol === "https:",
+      secure:
+        process.env.NODE_ENV === "production" &&
+        (request.nextUrl.protocol === "https:" || publicEnv.siteUrl.startsWith("https:")),
       path: "/",
       maxAge: 2 * 60 * 60,
     });

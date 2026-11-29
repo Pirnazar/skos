@@ -7,7 +7,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/api/", ...["ru", "tk"].flatMap((l) => privatePaths.map((p) => `/${l}${p}`))],
+      disallow: ["/api/", "/admin", ...["ru", "tk"].flatMap((l) => privatePaths.map((p) => `/${l}${p}`))],
     },
     sitemap: absoluteUrl("/sitemap.xml"),
   };

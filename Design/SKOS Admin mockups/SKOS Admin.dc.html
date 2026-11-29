@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<title>SKOS Admin — прототип</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap">
+<link rel="stylesheet" href="_ds/modernist-272e5b61-69e7-4222-8480-ed1036f9b7dd/styles.css">
+<link rel="stylesheet" href="skos-tokens.css">
+<link rel="stylesheet" href="skos-admin.css">
+<script src="_ds/modernist-272e5b61-69e7-4222-8480-ed1036f9b7dd/_ds_bundle.js"></script>
+<script src="skos-admin-icons.js"></script>
+<script src="skos-admin-api.js"></script>
+<script src="skos-admin-ext.js"></script>
+<script src="skos-admin-modules.js"></script>
+</helmet>
+<div data-screen-label="SKOS Admin" style="min-height:100vh;display:flex;background:var(--a-bg);color:var(--a-text);font-family:Manrope,system-ui,sans-serif;font-size:13px">
+
+  <sc-if value="{{ showSidebar }}" hint-placeholder-val="{{ true }}">
+    <aside aria-label="Навигация" data-noprint="1" style="position:sticky;top:0;height:100vh;width:{{ sbW }};flex:none;display:flex;flex-direction:column;background:var(--a-surface);border-right:1px solid var(--a-line);transition:width .18s ease">
+      <div style="height:56px;flex:none;display:flex;align-items:center;gap:10px;padding:0 {{ sbPad }};justify-content:{{ sbJustify }};border-bottom:2px solid var(--a-strong)">
+        <a href="#/dashboard" onClick="{{ goHome }}" aria-label="SKOS Admin — главная" style="display:flex;align-items:baseline;gap:8px;color:var(--a-text)">
+          <span style="font-size:17px;font-weight:800;letter-spacing:{{ logoLs }}">{{ logoText }}</span>
+          <sc-if value="{{ sbFull }}" hint-placeholder-val="{{ true }}"><span style="font-size:10px;font-weight:700;letter-spacing:.14em;color:var(--a-muted)">ADMIN</span></sc-if>
+        </a>
+      </div>
+      <nav style="flex:1;overflow-y:auto;overflow-x:hidden;padding:6px 0 16px;scrollbar-width:thin">
+        <sc-for list="{{ nav }}" as="g" hint-placeholder-count="8">
+          <div style="padding-top:8px">
+            <sc-if value="{{ g.showLabel }}" hint-placeholder-val="{{ true }}">
+              <button onClick="{{ g.toggle }}" aria-expanded="{{ g.open }}" style="width:100%;display:flex;align-items:center;justify-content:space-between;height:26px;padding:0 20px;background:transparent;border:0;cursor:pointer;font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--a-faint)" style-hover="color:var(--a-text)"><span>{{ g.label }}</span><sa-icon name="{{ g.chev }}" size="12"></sa-icon></button>
+            </sc-if>
+            <sc-if value="{{ g.showDivider }}" hint-placeholder-val="{{ false }}"><div style="height:1px;background:var(--a-line);margin:4px 14px 6px"></div></sc-if>
+            <sc-if value="{{ g.open }}" hint-placeholder-val="{{ true }}">
+              <sc-for list="{{ g.items }}" as="n" hint-placeholder-count="3">
+                <a href="{{ n.href }}" onClick="{{ n.onClick }}" title="{{ n.title }}" aria-current="{{ n.cur }}" style="position:relative;display:flex;align-items:center;gap:10px;height:34px;margin:1px 8px;padding:0 {{ n.pad }};justify-content:{{ n.justify }};background:{{ n.bg }};color:{{ n.fg }};font-weight:{{ n.fw }};font-size:13px" style-hover="background:var(--a-hover);color:var(--a-text)">
+                  <sa-icon name="{{ n.icon }}" size="16"></sa-icon>
+                  <sc-if value="{{ n.showLabel }}" hint-placeholder-val="{{ true }}"><span style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ n.label }}</span></sc-if>
+                  <sc-if value="{{ n.badgeFull }}" hint-placeholder-val="{{ false }}"><span style="min-width:20px;height:18px;padding:0 5px;background:{{ n.bBg }};color:{{ n.bFg }};font-size:10.5px;font-weight:700;line-height:18px;text-align:center">{{ n.badge }}</span></sc-if>
+                  <sc-if value="{{ n.badgeDot }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position:absolute;top:5px;right:10px;width:7px;height:7px;background:{{ n.bDot }}"></span></sc-if>
+                  <sc-if value="{{ n.showLock }}" hint-placeholder-val="{{ false }}"><span style="color:var(--a-faint);display:flex"><sa-icon name="lock" size="12"></sa-icon></span></sc-if>
+                  <sc-if value="{{ n.showPhase }}" hint-placeholder-val="{{ false }}"><span style="font-size:10px;font-weight:600;color:var(--a-faint)">{{ n.phase }}</span></sc-if>
+                </a>
+              </sc-for>
+            </sc-if>
+          </div>
+        </sc-for>
+      </nav>
+      <div style="flex:none;border-top:1px solid var(--a-line);padding:10px 8px;display:flex;align-items:center;gap:8px;justify-content:{{ sbFootJustify }}">
+        <sc-if value="{{ sbFull }}" hint-placeholder-val="{{ true }}">
+          <div style="flex:1;min-width:0;padding:0 8px;font-size:11px;line-height:1.35;color:var(--a-muted)"><div style="font-weight:700;color:var(--a-text)">Демо-данные</div><div>Mock API · без сервера</div></div>
+        </sc-if>
+        <sc-if value="{{ isDesktop }}" hint-placeholder-val="{{ true }}">
+          <button onClick="{{ toggleCollapse }}" aria-label="{{ collapseLabel }}" title="{{ collapseLabel }}" style="width:34px;height:34px;display:flex;align-items:center;justify-content:center;background:transparent;border:1px solid var(--a-line);cursor:pointer;color:var(--a-muted)" style-hover="color:var(--a-text);border-color:var(--a-line-2)"><sa-icon name="panel" size="16"></sa-icon></button>
+        </sc-if>
+      </div>
+    </aside>
+  </sc-if>
+
+  <div style="flex:1;min-width:0;display:flex;flex-direction:column">
+    <header data-noprint="1" style="position:sticky;top:0;z-index:30;height:56px;flex:none;display:flex;align-items:center;gap:8px;padding:0 {{ topPad }};background:var(--a-bg);border-bottom:1px solid var(--a-line)">
+      <sc-if value="{{ isMobile }}" hint-placeholder-val="{{ false }}">
+        <button onClick="{{ openDrawer }}" aria-label="Меню" style="width:44px;height:44px;margin-left:-10px;display:flex;align-items:center;justify-content:center;background:transparent;border:0;cursor:pointer;color:var(--a-text)"><sa-icon name="menu" size="20"></sa-icon></button>
+        <a href="#/dashboard" onClick="{{ goHome }}" style="font-size:16px;font-weight:800;letter-spacing:.2em;color:var(--a-text)">SKOS</a>
+      </sc-if>
+      <sc-if value="{{ notMobile }}" hint-placeholder-val="{{ true }}">
+        <button onClick="{{ openPalette }}" style="display:flex;align-items:center;gap:10px;width:{{ searchW }};max-width:100%;height:36px;padding:0 10px;background:var(--a-surface);border:1px solid var(--a-line-2);cursor:pointer;color:var(--a-muted);font-size:13px;text-align:left" style-hover="border-color:var(--a-text)">
+          <sa-icon name="search" size="16"></sa-icon><span style="flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Поиск товаров, заказов, клиентов…</span><span style="font-size:11px;font-weight:600;padding:1px 6px;border:1px solid var(--a-line-2);color:var(--a-faint)">⌘K</span>
+        </button>
+      </sc-if>
+      <div style="flex:1"></div>
+      <sc-if value="{{ isMobile }}" hint-placeholder-val="{{ false }}">
+        <button onClick="{{ openPalette }}" aria-label="Поиск" style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:transparent;border:0;cursor:pointer;color:var(--a-text)"><sa-icon name="search" size="19"></sa-icon></button>
+      </sc-if>
+      <div style="position:relative">
+        <button onClick="{{ toggleCreate }}" aria-expanded="{{ createOpen }}" aria-label="Быстрые действия" style="display:flex;align-items:center;gap:8px;height:36px;padding:0 {{ createPad }};background:var(--a-primary);color:var(--a-on-primary);border:0;cursor:pointer;font-weight:650;font-size:13px" style-hover="background:var(--a-primary-hover)"><sa-icon name="plus" size="16"></sa-icon><sc-if value="{{ notMobile }}" hint-placeholder-val="{{ true }}"><span>Создать</span></sc-if></button>
+        <sc-if value="{{ createOpen }}" hint-placeholder-val="{{ false }}">
+          <div role="menu" style="position:absolute;right:0;top:42px;z-index:60;width:230px;background:var(--a-surface);border:1px solid var(--a-line-2);box-shadow:var(--a-shadow-lg);padding:6px 0">
+            <sc-for list="{{ createItems }}" as="c" hint-placeholder-count="4">
+              <button role="menuitem" onClick="{{ c.run }}" disabled="{{ c.disabled }}" style="width:100%;display:flex;align-items:center;gap:10px;height:36px;padding:0 14px;background:transparent;border:0;cursor:pointer;font-size:13px;text-align:left;color:var(--a-text);opacity:{{ c.op }}" style-hover="background:var(--a-hover)"><sa-icon name="{{ c.icon }}" size="16"></sa-icon><span style="flex:1">{{ c.label }}</span><sc-if value="{{ c.disabled }}" hint-placeholder-val="{{ false }}"><sa-icon name="lock" size="12"></sa-icon></sc-if></button>
+            </sc-for>
+          </div>
+        </sc-if>
+      </div>
+      <sc-if value="{{ notMobile }}" hint-placeholder-val="{{ true }}">
+        <a href="SKOS%20Prototype.dc.html" target="_blank" rel="noopener" title="Открыть интернет-магазин" style="display:flex;align-items:center;gap:6px;height:36px;padding:0 10px;color:var(--a-text);font-weight:600;font-size:13px;border:1px solid transparent" style-hover="border-color:var(--a-line-2);color:var(--a-text)"><sa-icon name="store" size="16"></sa-icon><sc-if value="{{ isDesktop }}" hint-placeholder-val="{{ true }}"><span>Магазин</span></sc-if></a>
+        <button onClick="{{ toggleTheme }}" aria-label="{{ themeLabel }}" title="{{ themeLabel }}" style="width:36px;height:36px;display:flex;align-items:center;justify-content:center;background:transparent;border:1px solid transparent;cursor:pointer;color:var(--a-text)" style-hover="border-color:var(--a-line-2)"><sa-icon name="{{ themeIcon }}" size="17"></sa-icon></button>
+      </sc-if>
+      <button onClick="{{ toggleNotif }}" aria-label="{{ bellLabel }}" title="Уведомления" style="position:relative;width:{{ iconBtn }};height:{{ iconBtn }};display:flex;align-items:center;justify-content:center;background:transparent;border:1px solid transparent;cursor:pointer;color:var(--a-text)" style-hover="border-color:var(--a-line-2)">
+        <sa-icon name="bell" size="17"></sa-icon>
+        <sc-if value="{{ hasUnread }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;top:4px;right:2px;min-width:16px;height:16px;padding:0 4px;background:var(--a-bad);color:#fff;font-size:10px;font-weight:700;line-height:16px;text-align:center">{{ unread }}</span></sc-if>
+      </button>
+      <div style="position:relative">
+        <button onClick="{{ toggleProfile }}" aria-expanded="{{ profOpen }}" aria-label="Меню профиля" style="display:flex;align-items:center;gap:8px;height:40px;padding:0 4px;background:transparent;border:0;cursor:pointer;color:var(--a-text)">
+          <span style="width:32px;height:32px;display:flex;align-items:center;justify-content:center;background:var(--a-sand);color:#202522;font-weight:700;font-size:12px">{{ me.initials }}</span>
+          <sc-if value="{{ isDesktop }}" hint-placeholder-val="{{ true }}"><span style="display:flex;flex-direction:column;align-items:flex-start;line-height:1.2;text-align:left"><span style="font-weight:650;font-size:12.5px">{{ me.name }}</span><span style="font-size:11px;color:var(--a-muted)">{{ roleName }}</span></span><sa-icon name="chevron-down" size="14"></sa-icon></sc-if>
+        </button>
+        <sc-if value="{{ profOpen }}" hint-placeholder-val="{{ false }}">
+          <div role="menu" style="position:absolute;right:0;top:46px;z-index:60;width:300px;max-width:calc(100vw - 24px);max-height:calc(100vh - 80px);overflow:auto;background:var(--a-surface);border:1px solid var(--a-line-2);box-shadow:var(--a-shadow-lg)">
+            <div style="padding:14px 16px;border-bottom:1px solid var(--a-line)"><div style="font-weight:700">{{ me.name }}</div><div style="color:var(--a-muted);font-size:12px">{{ roleName }} · демо-аккаунт</div></div>
+            <div style="padding:10px 16px 4px;font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--a-faint)">Проверка прав · войти как</div>
+            <sc-for list="{{ roles }}" as="r" hint-placeholder-count="7">
+              <button role="menuitemradio" aria-checked="{{ r.on }}" onClick="{{ r.pick }}" style="width:100%;display:flex;align-items:center;gap:10px;min-height:36px;padding:4px 16px;background:{{ r.bg }};border:0;cursor:pointer;text-align:left;color:var(--a-text)" style-hover="background:var(--a-hover)">
+                <span style="width:14px;display:flex;color:var(--a-primary)"><sc-if value="{{ r.on }}" hint-placeholder-val="{{ false }}"><sa-icon name="check" size="14"></sa-icon></sc-if></span>
+                <span style="flex:1;line-height:1.25"><span style="display:block;font-weight:600;font-size:12.5px">{{ r.name }}</span><span style="display:block;font-size:11px;color:var(--a-muted)">{{ r.who }}</span></span>
+              </button>
+            </sc-for>
+            <div style="height:1px;background:var(--a-line);margin:6px 0"></div>
+            <div style="padding:6px 16px 4px;font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--a-faint)">Демо-режим</div>
+            <label style="display:flex;align-items:center;gap:10px;min-height:36px;padding:0 16px;cursor:pointer"><input type="checkbox" checked="{{ failApi }}" onChange="{{ toggleFail }}" style="width:16px;height:16px;accent-color:var(--a-primary)"><span>Имитировать ошибку API</span></label>
+            <label style="display:flex;align-items:center;gap:10px;min-height:36px;padding:0 16px;cursor:pointer"><input type="checkbox" checked="{{ slow }}" onChange="{{ toggleSlow }}" style="width:16px;height:16px;accent-color:var(--a-primary)"><span>Медленная сеть (загрузка 1,4 с)</span></label>
+            <sc-if value="{{ isMobile }}" hint-placeholder-val="{{ false }}"><button onClick="{{ toggleTheme }}" style="width:100%;display:flex;align-items:center;gap:10px;height:36px;padding:0 16px;background:transparent;border:0;cursor:pointer;text-align:left;color:var(--a-text)" style-hover="background:var(--a-hover)"><sa-icon name="{{ themeIcon }}" size="16"></sa-icon><span>{{ themeLabel }}</span></button></sc-if>
+            <sc-for list="{{ profLinks }}" as="pl" hint-placeholder-count="4"><button onClick="{{ pl.run }}" style="width:100%;display:flex;align-items:center;gap:10px;height:36px;padding:0 16px;background:transparent;border:0;cursor:pointer;text-align:left;color:var(--a-text)" style-hover="background:var(--a-hover)"><sa-icon name="{{ pl.icon }}" size="16"></sa-icon><span>{{ pl.label }}</span></button></sc-for>
+            <button onClick="{{ resetDemo }}" style="width:100%;display:flex;align-items:center;gap:10px;height:36px;padding:0 16px;background:transparent;border:0;cursor:pointer;text-align:left;color:var(--a-text)" style-hover="background:var(--a-hover)"><sa-icon name="refresh" size="16"></sa-icon><span>Сбросить демо-данные</span></button>
+            <div style="height:1px;background:var(--a-line);margin:6px 0"></div>
+            <button onClick="{{ logout }}" style="width:100%;display:flex;align-items:center;gap:10px;height:40px;padding:0 16px;background:transparent;border:0;cursor:pointer;text-align:left;color:var(--a-text);margin-bottom:6px" style-hover="background:var(--a-hover)"><sa-icon name="logout" size="16"></sa-icon><span>Выйти</span></button>
+          </div>
+        </sc-if>
+      </div>
+    </header>
+
+    <sc-if value="{{ failApi }}" hint-placeholder-val="{{ false }}">
+      <div role="status" data-noprint="1" style="display:flex;align-items:center;gap:10px;padding:8px {{ topPad }};background:var(--a-bad-bg);color:var(--a-bad);font-weight:600;font-size:12.5px;border-bottom:1px solid var(--a-line)"><sa-icon name="wifi-off" size="16"></sa-icon><span style="flex:1">Включена имитация ошибки API — экраны показывают состояние ошибки.</span><button onClick="{{ toggleFail }}" style="height:28px;padding:0 10px;background:transparent;border:1px solid currentColor;color:inherit;cursor:pointer;font-weight:650">Выключить</button></div>
+    </sc-if>
+
+    <main style="flex:1;min-width:0;padding:{{ mainPad }}">
+      <div style="max-width:1480px;margin:0">
+        <sc-if value="{{ is.denied }}" hint-placeholder-val="{{ false }}">
+          <div style="max-width:560px;padding:48px 0;display:flex;flex-direction:column;align-items:flex-start;gap:14px">
+            <span style="width:48px;height:48px;display:flex;align-items:center;justify-content:center;background:var(--a-surface-2);color:var(--a-muted)"><sa-icon name="lock" size="22"></sa-icon></span>
+            <h1 style="margin:0;font-size:22px;font-weight:700;letter-spacing:-.01em">Нет доступа к разделу «{{ cur.label }}»</h1>
+            <p style="margin:0;color:var(--a-muted);font-size:14px;line-height:1.55;text-wrap:pretty">Роль «{{ roleName }}» не включает просмотр этого раздела. Скрытые кнопки в интерфейсе — только подсказка: сервер отклонит такой запрос (ответ 403) независимо от того, что показывает экран.</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap"><button onClick="{{ goHome }}" style="height:36px;padding:0 14px;background:var(--a-primary);color:var(--a-on-primary);border:0;cursor:pointer;font-weight:650">На главную</button><button onClick="{{ toggleProfile }}" style="height:36px;padding:0 14px;background:var(--a-surface);border:1px solid var(--a-line-2);cursor:pointer;font-weight:600;color:var(--a-text)">Сменить роль (демо)</button></div>
+          </div>
+        </sc-if>
+        <sc-if value="{{ is.dashboard }}" hint-placeholder-val="{{ false }}"><dc-import name="AdminDashboard" bp="{{ bp }}" qs="{{ qs }}" query="{{ query }}" hint-size="100%,900px"></dc-import></sc-if>
+        <sc-if value="{{ is.orders }}" hint-placeholder-val="{{ false }}"><dc-import name="AdminOrders" bp="{{ bp }}" qs="{{ qs }}" query="{{ query }}" create="{{ isCreate }}" hint-size="100%,900px"></dc-import></sc-if>
+        <sc-if value="{{ is.order }}" hint-placeholder-val="{{ false }}"><dc-import name="AdminOrder" bp="{{ bp }}" order-id="{{ param }}" hint-size="100%,900px"></dc-import></sc-if>
+        <sc-if value="{{ is.products }}" hint-placeholder-val="{{ false }}"><dc-import name="AdminProducts" bp="{{ bp }}" qs="{{ qs }}" query="{{ query }}" hint-size="100%,900px"></dc-import></sc-if>
+        <sc-if value="{{ is.product }}" hint-placeholder-val="{{ false }}"><dc-import name="AdminProductEdit" bp="{{ bp }}" product-id="{{ param }}" hint-size="100%,1200px"></dc-import></sc-if>
+        <sc-if value="{{ is.inventory }}" hint-placeholder-val="{{ false }}"><dc-import name="AdminInventory" bp="{{ bp }}" qs="{{ qs }}" query="{{ query }}" hint-size="100%,900px"></dc-import></sc-if>
+        <sc-if value="{{ is.customers }}" hint-placeholder-val="{{ false }}"><dc-import name="AdminCustomers" bp="{{ bp }}" qs="{{ qs }}" query="{{ query }}" customer-id="{{ param }}" hint-size="100%,900px"></dc-import></sc-if>
+        <sc-if value="{{ is.audit }}" hint-placeholder-val="{{ false }}"><dc-import name="AdminAudit" bp="{{ bp }}" qs="{{ qs }}" query="{{ query }}" hint-size="100%,900px"></dc-import></sc-if>
+        <sc-if value="{{ is.module }}" hint-placeholder-val="{{ false }}"><dc-import name="AdminModule" section="{{ sec }}" param="{{ param }}" bp="{{ bp }}" qs="{{ qs }}" query="{{ query }}" hint-size="100%,900px"></dc-import></sc-if>
+        <sc-if value="{{ is.planned }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex;flex-direction:column;gap:20px;max-width:880px">
+            <div style="padding-bottom:16px;border-bottom:2px solid var(--a-strong)">
+              <div style="font-size:12px;color:var(--a-muted);margin-bottom:6px">{{ cur.group }}</div>
+              <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><h1 style="margin:0;font-size:24px;font-weight:700;letter-spacing:-.015em">{{ cur.label }}</h1><span style="height:22px;display:inline-flex;align-items:center;padding:0 8px;background:var(--a-warn-bg);color:var(--a-warn);font-size:11.5px;font-weight:700">{{ cur.phaseLabel }}</span></div>
+            </div>
+            <p style="margin:0;max-width:640px;font-size:14px;line-height:1.6;color:var(--a-muted);text-wrap:pretty">Раздел уже есть в навигации, правах и слое API, но экран ещё не спроектирован в деталях — он идёт следующим этапом. Здесь зафиксирован объём, чтобы сохранить единую архитектуру.</p>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:0;border:1px solid var(--a-line);background:var(--a-surface)">
+              <div style="padding:18px 20px;border-right:1px solid var(--a-line)">
+                <div style="font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--a-faint);margin-bottom:10px">Что будет в разделе</div>
+                <ol style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column">
+                  <sc-for list="{{ cur.plan }}" as="pl" hint-placeholder-count="4"><li style="display:flex;gap:12px;padding:9px 0;border-top:1px solid var(--a-line);line-height:1.45"><span style="flex:none;width:18px;font-weight:700;color:var(--a-faint);font-variant-numeric:tabular-nums">{{ pl.n }}</span><span>{{ pl.text }}</span></li></sc-for>
+                </ol>
+              </div>
+              <div style="padding:18px 20px;display:flex;flex-direction:column;gap:10px">
+                <div style="font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--a-faint)">Группа API (предварительно)</div>
+                <code style="font-family:ui-monospace,Menlo,monospace;font-size:12.5px;padding:8px 10px;background:var(--a-surface-2);word-break:break-all">/api/v1/admin{{ cur.api }}</code>
+                <div style="font-size:12px;color:var(--a-muted);line-height:1.5">Контракт не считается существующим — его согласуют с реальным backend SKOS.</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap"><button onClick="{{ goHome }}" style="height:36px;padding:0 14px;background:var(--a-surface);border:1px solid var(--a-line-2);cursor:pointer;font-weight:600;color:var(--a-text);display:flex;align-items:center;gap:8px"><sa-icon name="arrow-left" size="14"></sa-icon>На главную</button></div>
+          </div>
+        </sc-if>
+        <sc-if value="{{ is.notFound }}" hint-placeholder-val="{{ false }}">
+          <div style="padding:48px 0;display:flex;flex-direction:column;align-items:flex-start;gap:12px"><h1 style="margin:0;font-size:22px;font-weight:700">Страница не найдена</h1><p style="margin:0;color:var(--a-muted)">Адрес «{{ path }}» не существует в админ-панели.</p><button onClick="{{ goHome }}" style="height:36px;padding:0 14px;background:var(--a-primary);color:var(--a-on-primary);border:0;cursor:pointer;font-weight:650">На главную</button></div>
+        </sc-if>
+      </div>
+    </main>
+    <sc-if value="{{ isMobile }}" hint-placeholder-val="{{ false }}"><div style="height:64px;flex:none"></div></sc-if>
+  </div>
+
+  <sc-if value="{{ isMobile }}" hint-placeholder-val="{{ false }}">
+    <nav aria-label="Быстрый доступ" data-noprint="1" style="position:fixed;left:0;right:0;bottom:0;z-index:40;height:60px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--a-surface);border-top:2px solid var(--a-strong)">
+      <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="5">
+        <a href="{{ t.href }}" onClick="{{ t.onClick }}" aria-current="{{ t.cur }}" style="position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:{{ t.fg }};font-size:10.5px;font-weight:{{ t.fw }}">
+          <sa-icon name="{{ t.icon }}" size="20"></sa-icon><span>{{ t.label }}</span>
+          <sc-if value="{{ t.hasBadge }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;top:6px;left:calc(50% + 6px);min-width:16px;height:16px;padding:0 4px;background:var(--a-bad);color:#fff;font-size:10px;font-weight:700;line-height:16px;text-align:center">{{ t.badge }}</span></sc-if>
+        </a>
+      </sc-for>
+    </nav>
+  </sc-if>
+
+  <sc-if value="{{ drawer }}" hint-placeholder-val="{{ false }}">
+    <div style="position:fixed;inset:0;z-index:80;display:flex">
+      <div style="width:300px;max-width:86vw;height:100%;overflow-y:auto;background:var(--a-surface);border-right:2px solid var(--a-strong);box-shadow:var(--a-shadow-lg)">
+        <div style="height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 8px 0 20px;border-bottom:1px solid var(--a-line)"><span style="font-size:16px;font-weight:800;letter-spacing:.2em">SKOS <span style="font-size:10px;letter-spacing:.14em;color:var(--a-muted)">ADMIN</span></span><button onClick="{{ closeDrawer }}" aria-label="Закрыть меню" style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:transparent;border:0;cursor:pointer;color:var(--a-text)"><sa-icon name="x" size="20"></sa-icon></button></div>
+        <sc-for list="{{ navDrawer }}" as="g" hint-placeholder-count="8">
+          <div style="padding:10px 0 4px">
+            <div style="padding:0 20px 4px;font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--a-faint)">{{ g.label }}</div>
+            <sc-for list="{{ g.items }}" as="n" hint-placeholder-count="3">
+              <a href="{{ n.href }}" onClick="{{ n.onClick }}" aria-current="{{ n.cur }}" style="display:flex;align-items:center;gap:12px;min-height:44px;padding:0 20px;background:{{ n.bg }};color:{{ n.fg }};font-weight:{{ n.fw }};font-size:14px"><sa-icon name="{{ n.icon }}" size="18"></sa-icon><span style="flex:1">{{ n.label }}</span><sc-if value="{{ n.badgeFull }}" hint-placeholder-val="{{ false }}"><span style="min-width:20px;height:18px;padding:0 5px;background:{{ n.bBg }};color:{{ n.bFg }};font-size:10.5px;font-weight:700;line-height:18px;text-align:center">{{ n.badge }}</span></sc-if><sc-if value="{{ n.showLock }}" hint-placeholder-val="{{ false }}"><sa-icon name="lock" size="13"></sa-icon></sc-if><sc-if value="{{ n.showPhase }}" hint-placeholder-val="{{ false }}"><span style="font-size:11px;color:var(--a-faint)">{{ n.phase }}</span></sc-if></a>
+            </sc-for>
+          </div>
+        </sc-for>
+        <div style="padding:16px 20px 24px;font-size:11.5px;color:var(--a-muted);border-top:1px solid var(--a-line);margin-top:8px">Демо-данные · Mock API</div>
+      </div>
+      <div onClick="{{ closeDrawer }}" style="flex:1;background:var(--a-overlay)"></div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ anyMenu }}" hint-placeholder-val="{{ false }}"><div onClick="{{ closeMenus }}" style="position:fixed;inset:0;z-index:25"></div></sc-if>
+
+  <sc-if value="{{ notifOpen }}" hint-placeholder-val="{{ false }}">
+    <div style="position:fixed;inset:0;z-index:85;display:flex;justify-content:flex-end">
+      <div onClick="{{ toggleNotif }}" style="flex:1;background:var(--a-overlay)"></div>
+      <section aria-label="Уведомления" style="width:420px;max-width:100vw;height:100%;display:flex;flex-direction:column;background:var(--a-surface);border-left:2px solid var(--a-strong);box-shadow:var(--a-shadow-lg)">
+        <div style="height:56px;flex:none;display:flex;align-items:center;gap:8px;padding:0 8px 0 20px;border-bottom:1px solid var(--a-line)"><h2 style="margin:0;flex:1;font-size:15px;font-weight:700">Уведомления</h2><button onClick="{{ readAll }}" disabled="{{ noUnread }}" style="height:32px;padding:0 10px;background:transparent;border:0;cursor:pointer;font-weight:600;color:var(--a-primary);opacity:{{ readAllOp }}">Прочитать все</button><button onClick="{{ toggleNotif }}" aria-label="Закрыть" style="width:40px;height:40px;display:flex;align-items:center;justify-content:center;background:transparent;border:0;cursor:pointer;color:var(--a-text)"><sa-icon name="x" size="18"></sa-icon></button></div>
+        <div style="flex:1;overflow-y:auto">
+          <sc-for list="{{ noteItems }}" as="m" hint-placeholder-count="5">
+            <button onClick="{{ m.open }}" style="width:100%;display:flex;gap:12px;padding:14px 20px;background:{{ m.bg }};border:0;border-bottom:1px solid var(--a-line);cursor:pointer;text-align:left;color:var(--a-text)" style-hover="background:var(--a-hover)">
+              <span style="flex:none;width:32px;height:32px;display:flex;align-items:center;justify-content:center;background:{{ m.tbg }};color:{{ m.tfg }}"><sa-icon name="{{ m.icon }}" size="16"></sa-icon></span>
+              <span style="flex:1;min-width:0;line-height:1.4"><span style="display:block;font-weight:{{ m.fw }}">{{ m.title }}</span><span style="display:block;color:var(--a-muted);font-size:12.5px">{{ m.text }}</span><span style="display:block;color:var(--a-faint);font-size:11.5px;margin-top:2px">{{ m.when }}</span></span>
+              <sc-if value="{{ m.unread }}" hint-placeholder-val="{{ false }}"><span aria-label="Не прочитано" style="flex:none;width:8px;height:8px;margin-top:6px;background:var(--a-primary)"></span></sc-if>
+            </button>
+          </sc-for>
+        </div>
+        <div style="flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 20px;border-top:1px solid var(--a-line);font-size:11.5px;color:var(--a-muted)"><span>Демо-данные · email/SMS не подключены</span><button onClick="{{ goNotifs }}" style="height:30px;padding:0 10px;background:transparent;border:1px solid var(--a-line-2);cursor:pointer;font-weight:600;color:var(--a-text);font-size:12px">Все уведомления</button></div>
+      </section>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ palOpen }}" hint-placeholder-val="{{ false }}">
+    <div onClick="{{ closePalette }}" style="position:fixed;inset:0;z-index:90;background:var(--a-overlay);display:flex;justify-content:center;align-items:flex-start;padding:{{ palPad }}">
+      <div role="dialog" aria-label="Командная панель" onClick="{{ stop }}" style="width:640px;max-width:100%;max-height:min(560px,80vh);display:flex;flex-direction:column;background:var(--a-surface);border:2px solid var(--a-strong);box-shadow:var(--a-shadow-lg)">
+        <div style="display:flex;align-items:center;gap:10px;height:52px;padding:0 16px;border-bottom:1px solid var(--a-line)"><sa-icon name="search" size="18"></sa-icon><input ref="{{ palRef }}" value="{{ palQ }}" onInput="{{ palInput }}" onKeyDown="{{ palKey }}" placeholder="Заказ, товар, клиент, раздел или команда" aria-label="Поиск" style="flex:1;min-width:0;height:44px;border:0;outline:0;background:transparent;font-size:15px;color:var(--a-text)"><span style="font-size:11px;padding:1px 6px;border:1px solid var(--a-line-2);color:var(--a-faint)">Esc</span></div>
+        <div style="flex:1;overflow-y:auto;padding:6px 0">
+          <sc-for list="{{ palRows }}" as="p" hint-placeholder-count="6">
+            <sc-if value="{{ p.head }}" hint-placeholder-val="{{ false }}"><div style="padding:10px 16px 4px;font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--a-faint)">{{ p.label }}</div></sc-if>
+            <sc-if value="{{ p.item }}" hint-placeholder-val="{{ true }}">
+              <button onClick="{{ p.run }}" onMouseEnter="{{ p.hover }}" style="width:100%;display:flex;align-items:center;gap:12px;min-height:40px;padding:4px 16px;background:{{ p.bg }};border:0;cursor:pointer;text-align:left;color:var(--a-text)">
+                <span style="flex:none;width:28px;height:28px;display:flex;align-items:center;justify-content:center;background:var(--a-surface-2);color:var(--a-muted);overflow:hidden"><sc-if value="{{ p.photo }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="display:block;width:100%;height:100%;background-image:url({{ p.photo }});background-size:cover;background-position:center"></span></sc-if><sc-if value="{{ p.noPhoto }}" hint-placeholder-val="{{ true }}"><sa-icon name="{{ p.icon }}" size="15"></sa-icon></sc-if></span>
+                <span style="flex:1;min-width:0;line-height:1.3"><span style="display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ p.label }}</span><sc-if value="{{ p.sub }}" hint-placeholder-val="{{ false }}"><span style="display:block;font-size:12px;color:var(--a-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ p.sub }}</span></sc-if></span>
+                <sc-if value="{{ p.active }}" hint-placeholder-val="{{ false }}"><sa-icon name="arrow-right" size="14"></sa-icon></sc-if>
+              </button>
+            </sc-if>
+          </sc-for>
+          <sc-if value="{{ palEmpty }}" hint-placeholder-val="{{ false }}"><div style="padding:28px 16px;color:var(--a-muted);text-align:left">Ничего не найдено по запросу «{{ palQ }}».</div></sc-if>
+        </div>
+        <div style="flex:none;display:flex;gap:16px;padding:8px 16px;border-top:1px solid var(--a-line);font-size:11.5px;color:var(--a-faint)"><span>↑↓ — выбор</span><span>Enter — открыть</span><span>⌘K — открыть отовсюду</span></div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ dlgOpen }}" hint-placeholder-val="{{ false }}">
+    <div style="position:fixed;inset:0;z-index:95;background:var(--a-overlay);display:flex;align-items:center;justify-content:center;padding:16px">
+      <div role="alertdialog" aria-modal="true" aria-labelledby="sa-dlg-t" style="width:460px;max-width:100%;background:var(--a-surface);border:2px solid var(--a-strong);box-shadow:var(--a-shadow-lg)">
+        <div style="padding:20px 22px 8px;display:flex;gap:12px;align-items:flex-start">
+          <sc-if value="{{ dlg.danger }}" hint-placeholder-val="{{ false }}"><span style="flex:none;width:32px;height:32px;display:flex;align-items:center;justify-content:center;background:var(--a-bad-bg);color:var(--a-bad)"><sa-icon name="alert" size="17"></sa-icon></span></sc-if>
+          <div><h2 id="sa-dlg-t" style="margin:0 0 6px;font-size:16px;font-weight:700">{{ dlg.title }}</h2><p style="margin:0;color:var(--a-muted);line-height:1.55;font-size:13.5px;text-wrap:pretty">{{ dlg.body }}</p></div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;padding:16px 22px 20px;flex-wrap:wrap">
+          <button onClick="{{ dlgCancel }}" style="height:36px;padding:0 14px;background:var(--a-surface);border:1px solid var(--a-line-2);cursor:pointer;font-weight:600;color:var(--a-text)">{{ dlg.cancelLabel }}</button>
+          <button ref="{{ dlgRef }}" onClick="{{ dlgOk }}" style="height:36px;padding:0 14px;background:{{ dlgOkBg }};color:{{ dlgOkFg }};border:0;cursor:pointer;font-weight:650">{{ dlg.confirmLabel }}</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <div aria-live="polite" data-noprint="1" style="position:fixed;right:16px;bottom:{{ toastBottom }};z-index:99;display:flex;flex-direction:column;gap:8px;align-items:flex-end;pointer-events:none;max-width:calc(100vw - 32px)">
+    <sc-for list="{{ toasts }}" as="t" hint-placeholder-count="0">
+      <div style="pointer-events:auto;display:flex;align-items:center;gap:10px;min-height:44px;width:380px;max-width:100%;padding:8px 8px 8px 14px;background:var(--a-strong);color:var(--a-bg);box-shadow:var(--a-shadow-lg);animation:sa-in-up .2s ease">
+        <span style="display:flex;color:{{ t.ic }}"><sa-icon name="{{ t.icon }}" size="16"></sa-icon></span>
+        <span style="flex:1;line-height:1.4;font-weight:550">{{ t.text }}</span>
+        <sc-if value="{{ t.hasAction }}" hint-placeholder-val="{{ false }}"><button onClick="{{ t.act }}" style="height:30px;padding:0 10px;background:transparent;border:1px solid currentColor;color:inherit;cursor:pointer;font-weight:650">{{ t.actLabel }}</button></sc-if>
+        <button onClick="{{ t.close }}" aria-label="Закрыть" style="width:30px;height:30px;display:flex;align-items:center;justify-content:center;background:transparent;border:0;cursor:pointer;color:inherit"><sa-icon name="x" size="14"></sa-icon></button>
+      </div>
+    </sc-for>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { r: null, vw: 1440, drawer: false, pal: null, notif: false, notes: null, prof: false, create: false, counts: {} };
+  componentDidMount() { const boot = () => (window.SKA ? this.ready() : (this.t = setTimeout(boot, 30))); boot(); }
+  ready() {
+    this.offs = [
+      SKA.on('route', () => { this.setState({ r: SKA.route(), drawer: false, create: false, prof: false }); window.scrollTo(0, 0); }),
+      SKA.on('ui', () => { this.applyTheme(); this.forceUpdate(); if (SKA.dialog && this.dlgEl) setTimeout(() => this.dlgEl && this.dlgEl.focus(), 30); }),
+      SKA.on('data', () => this.refresh())
+    ];
+    this.onResize = () => this.forceUpdate(); addEventListener('resize', this.onResize); if (window.ResizeObserver) { this.ro = new ResizeObserver(() => this.forceUpdate()); this.ro.observe(document.documentElement); }
+    this.onKey = (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); this.state.pal ? this.closePalette() : this.openPalette(); }
+      else if (e.key === 'Escape') { if (SKA.dialog) SKA.dialog.resolve(false); else this.setState({ pal: null, notif: false, prof: false, create: false, drawer: false }); }
+    };
+    addEventListener('keydown', this.onKey);
+    if (!location.hash) history.replaceState(null, '', '#/dashboard');
+    this.applyTheme(); this.setState({ r: SKA.route() }); this.refresh();
+  }
+  componentWillUnmount() { clearTimeout(this.t); (this.offs || []).forEach((f) => f()); removeEventListener('resize', this.onResize); removeEventListener('keydown', this.onKey); this.ro && this.ro.disconnect(); }
+  applyTheme() { document.documentElement.setAttribute('data-theme', SKA.ui.theme); }
+  async refresh() {
+    try { const n = await SKA.api.notifications.list(); this.setState({ notes: n }); } catch (e) {}
+    try { if (SKA.can('dashboard.view')) { const d = await SKA.api.dashboard({ period: 'today' }); this.setState({ counts: d.attention }); } } catch (e) {}
+  }
+  openPalette() { this.setState({ pal: { q: '', idx: 0, res: null }, prof: false, create: false, notif: false, drawer: false }); setTimeout(() => this.palEl && this.palEl.focus(), 40); }
+  closePalette() { this.setState({ pal: null }); }
+  palRows() {
+    const p = this.state.pal; if (!p) return [];
+    const q = p.q.trim().toLowerCase(), rows = [], add = (group, list) => { if (!list.length) return; rows.push({ head: true, label: group }); list.forEach((x) => rows.push(Object.assign({ item: true }, x))); };
+    const go = (r) => () => { this.closePalette(); SKA.go(r); };
+    const actions = [
+      { label: 'Создать товар', icon: 'plus', run: go('/products/new'), perm: 'products.create' },
+      { label: 'Создать заказ вручную', icon: 'cart', run: go('/orders/new'), perm: 'orders.create' },
+      { label: 'Новые заказы', icon: 'cart', run: go('/orders?status=new'), perm: 'orders.view' },
+      { label: 'Товары, требующие пополнения', icon: 'warehouse', run: go('/inventory?filter=attention'), perm: 'inventory.view' },
+      { label: SKA.ui.theme === 'dark' ? 'Светлая тема' : 'Тёмная тема', icon: SKA.ui.theme === 'dark' ? 'sun' : 'moon', run: () => { this.closePalette(); SKA.setUI({ theme: SKA.ui.theme === 'dark' ? 'light' : 'dark' }); } }
+    ].filter((a) => (!a.perm || SKA.can(a.perm)) && (!q || a.label.toLowerCase().includes(q)));
+    const pages = SKA.NAV.flatMap((g) => g.items.map((n) => Object.assign({ g: g.label }, n))).filter((n) => q && (n.label.toLowerCase().includes(q) || n.g.toLowerCase().includes(q))).slice(0, 6).map((n) => ({ label: n.label, sub: n.g + (n.built ? '' : ' · этап ' + n.phase), icon: n.icon, run: go(n.route) }));
+    add('Действия', actions); add('Разделы', pages);
+    const r = p.res;
+    if (q && r) {
+      add('Заказы', r.orders.map((o) => ({ label: o.number + ' · ' + SKA.fmt(o.total), sub: o.customer + ' · ' + SKA.badge('order', o.status).label, icon: 'cart', run: go('/orders/' + o.id) })));
+      add('Товары', r.products.map((x) => ({ label: x.name, sub: x.sku, icon: 'shirt', photo: x.photo, run: go('/products/' + x.id) })));
+      add('Клиенты', r.customers.map((c) => ({ label: c.name, sub: SKA.maskPhone(c.phone) + ' · ' + SKA.maskEmail(c.email), icon: 'user', run: go('/customers/' + c.id) })));
+    }
+    let i = 0;
+    return rows.map((x) => { if (x.head) return x; const idx = i++; return Object.assign(x, { idx, active: idx === p.idx, bg: idx === p.idx ? 'var(--a-hover)' : 'transparent', noPhoto: !x.photo, photo: x.photo || '', sub: x.sub || '', hover: () => this.state.pal && this.state.pal.idx !== idx && this.setState({ pal: Object.assign({}, this.state.pal, { idx }) }) }); });
+  }
+  renderVals() {
+    if (!window.SKA || !this.state.r) return { showSidebar: false, is: {}, nav: [], tabs: [], toasts: [], noteItems: [], palRows: [], roles: [], createItems: [], me: {}, cur: {}, dlg: {} };
+    const r = this.state.r, vw = document.documentElement.clientWidth || window.innerWidth, ui = SKA.ui;
+    const mobile = vw < 720, tablet = !mobile && vw < 1180, desktop = !mobile && !tablet;
+    const full = desktop && !ui.collapsed, sbW = mobile ? 0 : full ? 248 : 64;
+    const cw = vw - sbW, bp = cw < 640 ? 'mobile' : cw < 1000 ? 'tablet' : 'desktop';
+    const sec = r.parts[0] || 'dashboard', param = r.parts[1] || '', navItem = SKA.NAV_BY[sec];
+    const denied = navItem && !SKA.can(navItem.res + '.view');
+    const is = {
+      denied, dashboard: !denied && sec === 'dashboard', orders: !denied && sec === 'orders' && (!param || param === 'new'), order: !denied && sec === 'orders' && !!param && param !== 'new',
+      products: !denied && sec === 'products' && !param, product: !denied && sec === 'products' && !!param, inventory: !denied && sec === 'inventory', customers: !denied && sec === 'customers', audit: !denied && sec === 'audit',
+      planned: false, module: !denied && ((navItem && !['dashboard', 'orders', 'products', 'inventory', 'customers', 'audit'].includes(sec)) || ['notifications', 'profile', 'system-states', 'auth'].includes(sec)), notFound: !navItem && !['notifications', 'profile', 'system-states', 'auth'].includes(sec)
+    };
+    const counts = this.state.counts || {};
+    const badgeVal = (k) => (k && counts[k] ? counts[k] : 0);
+    const nav = (forDrawer) => SKA.NAV.map((g) => {
+      const open = forDrawer || !full || ui.groups[g.id] !== false;
+      return {
+        label: g.label, open, showLabel: full || forDrawer, showDivider: !full && !forDrawer, chev: open ? 'chevron-up' : 'chevron-down',
+        toggle: () => SKA.setUI({ groups: Object.assign({}, ui.groups, { [g.id]: !open }) }),
+        items: g.items.map((n) => {
+          const on = n.id === sec, locked = !SKA.can(n.res + '.view'), b = badgeVal(n.badge), lbl = full || forDrawer;
+          return { label: n.label, icon: n.icon, href: '#' + n.route, title: lbl ? '' : n.label + (b ? ' · ' + b : ''), cur: on ? 'page' : 'false', bg: on ? 'var(--a-sel)' : 'transparent', fg: on ? 'var(--a-text)' : locked ? 'var(--a-faint)' : 'var(--a-muted)', fw: on ? 700 : 550, pad: lbl ? '12px' : '0', justify: lbl ? 'flex-start' : 'center', showLabel: lbl,
+            badge: b, badgeFull: !!b && !locked && lbl, badgeDot: !!b && !locked && !lbl, bBg: n.badge === 'lowStock' ? 'var(--a-warn-bg)' : 'var(--a-primary)', bFg: n.badge === 'lowStock' ? 'var(--a-warn)' : 'var(--a-on-primary)', bDot: n.badge === 'lowStock' ? 'var(--a-warn)' : 'var(--a-primary)',
+            showLock: locked && lbl, showPhase: !n.built && !locked && lbl, phase: 'Э' + n.phase,
+            onClick: (e) => { e.preventDefault(); SKA.go(n.route); } };
+        })
+      };
+    });
+    const me = SKA.me(), roleName = SKA.ROLES[ui.role].name;
+    const tabDefs = [['dashboard', 'Главная', 'dashboard', '/dashboard'], ['orders', 'Заказы', 'cart', '/orders', 'newOrders'], ['customers', 'Клиенты', 'users', '/customers'], ['inventory', 'Остатки', 'warehouse', '/inventory', 'lowStock'], ['more', 'Ещё', 'menu', null]];
+    const notes = (this.state.notes && this.state.notes.items) || [];
+    const dlg = SKA.dialog;
+    const pal = this.state.pal, palRows = this.palRows(), palItems = palRows.filter((x) => x.item);
+    const tIcon = { ok: ['check-circle', 'var(--a-ok-bg)'], error: ['alert', '#F2B8AE'], info: ['info', 'var(--a-info-bg)'] };
+    return {
+      bp, sec, query: r.query, qs: r.qs, param, path: r.path, is, isCreate: sec === 'orders' && param === 'new',
+      cur: navItem ? Object.assign({}, navItem, { phaseLabel: 'Этап ' + navItem.phase + ' · в проектировании', plan: (navItem.plan || []).map((t, i) => ({ n: i + 1, text: t })) }) : {},
+      showSidebar: !mobile, sbFull: full, logoText: full ? 'SKOS' : 'S', logoLs: full ? '.2em' : '0', sbW: sbW + 'px', sbPad: full ? '20px' : '0', sbJustify: full ? 'flex-start' : 'center', sbFootJustify: full ? 'space-between' : 'center',
+      isMobile: mobile, notMobile: !mobile, isDesktop: desktop, nav: nav(false), navDrawer: nav(true),
+      topPad: mobile ? '16px' : '24px', mainPad: mobile ? '16px 16px 24px' : tablet ? '24px 24px 48px' : '28px 32px 64px', searchW: desktop ? '380px' : '260px', createPad: mobile ? '10px' : '12px', iconBtn: mobile ? '44px' : '36px',
+      collapseLabel: full ? 'Свернуть меню' : 'Развернуть меню', toggleCollapse: () => SKA.setUI({ collapsed: !ui.collapsed }),
+      goHome: (e) => { e && e.preventDefault && e.preventDefault(); this.setState({ prof: false }); SKA.go('/dashboard'); },
+      openDrawer: () => this.setState({ drawer: true }), closeDrawer: () => this.setState({ drawer: false }), drawer: this.state.drawer,
+      tabs: tabDefs.map(([id, label, icon, route, bk]) => { const on = id === 'more' ? false : sec === id; const b = badgeVal(bk); return { label, icon, href: route ? '#' + route : '#', cur: on ? 'page' : 'false', fg: on ? 'var(--a-text)' : 'var(--a-muted)', fw: on ? 700 : 550, hasBadge: !!b && SKA.can(id + '.view'), badge: b, onClick: (e) => { e.preventDefault(); route ? SKA.go(route) : this.setState({ drawer: true }); } }; }),
+      openPalette: () => this.openPalette(), closePalette: () => this.closePalette(), stop: (e) => e.stopPropagation(), palOpen: !!pal, palQ: pal ? pal.q : '', palRows, palEmpty: !!pal && pal.q.trim().length > 1 && !palItems.length && !!pal.res, palPad: mobile ? '8px' : '12vh 16px 16px',
+      palRef: (el) => (this.palEl = el),
+      palInput: (e) => { const q = e.target.value; this.setState({ pal: Object.assign({}, this.state.pal, { q, idx: 0 }) }); clearTimeout(this.pt); this.pt = setTimeout(async () => { try { const res = await SKA.api.search(q); if (this.state.pal && this.state.pal.q === q) this.setState({ pal: Object.assign({}, this.state.pal, { res }) }); } catch (err) {} }, 150); },
+      palKey: (e) => { const n = palItems.length; if (!n) return; if (e.key === 'ArrowDown') { e.preventDefault(); this.setState({ pal: Object.assign({}, pal, { idx: (pal.idx + 1) % n }) }); } else if (e.key === 'ArrowUp') { e.preventDefault(); this.setState({ pal: Object.assign({}, pal, { idx: (pal.idx - 1 + n) % n }) }); } else if (e.key === 'Enter') { e.preventDefault(); const it = palItems[pal.idx]; it && it.run(); } },
+      createOpen: this.state.create, toggleCreate: () => this.setState({ create: !this.state.create, prof: false }),
+      createItems: [['Товар', 'shirt', '/products/new', 'products.create'], ['Заказ', 'cart', '/orders/new', 'orders.create'], ['Клиент', 'user', '/customers?create=1', 'customers.create'], ['Приёмка на склад', 'package-plus', '/inventory?receive=1', 'inventory.create']].map(([label, icon, route, perm]) => { const dis = !SKA.can(perm); return { label, icon, disabled: dis, op: dis ? 0.5 : 1, run: () => { this.setState({ create: false }); if (!dis) SKA.go(route); } }; }),
+      themeIcon: ui.theme === 'dark' ? 'sun' : 'moon', themeLabel: ui.theme === 'dark' ? 'Светлая тема' : 'Тёмная тема', toggleTheme: () => SKA.setUI({ theme: ui.theme === 'dark' ? 'light' : 'dark' }),
+      notifOpen: this.state.notif, toggleNotif: () => this.setState({ notif: !this.state.notif, prof: false, create: false }),
+      unread: this.state.notes ? this.state.notes.unread : 0, hasUnread: !!(this.state.notes && this.state.notes.unread), noUnread: !(this.state.notes && this.state.notes.unread), readAllOp: this.state.notes && this.state.notes.unread ? 1 : 0.4,
+      bellLabel: 'Уведомления' + (this.state.notes && this.state.notes.unread ? ' · непрочитанных: ' + this.state.notes.unread : ''),
+      readAll: async () => { await SKA.api.notifications.read(notes.map((x) => x.id)); },
+      noteItems: notes.map((m) => { const t = SKA.tone(m.kind === 'order' ? 'tint' : m.kind); return { title: m.title, text: m.text, when: SKA.rel(m.at), icon: m.icon, tbg: t.bg, tfg: t.fg, unread: !m.read, fw: m.read ? 550 : 700, bg: m.read ? 'transparent' : 'var(--a-tint)', open: async () => { this.setState({ notif: false }); SKA.go(m.route); try { await SKA.api.notifications.read([m.id]); } catch (e) {} } }; }),
+      me, roleName, profOpen: this.state.prof, toggleProfile: () => this.setState({ prof: !this.state.prof, create: false }),
+      roles: Object.entries(SKA.ROLES).filter(([k]) => ['owner', 'admin', 'orders', 'warehouse', 'catalog', 'marketing', 'analyst'].includes(k)).map(([k, v]) => ({ name: v.name + ' · ' + v.en, who: SKA.STAFF_BY[{ owner: 'st1', admin: 'st2', orders: 'st3', warehouse: 'st4', catalog: 'st5', marketing: 'st6', analyst: 'st7' }[k]].name, on: ui.role === k, bg: ui.role === k ? 'var(--a-tint)' : 'transparent', pick: () => { this.setState({ prof: false }); SKA.setUI({ role: k }); SKA.toast('Вы вошли как «' + v.name + '» (демо)', { kind: 'info' }); } })),
+      failApi: !!ui.failApi, slow: !!ui.slow, toggleFail: () => SKA.setUI({ failApi: !ui.failApi }), toggleSlow: () => SKA.setUI({ slow: !ui.slow }),
+      resetDemo: async () => { this.setState({ prof: false }); if (await SKA.confirm({ title: 'Сбросить демо-данные?', body: 'Все изменения прототипа (заказы, товары, остатки, журнал) вернутся к исходным демо-значениям. Тема и роль сохранятся.', confirmLabel: 'Сбросить', danger: true })) SKA.resetDemo(); },
+      logout: () => { this.setState({ prof: false }); SKA.toast('Демо: реальной сессии нет — показан экран входа', { kind: 'info' }); SKA.go('/auth/login'); },
+      profLinks: [['Мой профиль', 'user', '/profile'], ['Все уведомления', 'bell', '/notifications'], ['Системные состояния', 'layers', '/system-states'], ['Экраны входа', 'lock', '/auth/login']].map(([label, icon, r]) => ({ label, icon, run: () => { this.setState({ prof: false }); SKA.go(r); } })),
+      goNotifs: () => { this.setState({ notif: false }); SKA.go('/notifications'); },
+      anyMenu: this.state.prof || this.state.create, closeMenus: () => this.setState({ prof: false, create: false }),
+      dlgOpen: !!dlg, dlg: dlg || {}, dlgOk: () => dlg && dlg.resolve(true), dlgCancel: () => dlg && dlg.resolve(false), dlgRef: (el) => (this.dlgEl = el), dlgOkBg: dlg && dlg.danger ? 'var(--a-bad)' : 'var(--a-primary)', dlgOkFg: dlg && dlg.danger ? '#fff' : 'var(--a-on-primary)',
+      toastBottom: mobile ? '76px' : '20px',
+      toasts: SKA.toasts.map((t) => ({ text: t.text, icon: (tIcon[t.kind] || tIcon.ok)[0], ic: (tIcon[t.kind] || tIcon.ok)[1], hasAction: !!t.action, actLabel: t.action ? t.action.label : '', act: () => { SKA.dismissToast(t.id); t.action && t.action.run(); }, close: () => SKA.dismissToast(t.id) }))
+    };
+  }
+}
+</script>
+</body>
+</html>

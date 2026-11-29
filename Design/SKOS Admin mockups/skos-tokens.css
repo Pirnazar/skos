@@ -1,0 +1,25 @@
+/* SKOS Modern — overrides on top of the Modernist token sheet. Palette + type are SKOS; structure (0 radius, 2px rules, flush-left) is Modernist. */
+:root{
+  --color-bg:#F6F5F0;--color-surface:#FFFFFF;--color-text:#202522;--color-accent:#24392F;--color-accent-2:#C9B99E;
+  --color-divider:color-mix(in srgb,#202522 40%,transparent);
+  --color-accent-100:#ECF0ED;--color-accent-200:#D5DDD7;--color-accent-300:#A9B8AE;--color-accent-400:#6E8577;--color-accent-500:#3A5446;--color-accent-600:#1C2E25;--color-accent-700:#15231C;--color-accent-800:#101B16;--color-accent-900:#0B120F;
+  --color-neutral-100:#F1F1EE;--color-neutral-200:#E4E4E0;--color-neutral-300:#CFD0CB;--color-neutral-400:#B0B3AD;--color-neutral-500:#858A84;--color-neutral-600:#6C716B;--color-neutral-700:#5E635D;--color-neutral-800:#3B403C;--color-neutral-900:#2A2F2B;
+  --font-heading:"Manrope",system-ui,sans-serif;--font-body:"Manrope",system-ui,sans-serif;--font-heading-weight:600;
+  --sk-sand:#C9B99E;--sk-muted:#858A84;--sk-grey:#5E635D;--sk-line:color-mix(in srgb,#202522 14%,transparent);--sk-tint:#ECE8DF;--sk-sand-deep:#76674C;--sk-error:#9A3B2E;
+  --shadow-sm:0 1px 2px rgba(32,37,34,.10);--shadow-md:0 4px 14px rgba(32,37,34,.10);--shadow-lg:0 16px 40px rgba(32,37,34,.16)
+}
+body{margin:0;background:#E3E1DB;font-family:var(--font-body);color:var(--color-text);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none;cursor:pointer}a:hover{color:var(--color-accent)}button{font-family:inherit}
+:focus-visible{outline:2px solid var(--color-accent);outline-offset:2px}
+input,select,textarea{border-radius:0}
+image-slot[data-mini]::part(empty){display:none}
+@keyframes sk-rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes sk-rise2{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes sk-drop{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+@keyframes sk-fade{from{opacity:0}to{opacity:1}}
+@keyframes sk-fade2{from{opacity:0}to{opacity:1}}
+@keyframes sk-pulse{0%,100%{opacity:1}50%{opacity:.5}}
+@keyframes sk-pop{0%{transform:scale(1)}40%{transform:scale(1.28)}100%{transform:scale(1)}}
+@keyframes sk-pop2{0%{transform:scale(1)}40%{transform:scale(1.28)}100%{transform:scale(1)}}
+@keyframes sk-shake{0%,100%{transform:none}20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}

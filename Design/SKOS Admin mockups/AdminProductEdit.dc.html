@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap">
+<link rel="stylesheet" href="_ds/modernist-272e5b61-69e7-4222-8480-ed1036f9b7dd/styles.css">
+<link rel="stylesheet" href="skos-tokens.css">
+<link rel="stylesheet" href="skos-admin.css">
+<script src="_ds/modernist-272e5b61-69e7-4222-8480-ed1036f9b7dd/_ds_bundle.js"></script>
+<script src="skos-admin-icons.js"></script>
+<script src="skos-admin-api.js"></script>
+</helmet>
+<div data-screen-label="Product edit" style="display:flex;flex-direction:column;gap:16px;font-family:Manrope,system-ui,sans-serif;color:var(--a-text)">
+  <nav aria-label="Хлебные крошки" style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--a-muted)"><a href="#/products" onClick="{{ goBack }}" style="color:var(--a-muted);display:flex;align-items:center;gap:4px"><sa-icon name="arrow-left" size="13"></sa-icon>Все товары</a><span>/</span><span style="color:var(--a-text);font-weight:600">{{ crumb }}</span></nav>
+
+  <sc-if value="{{ isError }}" hint-placeholder-val="{{ false }}"><div role="alert" style="display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:40px 24px;background:var(--a-surface);border:1px solid var(--a-line)"><span style="color:var(--a-bad)"><sa-icon name="alert" size="22"></sa-icon></span><div style="font-weight:700;font-size:15px">Товар не загрузился</div><div style="color:var(--a-muted)">{{ error }}</div><button onClick="{{ reload }}" style="height:34px;padding:0 12px;background:var(--a-surface);border:1px solid var(--a-line-2);cursor:pointer;font-weight:600;color:var(--a-text)">Повторить</button></div></sc-if>
+  <sc-if value="{{ isLoading }}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-direction:column;gap:12px"><div style="height:32px;width:300px;background:var(--a-surface-2)"></div><div style="height:420px;background:var(--a-surface);border:1px solid var(--a-line)"></div></div></sc-if>
+
+  <sc-if value="{{ ready }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;padding-bottom:16px;border-bottom:2px solid var(--a-strong)">
+      <div style="min-width:0"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h1 style="margin:0;font-size:24px;font-weight:700;letter-spacing:-.015em">{{ title }}</h1><span style="display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 9px;background:{{ stB.bg }};color:{{ stB.fg }};font-size:12px;font-weight:700"><span style="width:6px;height:6px;background:currentColor"></span>{{ stB.label }}</span><sc-if value="{{ dirty }}" hint-placeholder-val="{{ false }}"><span style="font-size:12px;font-weight:650;color:var(--a-warn)">● не сохранено</span></sc-if></div><div style="margin-top:4px;font-size:12.5px;color:var(--a-muted)">{{ meta }}</div></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button onClick="{{ openPreview }}" style="height:36px;padding:0 12px;display:flex;align-items:center;gap:8px;background:var(--a-surface);border:1px solid var(--a-line-2);cursor:pointer;font-weight:600;color:var(--a-text)"><sa-icon name="eye" size="15"></sa-icon><span>Предпросмотр</span></button>
+        <sc-if value="{{ canDup }}" hint-placeholder-val="{{ false }}"><button onClick="{{ duplicate }}" style="height:36px;padding:0 12px;display:flex;align-items:center;gap:8px;background:var(--a-surface);border:1px solid var(--a-line-2);cursor:pointer;font-weight:600;color:var(--a-text)"><sa-icon name="copy" size="15"></sa-icon><span>Дублировать</span></button></sc-if>
+        <button onClick="{{ save }}" disabled="{{ noSave }}" style="height:36px;padding:0 16px;display:flex;align-items:center;gap:8px;background:var(--a-primary);color:var(--a-on-primary);border:0;cursor:pointer;font-weight:650;opacity:{{ saveOp }}" style-hover="background:var(--a-primary-hover)"><sa-icon name="check" size="15"></sa-icon><span>{{ saveLabel }}</span></button>
+      </div>
+    </div>
+    <sc-if value="{{ readOnly }}" hint-placeholder-val="{{ false }}"><div style="display:flex;gap:8px;align-items:center;padding:10px 12px;background:var(--a-surface-2);color:var(--a-muted);font-weight:600"><sa-icon name="lock" size="14"></sa-icon>Роль «{{ roleName }}» — только просмотр. Поля доступны для чтения.</div></sc-if>
+    <sc-if value="{{ formErr }}" hint-placeholder-val="{{ false }}"><div role="alert" style="display:flex;gap:8px;align-items:flex-start;padding:10px 12px;background:var(--a-bad-bg);color:var(--a-bad);font-weight:600"><sa-icon name="alert" size="15"></sa-icon><span>{{ formErr }}</span></div></sc-if>
+
+    <nav aria-label="Разделы формы" style="position:sticky;top:56px;z-index:12;display:flex;overflow-x:auto;background:var(--a-bg);border-bottom:1px solid var(--a-line);margin:-4px 0 0">
+      <sc-for list="{{ secNav }}" as="s" hint-placeholder-count="6"><button onClick="{{ s.go }}" style="flex:none;display:flex;align-items:center;gap:6px;height:40px;padding:0 12px;background:transparent;border:0;cursor:pointer;font-weight:600;color:var(--a-muted);white-space:nowrap" style-hover="color:var(--a-text)">{{ s.label }}<sc-if value="{{ s.err }}" hint-placeholder-val="{{ false }}"><span style="width:7px;height:7px;background:var(--a-bad)"></span></sc-if></button></sc-for>
+    </nav>
+
+    <div style="display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start">
+      <fieldset disabled="{{ readOnly }}" style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:20px;margin:0;padding:0;border:0">
+
+        <section ref="{{ refMain }}" aria-label="Основное" style="background:var(--a-surface);border:1px solid var(--a-line)">
+          <div style="padding:12px 18px;border-bottom:1px solid var(--a-line)"><h2 style="margin:0;font-size:13.5px;font-weight:700">Основное</h2></div>
+          <div style="padding:16px 18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px">
+            <label style="grid-column:1 / -1;display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:650;color:var(--a-muted)">Название товара *<input value="{{ f.name }}" onInput="{{ set.name }}" placeholder="Например, Футболка SKOS Basic" style="height:38px;padding:0 10px;border:1px solid {{ eb.name }};background:var(--a-surface);color:var(--a-text);font-size:14px;font-weight:600"><sc-if value="{{ e.name }}" hint-placeholder-val="{{ false }}"><span style="color:var(--a-bad);font-weight:600">{{ e.name }}</span></sc-if></label>
+            <label style="display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:650;color:var(--a-muted)">URL slug<div style="display:flex;align-items:center;border:1px solid {{ eb.slug }};background:var(--a-surface)"><span style="padding:0 0 0 10px;color:var(--a-faint);font-weight:500;font-size:13px">/product/</span><input value="{{ f.slug }}" onInput="{{ set.slug }}" style="flex:1;min-width:0;height:36px;padding:0 10px 0 2px;border:0;outline:0;background:transparent;color:var(--a-text);font-size:13px;font-weight:500"></div><sc-if value="{{ e.slug }}" hint-placeholder-val="{{ false }}"><span style="color:var(--a-bad);font-weight:600">{{ e.slug }}</span></sc-if></label>
+            <label style="display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:650;color:var(--a-muted)">Артикул (базовый SKU)<input value="{{ f.sku }}" onInput="{{ set.sku }}" style="height:36px;padding:0 10px;border:1px solid var(--a-line-2);background:var(--a-surface);color:var(--a-text);font-family:ui-monospace,Menlo,monospace;font-size:12.5px"></label>
+            <label style="grid-column:1 / -1;display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:650;color:var(--a-muted)">Краткое описание<input value="{{ f.short }}" onInput="{{ set.short }}" placeholder="Одна строка для карточки в каталоге" style="height:36px;padding:0 10px;border:1px solid var(--a-line-2);background:var(--a-surface);color:var(--a-text);font-size:13px;font-weight:500"></label>
+            <label style="grid-column:1 / -1;display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:650;color:var(--a-muted)">Полное описание<textarea value="{{ f.description }}" onInput="{{ set.description }}" rows="4" style="padding:8px 10px;border:1px solid var(--a-line-2);background:var(--a-surface);color:var(--a-text);font-size:13px;font-weight:500;line-height:1.5;resize:vertical"></textarea></label>
+            <label style="display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:650;color:var(--a-muted)">Категория *<select value="{{ f.cat }}" onChange="{{ set.cat }}" style="height:36px;padding:0 8px;border:1px solid {{ eb.cat }};background:var(--a-surface);color:var(--a-text);font-size:13px;font-weight:500"><option value="">Выберите…</option><sc-for list="{{ catOpts }}" as="o" hint-placeholder-count="9"><option value="{{ o.v }}">{{ o.l }}</option></sc-for></select><sc-if value="{{ e.cat }}" hint-placeholder-val="{{ false }}"><span style="color:var(--a-bad);font-weight:600">{{ e.cat }}</span></sc-if></label>
+            <label style="display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:650;color:var(--a-muted)">Бренд<input value="{{ f.brand }}" onInput="{{ set.brand }}" style="height:36px;padding:0 10px;border:1px solid var(--a-line-2);background:var(--a-surface);color:var(--a-text);font-size:13px;font-weight:500"></label>
+            <div style="grid-column:1 / -1;display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:650;color:var(--a-muted)">Коллекции<div style="display:flex;flex-wrap:wrap;gap:6px"><sc-for list="{{ collOpts }}" as="c" hint-placeholder-count="5"><button type="button" onClick="{{ c.toggle }}" aria-pressed="{{ c.on }}" style="height:30px;padding:0 10px;display:flex;align-items:center;gap:6px;border:1px solid {{ c.border }};background:{{ c.bg }};color:var(--a-text);cursor:pointer;font-weight:600;font-size:12.5px"><sc-if value="{{ c.on }}" hint-placeholder-val="{{ false }}"><sa-icon name="check" size="12"></sa-icon></sc-if>{{ c.label }}</button></sc-for></div></div>
+            <label style="grid-column:1 / -1;display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:650;color:var(--a-muted)">Теги<input value="{{ f.tags }}" onInput="{{ set.tags }}" placeholder="через запятую: базовое, хлопок, офис" style="height:36px;padding:0 10px;border:1px solid var(--a-line-2);background:var(--a-surface);color:var(--a-text);font-size:13px;font-weight:500"></label>
+          </div>
+        </section>
+
+        <section ref="{{ refMedia }}" aria-label="Медиа" style="background:var(--a-surface);border:1px solid var(--a-line)">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 18px;border-bottom:1px solid var(--a-line)"><h2 style="margin:0;font-size:13.5px;font-weight:700">Медиа · {{ mediaCount }}</h2><span style="font-size:11.5px;color:var(--a-muted)">Перетащите, чтобы изменить порядок · первое фото — главное</span></div>
+          <div onDragOver="{{ dzOver }}" onDragLeave="{{ dzLeave }}" onDrop="{{ dzDrop }}" style="padding:16px 18px;display:flex;flex-wrap:wrap;gap:12px;background:{{ dzBg }}">
+            <sc-for list="{{ media }}" as="m" hint-placeholder-count="3">
+              <div draggable="true" onDragStart="{{ m.dragStart }}" onDragOver="{{ m.dragOver }}" onDrop="{{ m.drop }}" style="width:132px;display:flex;flex-direction:column;gap:6px;opacity:{{ m.op }}">
+                <div style="position:relative;width:132px;height:166px;background:var(--a-surface-2);overflow:hidden;border:{{ m.border }};cursor:grab">
+                  <img src="{{ m.src }}" alt="{{ m.alt }}" style="width:100%;height:100%;object-fit:cover">
+                  <sc-if value="{{ m.main }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;left:0;top:0;height:20px;padding:0 6px;display:flex;align-items:center;background:var(--a-strong);color:var(--a-bg);font-size:10.5px;font-weight:700">Главное</span></sc-if>
+                  <span style="position:absolute;right:4px;top:4px;display:flex;gap:2px">
+                    <button type="button" onClick="{{ m.left }}" aria-label="Сдвинуть влево" style="width:24px;height:24px;display:flex;align-items:center;justify-content:center;background:var(--a-surface);border:0;cursor:pointer;color:var(--a-text)"><sa-icon name="chevron-left" size="13"></sa-icon></button>
+                    <button type="button" onClick="{{ m.right }}" aria-label="Сдвинуть вправо" style="width:24px;height:24px;display:flex;align-items:center;justify-content:center;background:var(--a-surface);border:0;cursor:pointer;color:var(--a-text)"><sa-icon name="chevron-right" size="13"></sa-icon></button>
+                    <button type="button" onClick="{{ m.remove }}" aria-label="Удалить фото" style="width:24px;height:24px;display:flex;align-items:center;justify-content:center;background:var(--a-surface);border:0;cursor:pointer;color:var(--a-bad)"><sa-icon name="trash" size="13"></sa-icon></button>
+                  </span>
+                  <span style="position:absolute;left:4px;bottom:4px;color:#fff;filter:drop-shadow(0 1px 1px rgba(0,0,0,.5))"><sa-icon name="grip" size="14"></sa-icon></span>
+                </div>
+                <input value="{{ m.alt }}" onInput="{{ m.setAlt }}" placeholder="Alt-текст" aria-label="Альтернативный текст" style="height:30px;padding:0 6px;border:1px solid {{ m.altBorder }};background:var(--a-surface);color:var(--a-text);font-size:12px">
+              </div>
+            </sc-for>
+            <div style="width:132px;height:166px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:6px;padding:10px;border:1px dashed var(--a-line-2);color:var(--a-muted)">
+              <sa-icon name="image-plus" size="20"></sa-icon>
+              <span style="font-size:11.5px;line-height:1.35">Перетащите файлы сюда</span>
+              <button type="button" onClick="{{ pickFile }}" style="height:28px;padding:0 8px;background:var(--a-surface);border:1px solid var(--a-line-2);cursor:pointer;font-weight:600;font-size:12px;color:var(--a-text)">Загрузить</button>
+              <button type="button" onClick="{{ openLib }}" style="height:28px;padding:0 8px;background:transparent;border:0;cursor:pointer;font-weight:600;font-size:12px;color:var(--a-primary);text-align:left;padding-left:0">Из медиатеки</button>
+            </div>
+            <input type="file" accept="image/*" multiple="{{ true }}" ref="{{ refFile }}" onChange="{{ onFiles }}" style="display:none">
+          </div>
+          <div style="padding:0 18px 12px;font-size:11.5px;color:var(--a-muted)">Демо: загруженные файлы уменьшаются и хранятся в браузере. Фото в медиатеке — иллюстрации, не реальные товары SKOS.</div>
+          <sc-if value="{{ libOpen }}" hint-placeholder-val="{{ false }}">
+            <div style="border-top:1px solid var(--a-line);padding:12px 18px 16px;background:var(--a-surface-2)">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b>Медиатека (демо)</b><button type="button" onClick="{{ closeLib }}" style="background:transparent;border:0;cursor:pointer;font-weight:600;color:var(--a-primary)">Готово</button></div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px">
+                <sc-for list="{{ lib }}" as="l" hint-placeholder-count="12"><button type="button" onClick="{{ l.pick }}" aria-pressed="{{ l.on }}" aria-label="{{ l.label }}" style="position:relative;aspect-ratio:3 / 4;padding:0;border:2px solid {{ l.border }};background:var(--a-surface);cursor:pointer;overflow:hidden"><img src="{{ l.src }}" alt="" style="width:100%;height:100%;object-fit:cover"><sc-if value="{{ l.on }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;right:2px;top:2px;width:18px;height:18px;display:flex;align-items:center;justify-content:center;background:var(--a-primary);color:var(--a-on-primary)"><sa-icon name="check" size="12"></sa-icon></span></sc-if></button></sc-for>
+              </div>
+            </div>
+          </sc-if>
+        </section>
+
+        <section ref="{{ refPrice }}" aria-label="Цена" style="background:var(--a-surface);border:1px solid var(--a-line)">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 18px;border-bottom:1px solid var(--a-line)"><h2 style="margin:0;font-size:13.5px;font-weight:700">Цена</h2><sc-if value="{{ priceLocked }}" hint-placeholder-val="{{ false }}"><span style="display:flex;gap:6px;align-items:center;font-size:11.5px;color:var(--a-muted)"><sa-icon name="lock" size="12"></sa-icon>Нужно право «Изменение цен»</span></sc-if></div>
+          <div style="padding:16px 18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:14px">
+            <label style="display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:650;color:var(--a-muted)">Базовая цена, ₽ *<input type="number" min="0" value="{{ f.price }}" onInput="{{ set.price }}" disabled="{{ priceLocked }}" style="height:36px;padding:0 10px;border:1px solid {{ eb.price }};background:var(--a-surface);color:var(--a-text);font-size:14px;font-weight:650;font-variant-numeric:tabular-nums"><sc-if value="{{ e.price }}" hint-placeholder-val="{{ false }}"><span style="color:var(--a-bad);font-weight:600">{{ e.price }}</span></sc-if></label>
+            <label style="display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:650;color:var(--a-muted)">Цена по акции, ₽<input type="number" min="0" value="{{ f.salePrice }}" onInput="{{ set.salePrice }}" disabled="{{ priceLocked }}" placeholder="—" style="height:36px;padding:0 10px;border:1px solid {{ eb.salePrice }};background:var(--a-surface);color:var(--a-text);font-size:14px;font-weight:650;font-variant-numeric:tabular-nums"><sc-if value="{{ e.salePrice }}" hint-placeholder-val="{{ false }}"><span style="color:var(--a-bad);font-weight:600">{{ e.salePrice }}</span></sc-if></label>
+            <label style="display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:650;color:var(--a-muted)">Себестоимость, ₽<input type="number" min="0" value="{{ f.cost }}" onInput="{{ set.cost }}" disabled="{{ priceLocked }}" style="height:36px;padding:0 10px;border:1px solid var(--a-line-2);background:var(--a-surface);color:var(--a-text);font-size:14px;font-variant-numeric:tabular-nums"><span style="font-weight:500;color:var(--a-faint)">не видна покупателям</span></label>
+            <label style="display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:650;color:var(--a-muted)">Акция с<input type="date" value="{{ f.saleFrom }}" onChange="{{ set.saleFrom }}" disabled="{{ noSale }}" style="height:36px;padding:0 8px;border:1px solid var(--a-line-2);background:var(--a-surface);color:var(--a-text);font-size:13px"></label>
+            <label style="display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:650;color:var(--a-muted)">Акция по<input type="date" value="{{ f.saleTo }}" onChange="{{ set.saleTo }}" disabled="{{ noSale }}" style="height:36px;padding:0 8px;border:1px solid var(--a-line-2);background:var(--a-surface);color:var(--a-text);font-size:13px"></label>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));border-top:1px solid var(--a-line)">
+            <div style="padding:12px 18px;border-right:1px solid var(--a-line)"><div style="font-size:11.5px;color:var(--a-muted);font-weight:600;margin-bottom:4px">Так цена выглядит на сайте</div><div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap"><span style="font-size:18px;font-weight:700;font-variant-numeric:tabular-nums">{{ pp.current }}</span><sc-if value="{{ pp.old }}" hint-placeholder-val="{{ false }}"><s style="color:var(--a-muted);font-variant-numeric:tabular-nums">{{ pp.old }}</s><span style="height:20px;padding:0 6px;display:inline-flex;align-items:center;background:var(--a-strong);color:var(--a-bg);font-size:11px;font-weight:700">{{ pp.pct }}</span></sc-if></div><sc-if value="{{ pp.period }}" hint-placeholder-val="{{ false }}"><div style="font-size:11.5px;color:var(--a-muted);margin-top:2px">{{ pp.period }}</div></sc-if></div>
+            <div style="padding:12px 18px"><div style="font-size:11.5px;color:var(--a-muted);font-weight:600;margin-bottom:4px">Маржа (расчётная)</div><div style="font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;color:{{ pp.mc }}">{{ pp.margin }}</div><div style="font-size:11.5px;color:var(--a-muted)">без учёта доставки и скидок по промокодам</div></div>
+          </div>
+        </section>
+
+        <section ref="{{ refVars }}" aria-label="Варианты" style="background:var(--a-surface);border:1px solid {{ varBorder }}">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 18px;border-bottom:1px solid var(--a-line)"><h2 style="margin:0;font-size:13.5px;font-weight:700">Варианты · {{ varCount }}</h2><span style="font-size:11.5px;color:var(--a-muted)">У каждой комбинации цвет × размер — свой SKU, штрихкод и остаток</span></div>
+          <div style="padding:14px 18px;display:flex;flex-direction:column;gap:14px;border-bottom:1px solid var(--a-line)">
+            <div style="display:flex;flex-direction:column;gap:6px"><div style="font-size:12px;font-weight:650;color:var(--a-muted)">Размеры</div>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><sc-for list="{{ sizeChips }}" as="s" hint-placeholder-count="7"><button type="button" onClick="{{ s.toggle }}" aria-pressed="{{ s.on }}" style="min-width:42px;height:32px;padding:0 10px;border:1px solid {{ s.border }};background:{{ s.bg }};color:{{ s.fg }};cursor:pointer;font-weight:650;font-size:12.5px">{{ s.label }}</button></sc-for>
+                <span style="display:flex;border:1px solid var(--a-line-2)"><input value="{{ newSize }}" onInput="{{ setNewSize }}" onKeyDown="{{ newSizeKey }}" placeholder="Другой" aria-label="Другой размер" style="width:80px;height:30px;padding:0 8px;border:0;outline:0;background:var(--a-surface);color:var(--a-text);font-size:12.5px"><button type="button" onClick="{{ addSize }}" aria-label="Добавить размер" style="width:30px;height:30px;display:flex;align-items:center;justify-content:center;background:var(--a-surface-2);border:0;cursor:pointer;color:var(--a-text)"><sa-icon name="plus" size="13"></sa-icon></button></span>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11.5px"><span style="color:var(--a-faint)">Наборы:</span><sc-for list="{{ sizeSets }}" as="z" hint-placeholder-count="4"><button type="button" onClick="{{ z.apply }}" style="background:transparent;border:0;padding:0;cursor:pointer;font-weight:600;color:var(--a-primary)">{{ z.label }}</button></sc-for></div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:6px"><div style="font-size:12px;font-weight:650;color:var(--a-muted)">Цвета</div>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><sc-for list="{{ colorChips }}" as="c" hint-placeholder-count="12"><button type="button" onClick="{{ c.toggle }}" aria-pressed="{{ c.on }}" style="height:32px;padding:0 10px 0 6px;display:flex;align-items:center;gap:6px;border:1px solid {{ c.border }};background:{{ c.bg }};color:var(--a-text);cursor:pointer;font-weight:600;font-size:12.5px"><span style="width:16px;height:16px;background:{{ c.hex }};border:1px solid var(--a-line-2)"></span>{{ c.label }}</button></sc-for></div>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><input value="{{ nc.name }}" onInput="{{ setNcName }}" placeholder="Другой цвет: название" aria-label="Название цвета" style="width:180px;height:30px;padding:0 8px;border:1px solid var(--a-line-2);background:var(--a-surface);color:var(--a-text);font-size:12.5px"><input type="color" value="{{ nc.hex }}" onInput="{{ setNcHex }}" aria-label="Цвет" style="width:40px;height:30px;padding:0 2px;border:1px solid var(--a-line-2);background:var(--a-surface)"><button type="button" onClick="{{ addColor }}" style="height:30px;padding:0 10px;background:var(--a-surface-2);border:0;cursor:pointer;font-weight:600;font-size:12.5px;color:var(--a-text)">Добавить цвет</button></div>
+            </div>
+            <sc-if value="{{ e.variants }}" hint-placeholder-val="{{ false }}"><div style="color:var(--a-bad);font-weight:600">{{ e.variants }}</div></sc-if>
+          </div>
+          <sc-if value="{{ hasVars }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 18px;background:var(--a-surface-2);border-bottom:1px solid var(--a-line)">
+              <span style="font-weight:650;font-size:12.5px">Заполнить для всех:</span>
+              <input type="number" value="{{ fill.price }}" onInput="{{ setFillPrice }}" placeholder="цена" aria-label="Цена для всех" disabled="{{ priceLocked }}" style="width:96px;height:30px;padding:0 8px;border:1px solid var(--a-line-2);background:var(--a-surface);color:var(--a-text);font-size:12.5px">
+              <sc-if value="{{ hasNewVars }}" hint-placeholder-val="{{ false }}"><input type="number" value="{{ fill.initial }}" onInput="{{ setFillInitial }}" placeholder="нач. остаток" aria-label="Начальный остаток для новых" style="width:110px;height:30px;padding:0 8px;border:1px solid var(--a-line-2);background:var(--a-surface);color:var(--a-text);font-size:12.5px"></sc-if>
+              <button type="button" onClick="{{ applyFill }}" style="height:30px;padding:0 10px;background:var(--a-surface);border:1px solid var(--a-line-2);cursor:pointer;font-weight:600;font-size:12.5px;color:var(--a-text)">Применить</button>
+              <span style="flex:1"></span>
+              <span style="font-size:11.5px;color:var(--a-muted)">Остатки существующих вариантов меняются только через склад — с причиной и в журнале</span>
+            </div>
+            <div style="overflow-x:auto">
+              <div style="min-width:900px">
+                <div style="display:grid;grid-template-columns:{{ vCols }};gap:0 10px;align-items:center;height:34px;padding:0 18px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--a-muted);border-bottom:1px solid var(--a-line-2)"><span>Цвет</span><span>Размер</span><span>SKU</span><span>Штрихкод</span><span>Цена</span><span>Остаток</span><span>Фото</span><span>Продаётся</span></div>
+                <sc-for list="{{ vRows }}" as="v" hint-placeholder-count="6">
+                  <div style="display:grid;grid-template-columns:{{ vCols }};gap:0 10px;align-items:center;min-height:46px;padding:4px 18px;border-bottom:1px solid var(--a-line);background:{{ v.bg }};opacity:{{ v.op }}">
+                    <span style="display:flex;align-items:center;gap:6px;min-width:0;white-space:nowrap"><span style="width:12px;height:12px;flex:none;background:{{ v.hex }};border:1px solid var(--a-line-2)"></span><span style="overflow:hidden;text-overflow:ellipsis">{{ v.color }}</span></span>
+                    <span style="font-weight:700">{{ v.size }}</span>
+                    <input value="{{ v.sku }}" onInput="{{ v.setSku }}" aria-label="SKU" style="min-width:0;height:30px;padding:0 6px;border:1px solid var(--a-line-2);background:var(--a-surface);color:var(--a-text);font-family:ui-monospace,Menlo,monospace;font-size:11.5px">
+                    <input value="{{ v.barcode }}" onInput="{{ v.setBarcode }}" placeholder="—" aria-label="Штрихкод" inputmode="numeric" style="min-width:0;height:30px;padding:0 6px;border:1px solid var(--a-line-2);background:var(--a-surface);color:var(--a-text);font-family:ui-monospace,Menlo,monospace;font-size:11.5px">
+                    <input type="number" value="{{ v.price }}" onInput="{{ v.setPrice }}" placeholder="{{ v.pricePh }}" disabled="{{ priceLocked }}" aria-label="Цена варианта" style="min-width:0;height:30px;padding:0 6px;border:1px solid var(--a-line-2);background:var(--a-surface);color:var(--a-text);font-size:12px">
+                    <sc-if value="{{ v.existing }}" hint-placeholder-val="{{ true }}"><a href="{{ v.stockHref }}" onClick="{{ v.goStock }}" title="Доступно / на складе · резерв {{ v.reserved }}" style="display:flex;align-items:center;gap:6px;color:var(--a-text);font-variant-numeric:tabular-nums"><span style="width:7px;height:7px;background:{{ v.sc }}"></span><b>{{ v.available }}</b><span style="color:var(--a-muted)">/ {{ v.onHand }}</span></a></sc-if>
+                    <sc-if value="{{ v.isNew }}" hint-placeholder-val="{{ false }}"><input type="number" min="0" value="{{ v.initial }}" onInput="{{ v.setInitial }}" placeholder="нач. остаток" aria-label="Начальный остаток" style="min-width:0;height:30px;padding:0 6px;border:1px solid var(--a-line-2);background:var(--a-tint);color:var(--a-text);font-size:12px"></sc-if>
+                    <select value="{{ v.photo }}" onChange="{{ v.setPhoto }}" aria-label="Фото варианта" style="min-width:0;height:30px;padding:0 4px;border:1px solid var(--a-line-2);background:var(--a-surface);color:var(--a-text);font-size:12px"><option value="">Общее</option><sc-for list="{{ photoOpts }}" as="p" hint-placeholder-count="2"><option value="{{ p.v }}">{{ p.l }}</option></sc-for></select>
+                    <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:12px"><input type="checkbox" checked="{{ v.active }}" onChange="{{ v.toggle }}" style="width:15px;height:15px;accent-color:var(--a-primary)">{{ v.activeLabel }}</label>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+          </sc-if>
+          <sc-if value="{{ noVars }}" hint-placeholder-val="{{ true }}"><div style="padding:18px;color:var(--a-muted)">Выберите хотя бы один размер и один цвет — таблица вариантов появится автоматически.</div></sc-if>
+        </section>
+
+        <section ref="{{ refAttrs }}" aria-label="Характеристики" style="background:var(--a-surface);border:1px solid var(--a-line)">
+          <div style="padding:12px 18px;border-bottom:1px solid var(--a-line)"><h2 style="margin:0;font-size:13.5px;font-weight:700">Характеристики</h2></div>
+          <div style="padding:16px 18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px">
+            <label style="grid-column:1 / -1;display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:650;color:var(--a-muted)">Состав ткани<input value="{{ f.attrs.composition }}" onInput="{{ set.composition }}" placeholder="100% хлопок" style="height:36px;padding:0 10px;border:1px solid var(--a-line-2);background:var(--a-surface);color:var(--a-text);font-size:13px;font-weight:500"></label>
+            <label style="display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:650;color:var(--a-muted)">Материал<input value="{{ f.attrs.material }}" onInput="{{ set.material }}" style="height:36px;padding:0 10px;border:1px solid var(--a-line-2);background:var(--a-surface);color:var(--a-text);font-size:13px;font-weight:500"></label>
+            <label style="display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:650;color:var(--a-muted)">Посадка<select value="{{ f.attrs.fit }}" onChange="{{ set.fit }}" style="height:36px;padding:0 8px;border:1px solid var(--a-line-2);background:var(--a-surface);color:var(--a-text);font-size:13px;font-weight:500"><option value="">—</option><option value="Slim">Slim · приталенная</option><option value="Regular">Regular · прямая</option><option value="Relaxed">Relaxed · свободная</option><option value="Oversize">Oversize</option></select></label>
+            <label style="display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:650;color:var(--a-muted)">Сезон<select value="{{ f.attrs.season }}" onChange="{{ set.season }}" style="height:36px;padding:0 8px;border:1px solid var(--a-line-2);background:var(--a-surface);color:var(--a-text);font-size:13px;font-weight:500"><option value="">—</option><option>Всесезон</option><option>Весна–лето</option><option>Осень–зима</option></select></label>
+            <label style="display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:650;color:var(--a-muted)">Страна производства<input value="{{ f.attrs.country }}" onInput="{{ set.country }}" placeholder="Укажите по документам" style="height:36px;padding:0 10px;border:1px solid var(--a-line-2);background:var(--a-surface);color:var(--a-text);font-size:13px;font-weight:500"></label>
+            <label style="grid-column:1 / -1;display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:650;color:var(--a-muted)">Рекомендации по уходу<textarea value="{{ f.attrs.care }}" onInput="{{ set.care }}" rows="2" style="padding:8px 10px;border:1px solid var(--a-line-2);background:var(--a-surface);color:var(--a-text);font-size:13px;font-weight:500;resize:vertical"></textarea></label>
+            <label style="display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:650;color:var(--a-muted)">Таблица размеров<select value="{{ f.attrs.sizeChart }}" onChange="{{ set.sizeChart }}" style="height:36px;padding:0 8px;border:1px solid var(--a-line-2);background:var(--a-surface);color:var(--a-text);font-size:13px;font-weight:500"><sc-for list="{{ chartOpts }}" as="o" hint-placeholder-count="4"><option value="{{ o.v }}">{{ o.l }}</option></sc-for></select></label>
+            <sc-if value="{{ hasChart }}" hint-placeholder-val="{{ false }}">
+              <div style="grid-column:1 / -1;overflow-x:auto"><div style="display:grid;grid-template-columns:{{ chartCols }};border-top:1px solid var(--a-line);border-left:1px solid var(--a-line);min-width:max-content;font-size:12px">
+                <sc-for list="{{ chartHead }}" as="h" hint-placeholder-count="3"><div style="padding:6px 10px;border-right:1px solid var(--a-line);border-bottom:1px solid var(--a-line);background:var(--a-surface-2);font-weight:700">{{ h }}</div></sc-for>
+                <sc-for list="{{ chartCells }}" as="c" hint-placeholder-count="12"><div style="padding:6px 10px;border-right:1px solid var(--a-line);border-bottom:1px solid var(--a-line);font-variant-numeric:tabular-nums">{{ c }}</div></sc-for>
+              </div><div style="font-size:11.5px;color:var(--a-muted);margin-top:6px">Шаблон, см · правится в разделе «Размеры и характеристики» (этап 2)</div></div>
+            </sc-if>
+          </div>
+        </section>
+
+        <section ref="{{ refSeo }}" aria-label="SEO" style="background:var(--a-surface);border:1px solid var(--a-line)">
+          <div style="padding:12px 18px;border-bottom:1px solid var(--a-line)"><h2 style="margin:0;font-size:13.5px;font-weight:700">SEO и соцсети</h2></div>
+          <div style="padding:16px 18px;display:flex;flex-direction:column;gap:14px">
+            <label style="display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:650;color:var(--a-muted)"><span style="display:flex;justify-content:space-between">Meta Title<span style="color:{{ seo.tc }};font-variant-numeric:tabular-nums">{{ seo.tl }} / 60</span></span><input value="{{ f.seo.title }}" onInput="{{ set.seoTitle }}" style="height:36px;padding:0 10px;border:1px solid var(--a-line-2);background:var(--a-surface);color:var(--a-text);font-size:13px;font-weight:500"></label>
+            <label style="display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:650;color:var(--a-muted)"><span style="display:flex;justify-content:space-between">Meta Description<span style="color:{{ seo.dc }};font-variant-numeric:tabular-nums">{{ seo.dl }} / 160</span></span><textarea value="{{ f.seo.description }}" onInput="{{ set.seoDesc }}" rows="2" style="padding:8px 10px;border:1px solid var(--a-line-2);background:var(--a-surface);color:var(--a-text);font-size:13px;font-weight:500;resize:vertical"></textarea></label>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px">
+              <div style="padding:12px 14px;border:1px solid var(--a-line)"><div style="font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--a-faint);margin-bottom:8px">Поисковая выдача</div><div style="font-size:12px;color:var(--a-ok)">skos.example/product/{{ f.slug }}</div><div style="font-size:16px;color:var(--a-info);font-weight:600;line-height:1.3;margin:2px 0">{{ seo.title }}</div><div style="font-size:12.5px;color:var(--a-muted);line-height:1.45">{{ seo.desc }}</div></div>
+              <div style="border:1px solid var(--a-line);display:flex;flex-direction:column"><div style="aspect-ratio:1.91 / 1;background:var(--a-surface-2);overflow:hidden;display:flex;align-items:center;justify-content:center;color:var(--a-faint)"><sc-if value="{{ cover }}" hint-placeholder-val="{{ false }}"><img src="{{ cover }}" alt="" style="width:100%;height:100%;object-fit:cover"></sc-if><sc-if value="{{ noCover }}" hint-placeholder-val="{{ true }}"><sa-icon name="image" size="20"></sa-icon></sc-if></div><div style="padding:8px 12px"><div style="font-size:11px;color:var(--a-faint)">SKOS.EXAMPLE</div><div style="font-weight:700;line-height:1.3">{{ seo.title }}</div></div></div>
+            </div>
+          </div>
+        </section>
+      </fieldset>
+
+      <aside style="flex:1 1 300px;min-width:0;display:flex;flex-direction:column;gap:20px;position:sticky;top:112px">
+        <section aria-label="Публикация" style="background:var(--a-surface);border:1px solid var(--a-line)">
+          <div style="padding:12px 18px;border-bottom:1px solid var(--a-line)"><h2 style="margin:0;font-size:13.5px;font-weight:700">Публикация</h2></div>
+          <div role="radiogroup" aria-label="Статус" style="padding:6px 0">
+            <sc-for list="{{ statusOpts }}" as="s" hint-placeholder-count="4">
+              <label style="display:flex;gap:10px;align-items:flex-start;padding:8px 18px;cursor:pointer;opacity:{{ s.op }}" style-hover="background:var(--a-hover)"><input type="radio" name="pstatus" checked="{{ s.on }}" disabled="{{ s.dis }}" onChange="{{ s.pick }}" style="margin-top:2px;width:15px;height:15px;accent-color:var(--a-primary)"><span style="line-height:1.35"><span style="display:flex;align-items:center;gap:6px;font-weight:650">{{ s.label }}<sc-if value="{{ s.dis }}" hint-placeholder-val="{{ false }}"><sa-icon name="lock" size="12"></sa-icon></sc-if></span><span style="display:block;font-size:11.5px;color:var(--a-muted)">{{ s.hint }}</span></span></label>
+            </sc-for>
+          </div>
+        </section>
+        <section aria-label="Витрина" style="background:var(--a-surface);border:1px solid var(--a-line)">
+          <div style="padding:12px 18px;border-bottom:1px solid var(--a-line)"><h2 style="margin:0;font-size:13.5px;font-weight:700">Витрина</h2></div>
+          <div style="padding:12px 18px;display:flex;flex-direction:column;gap:10px">
+            <label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer"><input type="checkbox" checked="{{ f.featured }}" onChange="{{ toggleFeatured }}" disabled="{{ readOnly }}" style="margin-top:2px;width:15px;height:15px;accent-color:var(--a-primary)"><span style="line-height:1.35"><span style="display:block;font-weight:650">Рекомендуемый товар</span><span style="display:block;font-size:11.5px;color:var(--a-muted)">Попадает в блок «Рекомендуемые» на главной</span></span></label>
+            <div style="font-size:12px;font-weight:650;color:var(--a-muted)">Сопутствующие товары · {{ relCount }}</div>
+            <sc-for list="{{ related }}" as="r" hint-placeholder-count="0"><div style="display:flex;align-items:center;gap:8px;padding:6px 8px;background:var(--a-surface-2)"><span style="flex:1;min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ r.name }}</span><button onClick="{{ r.remove }}" disabled="{{ readOnly }}" aria-label="Убрать" style="width:24px;height:24px;display:flex;align-items:center;justify-content:center;background:transparent;border:0;cursor:pointer;color:var(--a-muted)"><sa-icon name="x" size="12"></sa-icon></button></div></sc-for>
+            <input value="{{ relQ }}" onInput="{{ onRelQ }}" disabled="{{ readOnly }}" placeholder="Добавить: название или SKU" aria-label="Добавить сопутствующий товар" style="height:34px;padding:0 10px;border:1px solid var(--a-line-2);background:var(--a-surface);color:var(--a-text)">
+            <sc-for list="{{ relRes }}" as="r" hint-placeholder-count="0"><button onClick="{{ r.add }}" style="display:flex;justify-content:space-between;gap:8px;padding:6px 8px;margin-top:-6px;background:var(--a-surface);border:0;border-bottom:1px solid var(--a-line);cursor:pointer;text-align:left;color:var(--a-text)" style-hover="background:var(--a-hover)"><span style="font-weight:600">{{ r.name }}</span><span style="font-size:11.5px;color:var(--a-muted)">{{ r.sku }}</span></button></sc-for>
+          </div>
+        </section>
+        <section aria-label="Карточка в каталоге" style="background:var(--a-surface);border:1px solid var(--a-line)">
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 18px;border-bottom:1px solid var(--a-line)"><h2 style="margin:0;font-size:13.5px;font-weight:700">Карточка в каталоге</h2><button onClick="{{ openPreview }}" style="background:transparent;border:0;cursor:pointer;font-weight:600;font-size:12px;color:var(--a-primary)">Страница товара</button></div>
+          <div style="padding:16px 18px;background:#F6F5F0;color:#202522">
+            <div style="width:220px;max-width:100%;display:flex;flex-direction:column;gap:8px;font-family:Manrope,system-ui,sans-serif">
+              <div style="position:relative;aspect-ratio:3 / 4;background:#E6E2D8;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#858A84"><sc-if value="{{ cover }}" hint-placeholder-val="{{ false }}"><img src="{{ cover }}" alt="" style="width:100%;height:100%;object-fit:cover"></sc-if><sc-if value="{{ noCover }}" hint-placeholder-val="{{ true }}"><sa-icon name="image" size="22"></sa-icon></sc-if><sc-if value="{{ pp.old }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;left:8px;top:8px;height:20px;padding:0 6px;display:flex;align-items:center;background:#202522;color:#F6F5F0;font-size:10.5px;font-weight:700">{{ pp.pct }}</span></sc-if></div>
+              <div style="font-size:13px;font-weight:600;line-height:1.3">{{ cardName }}</div>
+              <div style="display:flex;gap:8px;align-items:baseline;font-size:13px"><b>{{ pp.current }}</b><sc-if value="{{ pp.old }}" hint-placeholder-val="{{ false }}"><s style="color:#858A84">{{ pp.old }}</s></sc-if></div>
+              <div style="display:flex;gap:4px"><sc-for list="{{ cardSwatches }}" as="w" hint-placeholder-count="3"><span style="width:12px;height:12px;background:{{ w }};border:1px solid rgba(32,37,34,.25)"></span></sc-for></div>
+            </div>
+          </div>
+        </section>
+        <section aria-label="Сводка" style="background:var(--a-surface);border:1px solid var(--a-line)">
+          <dl style="margin:0;display:grid;grid-template-columns:1fr auto;gap:8px 12px;padding:14px 18px;font-variant-numeric:tabular-nums">
+            <dt style="color:var(--a-muted)">Вариантов</dt><dd style="margin:0;font-weight:700">{{ varCount }}</dd>
+            <dt style="color:var(--a-muted)">Доступно / на складе</dt><dd style="margin:0;font-weight:700">{{ stockSum }}</dd>
+            <dt style="color:var(--a-muted)">В резерве</dt><dd style="margin:0;font-weight:700">{{ reservedSum }}</dd>
+          </dl>
+          <sc-if value="{{ isExisting }}" hint-placeholder-val="{{ false }}"><div style="padding:0 18px 14px"><a href="{{ invHref }}" onClick="{{ goInv }}" style="font-weight:600;color:var(--a-primary);display:flex;align-items:center;gap:6px">Остатки и движение <sa-icon name="arrow-right" size="13"></sa-icon></a></div></sc-if>
+        </section>
+      </aside>
+    </div>
+
+    <sc-if value="{{ dirty }}" hint-placeholder-val="{{ false }}">
+      <div data-noprint="1" style="position:sticky;bottom:{{ barBottom }};z-index:20;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 16px;background:var(--a-strong);color:var(--a-bg);box-shadow:var(--a-shadow-lg)">
+        <sa-icon name="alert" size="16"></sa-icon><span style="flex:1;font-weight:600">Есть несохранённые изменения</span>
+        <button onClick="{{ discard }}" style="height:34px;padding:0 12px;background:transparent;border:1px solid currentColor;color:inherit;cursor:pointer;font-weight:600">Отменить</button>
+        <button onClick="{{ save }}" disabled="{{ noSave }}" style="height:34px;padding:0 14px;background:var(--a-bg);color:var(--a-text);border:0;cursor:pointer;font-weight:700">{{ saveLabel }}</button>
+      </div>
+    </sc-if>
+  </sc-if>
+
+  <sc-if value="{{ preview }}" hint-placeholder-val="{{ false }}">
+    <div style="position:fixed;inset:0;z-index:90;background:var(--a-overlay);display:flex;flex-direction:column;align-items:center;padding:16px;overflow:auto">
+      <div style="width:100%;max-width:1040px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;background:var(--a-surface);border:2px solid var(--a-strong);border-bottom:0">
+        <div style="font-weight:700">Предпросмотр страницы товара<span style="font-weight:500;color:var(--a-muted)"> · без сохранения</span></div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <div role="group" aria-label="Устройство" style="display:flex;border:1px solid var(--a-line-2)"><sc-for list="{{ devices }}" as="dv" hint-placeholder-count="2"><button onClick="{{ dv.pick }}" aria-pressed="{{ dv.on }}" style="height:30px;padding:0 10px;display:flex;align-items:center;gap:6px;border:0;background:{{ dv.bg }};color:{{ dv.fg }};cursor:pointer;font-weight:600;font-size:12px"><sa-icon name="{{ dv.icon }}" size="14"></sa-icon>{{ dv.label }}</button></sc-for></div>
+          <button onClick="{{ closePreview }}" aria-label="Закрыть" style="width:32px;height:32px;display:flex;align-items:center;justify-content:center;background:transparent;border:0;cursor:pointer;color:var(--a-text)"><sa-icon name="x" size="18"></sa-icon></button>
+        </div>
+      </div>
+      <div style="width:100%;max-width:1040px;display:flex;justify-content:center;padding:20px;background:#E3E1DB;border:2px solid var(--a-strong);border-top:0">
+        <div style="width:{{ pvW }};max-width:100%;background:#F6F5F0;color:#202522;font-family:Manrope,system-ui,sans-serif;box-shadow:0 6px 18px rgba(32,37,34,.12)">
+          <div style="height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;border-bottom:1px solid rgba(32,37,34,.14)"><span style="font-weight:800;letter-spacing:.2em">SKOS</span><span style="display:flex;gap:14px;color:#5E635D"><sa-icon name="search" size="16"></sa-icon><sa-icon name="cart" size="16"></sa-icon></span></div>
+          <div style="display:flex;flex-wrap:wrap;gap:24px;padding:20px">
+            <div style="flex:1 1 320px;display:flex;flex-direction:column;gap:8px">
+              <div style="aspect-ratio:3 / 4;background:#E6E2D8;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#858A84"><sc-if value="{{ cover }}" hint-placeholder-val="{{ false }}"><img src="{{ cover }}" alt="" style="width:100%;height:100%;object-fit:cover"></sc-if><sc-if value="{{ noCover }}" hint-placeholder-val="{{ true }}"><span style="font-size:12px">Нет фото</span></sc-if></div>
+              <div style="display:flex;gap:6px"><sc-for list="{{ pvThumbs }}" as="t" hint-placeholder-count="3"><span style="width:52px;height:66px;background:#E6E2D8;overflow:hidden"><img src="{{ t }}" alt="" style="width:100%;height:100%;object-fit:cover"></span></sc-for></div>
+            </div>
+            <div style="flex:1 1 300px;display:flex;flex-direction:column;gap:14px">
+              <div style="font-size:12px;color:#5E635D">{{ pvCat }}</div>
+              <div style="font-size:24px;font-weight:700;line-height:1.2;letter-spacing:-.01em">{{ cardName }}</div>
+              <div style="display:flex;gap:10px;align-items:baseline;font-size:18px"><b>{{ pp.current }}</b><sc-if value="{{ pp.old }}" hint-placeholder-val="{{ false }}"><s style="color:#858A84;font-size:15px">{{ pp.old }}</s></sc-if></div>
+              <div><div style="font-size:12px;font-weight:600;margin-bottom:6px">Цвет: {{ pvColor }}</div><div style="display:flex;gap:6px"><sc-for list="{{ cardSwatches }}" as="w" hint-placeholder-count="3"><span style="width:28px;height:28px;background:{{ w }};border:1px solid rgba(32,37,34,.25)"></span></sc-for></div></div>
+              <div><div style="font-size:12px;font-weight:600;margin-bottom:6px">Размер</div><div style="display:flex;flex-wrap:wrap;gap:6px"><sc-for list="{{ pvSizes }}" as="s" hint-placeholder-count="5"><span style="min-width:44px;height:40px;padding:0 10px;display:flex;align-items:center;justify-content:center;border:1px solid rgba(32,37,34,.3);color:{{ s.fg }};text-decoration:{{ s.td }};font-weight:600;font-size:13px">{{ s.label }}</span></sc-for></div></div>
+              <div style="height:48px;display:flex;align-items:center;padding:0 16px;background:#24392F;color:#F6F5F0;font-weight:650">Добавить в корзину</div>
+              <div style="font-size:13px;line-height:1.6;color:#3B403C">{{ pvDesc }}</div>
+              <div style="font-size:12px;color:#5E635D;border-top:1px solid rgba(32,37,34,.14);padding-top:10px">{{ pvComp }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { P: null, f: null, base: '', errs: {}, formErr: '', saving: false, lib: false, dz: false, drag: null, newSize: '', nc: { name: '', hex: '#7A6A58' }, fill: { price: '', initial: '' }, preview: false, device: 'desktop' };
+  componentDidMount() { const boot = () => { if (!window.SKA) return (this.t = setTimeout(boot, 30)); this.init(); }; boot(); }
+  componentWillUnmount() { this.__dead = true; clearTimeout(this.t); SKA.setGuard(null); }
+  componentDidUpdate(p) { if (p.productId !== this.props.productId) this.init(); }
+  isNew() { return this.props.productId === 'new'; }
+  iso(t) { if (!t) return ''; const d = new Date(t); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  async init() {
+    SKA.api.products.list({ pageSize: 1000 }).then((r) => { this.allP = r.items; this.forceUpdate(); }).catch(() => {});
+    SKA.setGuard(() => (this.dirty() ? 'Изменения товара не сохранены и будут потеряны.' : null));
+    if (this.isNew()) { const f = { sku: 'SK-NEW-' + String(Date.now()).slice(-4), name: '', slug: '', slugTouched: false, short: '', description: '', cat: '', collections: [], brand: 'SKOS', tags: '', media: [], price: '', salePrice: '', cost: '', saleFrom: '', saleTo: '', status: 'draft', attrs: { composition: '', material: '', fit: 'Regular', season: 'Всесезон', country: '', care: '', sizeChart: 'top' }, seo: { title: '', description: '' }, featured: false, related: [], colors: [], sizes: [], vars: {}, customColors: {} }; return this.setState({ P: { status: 'success', data: null }, f, base: JSON.stringify(f), errs: {}, formErr: '' }); }
+    const p = await SKA.load(this, 'P', () => SKA.api.products.get(this.props.productId));
+    if (p) { if (p.customColors) Object.assign(SKA.COLORS, p.customColors); const f = this.toForm(p); this.setState({ f, base: JSON.stringify(f), errs: {}, formErr: '' }); }
+  }
+  toForm(p) {
+    const vars = {};
+    p.variants.forEach((v) => (vars[v.color + '|' + v.size] = { id: v.id, sku: v.sku, barcode: v.barcode || '', price: v.price ? String(v.price) : '', active: v.active, photo: v.photo || '', initial: '', onHand: v.onHand, reserved: v.reserved, available: v.available, state: v.state, existing: true }));
+    return { sku: p.sku, name: p.name, slug: p.slug, slugTouched: true, short: p.short || '', description: p.description || '', cat: p.cat, collections: p.collections.slice(), brand: p.brand || 'SKOS', tags: (p.tags || []).join(', '), media: p.media.map((m) => Object.assign({}, m)), price: String(p.price), salePrice: p.salePrice ? String(p.salePrice) : '', cost: p.cost ? String(p.cost) : '', saleFrom: this.iso(p.saleFrom), saleTo: this.iso(p.saleTo), status: p.status, attrs: Object.assign({ composition: '', material: '', fit: '', season: '', country: '', care: '', sizeChart: 'none' }, p.attrs), seo: Object.assign({ title: '', description: '' }, p.seo), featured: !!p.featured, related: (p.related || []).slice(), colors: [...new Set(p.variants.map((v) => v.color))], sizes: [...new Set(p.variants.map((v) => v.size))], vars, customColors: p.customColors || {} };
+  }
+  dirty() { return !!this.state.f && JSON.stringify(this.state.f) !== this.state.base; }
+  upd(patch) { const errs = Object.assign({}, this.state.errs); Object.keys(patch).forEach((k) => delete errs[k]); if (patch.colors || patch.sizes || patch.vars) delete errs.variants; this.setState({ f: Object.assign({}, this.state.f, patch), errs }); }
+  combos(f) { const out = []; f.colors.forEach((c) => f.sizes.forEach((s) => out.push([c, s]))); return out; }
+  vget(f, c, s) { return f.vars[c + '|' + s] || { sku: (f.sku || 'SKU') + '-' + (SKA.COLORS[c] ? SKA.COLORS[c][2] : 'CLR') + '-' + s, barcode: '', price: '', active: true, photo: '', initial: '', existing: false, auto: true }; }
+  vset(c, s, patch) { const f = this.state.f, k = c + '|' + s; this.upd({ vars: Object.assign({}, f.vars, { [k]: Object.assign({}, this.vget(f, c, s), patch, patch.sku ? { auto: false } : {}) }) }); }
+  hasStock(f, pred) { return Object.entries(f.vars).some(([k, v]) => { const [c, s] = k.split('|'); return v.existing && (v.onHand > 0 || v.reserved > 0) && pred(c, s); }); }
+  validate(f) {
+    const e = {};
+    if (!f.name.trim() || f.name.trim().length < 2) e.name = 'Введите название';
+    if (!f.cat) e.cat = 'Выберите категорию';
+    if (!(+f.price > 0)) e.price = 'Цена должна быть больше 0';
+    if (f.salePrice && +f.salePrice >= +f.price) e.salePrice = 'Должна быть ниже базовой';
+    if (!f.colors.length || !f.sizes.length) e.variants = 'Добавьте хотя бы один размер и один цвет';
+    const skus = this.combos(f).map(([c, s]) => this.vget(f, c, s).sku.trim()); const dup = skus.find((x, i) => skus.indexOf(x) !== i); if (dup) e.variants = 'Повторяется SKU ' + dup; if (skus.some((x) => !x)) e.variants = 'У каждого варианта должен быть SKU';
+    if (f.media.some((m) => !m.alt.trim())) e.media = 'Заполните alt-текст для всех фото';
+    return e;
+  }
+  scrollTo(el) { if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 112, behavior: 'smooth' }); }
+  async save() {
+    const f = this.state.f, e = this.validate(f);
+    if (Object.keys(e).length) { this.setState({ errs: e, formErr: 'Проверьте выделенные поля: ' + Object.values(e).join(' · ') }); const first = e.name || e.cat ? this.rMain : e.media ? this.rMedia : e.price || e.salePrice ? this.rPrice : this.rVars; this.scrollTo(first); return; }
+    const toMs = (s) => (s ? new Date(s + 'T00:00:00').getTime() : null);
+    const body = { sku: f.sku, name: f.name.trim(), slug: f.slug || SKA.translit(f.name), short: f.short, description: f.description, cat: f.cat, collections: f.collections, brand: f.brand, tags: f.tags.split(',').map((x) => x.trim()).filter(Boolean), media: f.media, price: +f.price, salePrice: f.salePrice ? +f.salePrice : null, cost: +f.cost || 0, saleFrom: f.salePrice ? toMs(f.saleFrom) : null, saleTo: f.salePrice ? toMs(f.saleTo) : null, status: f.status, attrs: f.attrs, seo: f.seo, customColors: f.customColors, featured: !!f.featured, related: f.related || [],
+      variants: this.combos(f).map(([c, s]) => { const v = this.vget(f, c, s); return { id: v.id, sku: v.sku.trim(), color: c, size: s, barcode: v.barcode, price: v.price ? +v.price : null, active: v.active, photo: v.photo || null, initial: +v.initial || 0 }; }) };
+    this.setState({ saving: true, formErr: '' });
+    try {
+      const r = this.isNew() ? await SKA.api.products.create(body) : await SKA.api.products.update(this.props.productId, body);
+      this.setState({ base: JSON.stringify(f), saving: false });
+      SKA.toast(this.isNew() ? 'Товар создан' + (body.status === 'draft' ? ' как черновик' : '') : 'Сохранено · изменения видны в списке товаров');
+      if (this.isNew()) SKA.go('/products/' + r.id, { replace: true, force: true }); else this.init();
+    } catch (er) { this.setState({ saving: false, formErr: er.message, errs: er.fields || {} }); }
+  }
+  async addFiles(files) {
+    const list = Array.from(files || []).filter((x) => x.type.startsWith('image/')).slice(0, 8); if (!list.length) return;
+    try { const urls = await Promise.all(list.map((x) => SKA.readImage(x))); const f = this.state.f; this.upd({ media: f.media.concat(urls.map((src, i) => ({ id: 'm' + Date.now() + i, src, alt: (f.name || 'Фото товара') + ' — ' + (f.media.length + i + 1) }))) }); SKA.toast('Добавлено фото: ' + urls.length); }
+    catch (e) { SKA.toast('Не удалось прочитать файл', { kind: 'error' }); }
+  }
+  moveMedia(from, to) { const m = this.state.f.media.slice(); if (to < 0 || to >= m.length) return; const [x] = m.splice(from, 1); m.splice(to, 0, x); this.upd({ media: m }); }
+  renderVals() {
+    const P = this.state.P || {}, f = this.state.f;
+    const base = { e: {}, eb: {}, set: {}, f: { attrs: {}, seo: {} }, stB: {}, pp: {}, seo: {}, nc: {}, fill: {}, secNav: [], catOpts: [], collOpts: [], media: [], lib: [], sizeChips: [], sizeSets: [], colorChips: [], vRows: [], photoOpts: [], chartOpts: [], chartHead: [], chartCells: [], statusOpts: [], cardSwatches: [], devices: [], pvThumbs: [], pvSizes: [],
+      isLoading: P.status === 'loading' && !f, isError: P.status === 'error' || P.status === 'denied', error: P.error, reload: () => this.init(), goBack: (e) => { e.preventDefault(); SKA.go('/products'); }, crumb: this.isNew() ? 'Новый товар' : '…' };
+    if (!window.SKA || !f) return base;
+    const isNew = this.isNew(), E = this.state.errs, canEdit = isNew ? SKA.can('products.create') : SKA.can('products.edit');
+    const priceLocked = !isNew && !SKA.can('prices');
+    const T = (k, fn) => (e) => { const v = e.target.value; this.upd(fn ? fn(v) : { [k]: v }); };
+    const A = (k) => (e) => this.upd({ attrs: Object.assign({}, f.attrs, { [k]: e.target.value }) });
+    const combos = this.combos(f), vs = combos.map(([c, s]) => [c, s, this.vget(f, c, s)]);
+    const cur = +f.salePrice || +f.price || 0, old = f.salePrice && +f.price > +f.salePrice ? +f.price : 0;
+    const margin = cur && +f.cost ? (cur - +f.cost) / cur : null;
+    const cover = f.media[0] ? f.media[0].src : '';
+    const P0 = P.data;
+    const stockKnown = vs.filter(([, , v]) => v.existing);
+    const SCOL = { in: 'var(--a-ok)', low: 'var(--a-warn)', out: 'var(--a-bad)' };
+    const chart = SKA.SIZE_CHARTS[f.attrs.sizeChart] || SKA.SIZE_CHARTS.none;
+    const libKeys = ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9', 'hc1', 'hc4', 'hc5', 'hero', 'hp1', 'hp2', 'hp3', 'hp4', 'pm', 'pr1', 'pr2', 'pr3', 'pr4', 'pt4', 'pt5'];
+    const seoTitle = f.seo.title || (f.name ? f.name + ' — купить в SKOS' : 'Название товара — SKOS'), seoDesc = f.seo.description || f.short || 'Описание для поисковых систем появится здесь.';
+    const sec = (label, r, errKeys) => ({ label, err: errKeys.some((k) => E[k]), go: () => this.scrollTo(this[r]) });
+    const pubPerm = SKA.can('publish');
+    return Object.assign(base, {
+      toggleFeatured: () => this.upd({ featured: !f.featured }), relCount: (f.related || []).length, relQ: this.state.relQ || '',
+      related: (f.related || []).map((id) => ({ name: (this.allP || []).find((x) => x.id === id) ? this.allP.find((x) => x.id === id).name : id, remove: () => this.upd({ related: f.related.filter((x) => x !== id) }) })),
+      onRelQ: (e) => { const v = e.target.value; this.setState({ relQ: v }); clearTimeout(this.rq); this.rq = setTimeout(async () => { if (!this.allP) this.allP = (await SKA.api.products.list({ pageSize: 1000 })).items; const s = v.trim().toLowerCase(); this.setState({ relRes: s.length < 2 ? [] : this.allP.filter((x) => x.id !== this.props.productId && !(this.state.f.related || []).includes(x.id) && (x.name + ' ' + x.sku).toLowerCase().includes(s)).slice(0, 6) }); }, 180); },
+      relRes: (this.state.relRes || []).map((x) => ({ name: x.name, sku: x.sku, add: () => { this.upd({ related: (f.related || []).concat([x.id]) }); this.setState({ relRes: [], relQ: '' }); } })),
+      ready: true, f, crumb: isNew ? 'Новый товар' : f.name || P0.name, title: isNew ? (f.name || 'Новый товар') : P0.name, stB: SKA.badge('product', isNew ? f.status : P0.status),
+      meta: isNew ? 'Черновик не виден покупателям, пока не опубликован' : 'SKU ' + P0.sku + ' · создан ' + SKA.date(P0.createdAt) + ' · обновлён ' + SKA.rel(P0.updatedAt), dirty: this.dirty(),
+      readOnly: !canEdit, roleName: SKA.ROLES[SKA.ui.role].name, formErr: this.state.formErr,
+      noSave: !canEdit || this.state.saving || (!isNew && !this.dirty()), saveOp: !canEdit || (!isNew && !this.dirty()) ? 0.5 : 1, saveLabel: this.state.saving ? 'Сохраняем…' : isNew ? 'Создать товар' : 'Сохранить', save: () => this.save(),
+      discard: async () => { if (await SKA.confirm({ title: 'Отменить изменения?', body: 'Форма вернётся к последней сохранённой версии.', confirmLabel: 'Отменить изменения', danger: true })) this.setState({ f: JSON.parse(this.state.base), errs: {}, formErr: '' }); },
+      barBottom: this.props.bp === 'mobile' ? '68px' : '12px',
+      canDup: !isNew && SKA.can('products.create'), duplicate: async () => { try { const r = await SKA.api.products.duplicate(this.props.productId); SKA.toast('Создана копия-черновик', { action: { label: 'Открыть', run: () => SKA.go('/products/' + r.id) } }); } catch (er) { SKA.toast(er.message, { kind: 'error' }); } },
+      secNav: [sec('Основное', 'rMain', ['name', 'cat', 'slug']), sec('Медиа', 'rMedia', ['media']), sec('Цена', 'rPrice', ['price', 'salePrice']), sec('Варианты', 'rVars', ['variants']), sec('Характеристики', 'rAttrs', []), sec('SEO', 'rSeo', [])],
+      refMain: (el) => (this.rMain = el), refMedia: (el) => (this.rMedia = el), refPrice: (el) => (this.rPrice = el), refVars: (el) => (this.rVars = el), refAttrs: (el) => (this.rAttrs = el), refSeo: (el) => (this.rSeo = el), refFile: (el) => (this.fileEl = el),
+      e: E, eb: Object.fromEntries(['name', 'slug', 'cat', 'price', 'salePrice'].map((k) => [k, E[k] ? 'var(--a-bad)' : 'var(--a-line-2)'])),
+      set: {
+        name: T('name', (v) => Object.assign({ name: v }, f.slugTouched ? {} : { slug: SKA.translit(v) })), slug: T('slug', (v) => ({ slug: SKA.translit(v) || v, slugTouched: true })),
+        sku: T('sku', (v) => { const up = v.toUpperCase(), vars = {}; Object.entries(f.vars).forEach(([k, x]) => { const [c, s] = k.split('|'); vars[k] = x.auto && !x.existing ? Object.assign({}, x, { sku: up + '-' + (SKA.COLORS[c] ? SKA.COLORS[c][2] : 'CLR') + '-' + s }) : x; }); return { sku: up, vars }; }),
+        short: T('short'), description: T('description'), cat: T('cat'), brand: T('brand'), tags: T('tags'), price: T('price'), salePrice: T('salePrice'), cost: T('cost'), saleFrom: T('saleFrom'), saleTo: T('saleTo'),
+        composition: A('composition'), material: A('material'), fit: A('fit'), season: A('season'), country: A('country'), care: A('care'), sizeChart: A('sizeChart'),
+        seoTitle: (e) => this.upd({ seo: Object.assign({}, f.seo, { title: e.target.value }) }), seoDesc: (e) => this.upd({ seo: Object.assign({}, f.seo, { description: e.target.value }) })
+      },
+      catOpts: SKA.CATEGORIES.map((c) => ({ v: c.id, l: c.name })),
+      collOpts: SKA.COLLECTIONS.map((c) => { const on = f.collections.includes(c.id); return { label: c.name, on, border: on ? 'var(--a-text)' : 'var(--a-line-2)', bg: on ? 'var(--a-tint)' : 'var(--a-surface)', toggle: () => this.upd({ collections: on ? f.collections.filter((x) => x !== c.id) : f.collections.concat([c.id]) }) }; }),
+      mediaCount: f.media.length + (E.media ? ' · ' + E.media : ''),
+      media: f.media.map((m, i) => ({ src: m.src, alt: m.alt, main: i === 0, op: this.state.drag === i ? 0.4 : 1, border: i === 0 ? '2px solid var(--a-strong)' : '1px solid var(--a-line)', altBorder: !m.alt.trim() && E.media ? 'var(--a-bad)' : 'var(--a-line-2)',
+        dragStart: (e) => { this.setState({ drag: i }); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(i)); },
+        dragOver: (e) => { e.preventDefault(); }, drop: (e) => { e.preventDefault(); e.stopPropagation(); if (e.dataTransfer.files && e.dataTransfer.files.length) { this.setState({ dz: false }); return this.addFiles(e.dataTransfer.files); } const from = this.state.drag; this.setState({ drag: null }); if (from != null && from !== i) this.moveMedia(from, i); },
+        left: () => this.moveMedia(i, i - 1), right: () => this.moveMedia(i, i + 1), remove: () => this.upd({ media: f.media.filter((_, j) => j !== i), vars: Object.fromEntries(Object.entries(f.vars).map(([k, v]) => [k, v.photo === m.src ? Object.assign({}, v, { photo: '' }) : v])) }),
+        setAlt: (e) => this.upd({ media: f.media.map((x, j) => (j === i ? Object.assign({}, x, { alt: e.target.value }) : x)) }) })),
+      dzBg: this.state.dz ? 'var(--a-tint)' : 'transparent', dzOver: (e) => { e.preventDefault(); if (e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files') && !this.state.dz) this.setState({ dz: true }); }, dzLeave: () => this.state.dz && this.setState({ dz: false }),
+      dzDrop: (e) => { e.preventDefault(); this.setState({ dz: false, drag: null }); if (e.dataTransfer.files && e.dataTransfer.files.length) this.addFiles(e.dataTransfer.files); },
+      pickFile: () => this.fileEl && this.fileEl.click(), onFiles: (e) => { this.addFiles(e.target.files); e.target.value = ''; },
+      libOpen: this.state.lib, openLib: () => this.setState({ lib: true }), closeLib: () => this.setState({ lib: false }),
+      lib: libKeys.map((k) => { const src = 'photos/' + k + '.png', on = f.media.some((m) => m.src === src); return { src, on, label: 'Демо-фото ' + k, border: on ? 'var(--a-primary)' : 'transparent', pick: () => this.upd({ media: on ? f.media.filter((m) => m.src !== src) : f.media.concat([{ id: 'm' + Date.now(), src, alt: (f.name || 'Фото товара') + ' — ' + (f.media.length + 1) }]) }) }; }),
+      priceLocked, noSale: priceLocked || !f.salePrice,
+      pp: { current: cur ? SKA.fmt(cur) : '— ₽', old: old ? SKA.fmt(old) : '', pct: old ? '−' + Math.round((1 - cur / old) * 100) + '%' : '', period: old && (f.saleFrom || f.saleTo) ? 'Акция ' + (f.saleFrom ? 'с ' + f.saleFrom.split('-').reverse().join('.') : '') + (f.saleTo ? ' по ' + f.saleTo.split('-').reverse().join('.') : '') : '', margin: margin == null ? '—' : Math.round(margin * 100) + '% · ' + SKA.fmt(cur - +f.cost), mc: margin == null ? 'var(--a-faint)' : margin < 0.3 ? 'var(--a-warn)' : 'var(--a-text)' },
+      varBorder: E.variants ? 'var(--a-bad)' : 'var(--a-line)', varCount: combos.length, hasVars: combos.length > 0, noVars: !combos.length, hasNewVars: vs.some(([, , v]) => !v.existing),
+      sizeChips: [...new Set(SKA.SIZE_SETS.T7.concat(f.sizes))].map((s) => { const on = f.sizes.includes(s); return { label: s, on, border: on ? 'var(--a-strong)' : 'var(--a-line-2)', bg: on ? 'var(--a-strong)' : 'var(--a-surface)', fg: on ? 'var(--a-bg)' : 'var(--a-text)', toggle: () => { if (on && this.hasStock(f, (c, x) => x === s)) return SKA.toast('У размера ' + s + ' есть остаток или резерв — отключите варианты вместо удаления', { kind: 'error', ms: 6000 }); this.upd({ sizes: on ? f.sizes.filter((x) => x !== s) : f.sizes.concat([s]) }); } }; }),
+      sizeSets: [['Верх XS–3XL', 'T7'], ['Брюки 46–56', 'B'], ['Джинсы W30–36', 'J'], ['Без размера', 'O']].map(([label, k]) => ({ label, apply: () => this.upd({ sizes: [...new Set(f.sizes.concat(SKA.SIZE_SETS[k]))] }) })),
+      newSize: this.state.newSize, setNewSize: (e) => this.setState({ newSize: e.target.value.toUpperCase().slice(0, 6) }),
+      addSize: () => { const s = this.state.newSize.trim(); if (!s) return; if (!f.sizes.includes(s)) this.upd({ sizes: f.sizes.concat([s]) }); this.setState({ newSize: '' }); },
+      newSizeKey: (e) => { if (e.key === 'Enter') { e.preventDefault(); const s = this.state.newSize.trim(); if (s && !f.sizes.includes(s)) this.upd({ sizes: f.sizes.concat([s]) }); this.setState({ newSize: '' }); } },
+      colorChips: Object.keys(SKA.COLORS).map((c) => { const on = f.colors.includes(c); return { label: SKA.COLORS[c][0], hex: SKA.COLORS[c][1], on, border: on ? 'var(--a-strong)' : 'var(--a-line-2)', bg: on ? 'var(--a-tint)' : 'var(--a-surface)', toggle: () => { if (on && this.hasStock(f, (x) => x === c)) return SKA.toast('У цвета «' + SKA.COLORS[c][0] + '» есть остаток — отключите варианты вместо удаления', { kind: 'error', ms: 6000 }); this.upd({ colors: on ? f.colors.filter((x) => x !== c) : f.colors.concat([c]) }); } }; }),
+      nc: this.state.nc, setNcName: (e) => this.setState({ nc: Object.assign({}, this.state.nc, { name: e.target.value }) }), setNcHex: (e) => this.setState({ nc: Object.assign({}, this.state.nc, { hex: e.target.value }) }),
+      addColor: () => { const n = this.state.nc.name.trim(); if (!n) return SKA.toast('Введите название цвета', { kind: 'error' }); const key = 'x-' + SKA.translit(n); const code = SKA.translit(n).replace(/-/g, '').slice(0, 3).toUpperCase() || 'CLR'; SKA.COLORS[key] = [n, this.state.nc.hex, code]; this.upd({ colors: f.colors.includes(key) ? f.colors : f.colors.concat([key]), customColors: Object.assign({}, f.customColors, { [key]: SKA.COLORS[key] }) }); this.setState({ nc: { name: '', hex: '#7A6A58' } }); },
+      fill: this.state.fill, setFillPrice: (e) => this.setState({ fill: Object.assign({}, this.state.fill, { price: e.target.value }) }), setFillInitial: (e) => this.setState({ fill: Object.assign({}, this.state.fill, { initial: e.target.value }) }),
+      applyFill: () => { const fl = this.state.fill, vars = Object.assign({}, f.vars); vs.forEach(([c, s, v]) => { const n = Object.assign({}, v); if (fl.price !== '' && !priceLocked) n.price = fl.price; if (fl.initial !== '' && !v.existing) n.initial = fl.initial; vars[c + '|' + s] = n; }); this.upd({ vars }); },
+      vCols: '130px 60px minmax(170px,1.4fr) minmax(130px,1fr) 90px 110px 100px 100px',
+      photoOpts: f.media.map((m, i) => ({ v: m.src, l: 'Фото ' + (i + 1) })),
+      vRows: vs.map(([c, s, v]) => ({ color: SKA.COLORS[c] ? SKA.COLORS[c][0] : c, hex: SKA.COLORS[c] ? SKA.COLORS[c][1] : '#ccc', size: s, sku: v.sku, barcode: v.barcode, price: v.price, pricePh: f.price || 'базовая', existing: !!v.existing, isNew: !v.existing, initial: v.initial,
+        available: v.existing ? Math.max(0, v.available) : 0, onHand: v.onHand || 0, reserved: v.reserved || 0, sc: SCOL[v.state] || 'var(--a-faint)', stockHref: '#/inventory?q=' + encodeURIComponent(v.sku), goStock: async (e) => { e.preventDefault(); SKA.go('/inventory?q=' + encodeURIComponent(v.sku)); },
+        photo: v.photo || '', active: v.active, activeLabel: v.active ? 'Да' : 'Нет', bg: v.existing ? 'transparent' : 'var(--a-tint)', op: v.active ? 1 : 0.55,
+        setSku: (e) => this.vset(c, s, { sku: e.target.value.toUpperCase() }), setBarcode: (e) => this.vset(c, s, { barcode: e.target.value.replace(/\D/g, '').slice(0, 14) }), setPrice: (e) => this.vset(c, s, { price: e.target.value }), setInitial: (e) => this.vset(c, s, { initial: e.target.value }), setPhoto: (e) => this.vset(c, s, { photo: e.target.value }), toggle: () => this.vset(c, s, { active: !v.active }) })),
+      chartOpts: Object.entries(SKA.SIZE_CHARTS).map(([k, v]) => ({ v: k, l: v.name })), hasChart: chart.cols.length > 0, chartCols: 'repeat(' + Math.max(1, chart.cols.length) + ',minmax(90px,auto))', chartHead: chart.cols, chartCells: chart.rows.flat(),
+      seo: { title: seoTitle, desc: seoDesc, tl: (f.seo.title || '').length, dl: (f.seo.description || '').length, tc: (f.seo.title || '').length > 60 ? 'var(--a-bad)' : 'var(--a-faint)', dc: (f.seo.description || '').length > 160 ? 'var(--a-bad)' : 'var(--a-faint)' },
+      cover, noCover: !cover, cardName: f.name || 'Название товара', cardSwatches: f.colors.slice(0, 6).map((c) => (SKA.COLORS[c] ? SKA.COLORS[c][1] : '#ccc')),
+      statusOpts: [['draft', 'Черновик', 'Не виден на сайте'], ['active', 'Активен', 'Опубликован и доступен к покупке'], ['hidden', 'Скрыт', 'Убран с витрины, данные сохранены'], ['archived', 'В архиве', 'Снят с продажи, остаётся в истории']].map(([k, label, hint]) => { const dis = k === 'active' && !pubPerm && f.status !== 'active'; return { label, hint: dis ? 'Нужно право «Публикация сайта»' : hint, on: f.status === k, dis, op: dis ? 0.55 : 1, pick: () => this.upd({ status: k }) }; }),
+      stockSum: stockKnown.length ? Math.max(0, stockKnown.reduce((a, [, , v]) => a + v.available, 0)) + ' / ' + stockKnown.reduce((a, [, , v]) => a + v.onHand, 0) : '— (новый)', reservedSum: stockKnown.reduce((a, [, , v]) => a + v.reserved, 0),
+      isExisting: !isNew, invHref: '#/inventory?q=' + encodeURIComponent(f.sku), goInv: (e) => { e.preventDefault(); SKA.go('/inventory?q=' + encodeURIComponent(f.sku)); },
+      preview: this.state.preview, openPreview: () => this.setState({ preview: true }), closePreview: () => this.setState({ preview: false }), pvW: this.state.device === 'mobile' ? '390px' : '960px',
+      devices: [['desktop', 'Desktop', 'monitor'], ['mobile', 'Mobile', 'phone2']].map(([k, label, icon]) => ({ label, icon, on: this.state.device === k, bg: this.state.device === k ? 'var(--a-strong)' : 'transparent', fg: this.state.device === k ? 'var(--a-bg)' : 'var(--a-text)', pick: () => this.setState({ device: k }) })),
+      pvThumbs: f.media.slice(0, 5).map((m) => m.src), pvCat: (SKA.CAT[f.cat] || {}).name || 'Категория', pvColor: f.colors[0] && SKA.COLORS[f.colors[0]] ? SKA.COLORS[f.colors[0]][0] : '—',
+      pvSizes: f.sizes.map((s) => { const v = f.colors[0] ? this.vget(f, f.colors[0], s) : null; const out = !v || !v.active || (v.existing ? v.available <= 0 : !(+v.initial > 0)); return { label: s, fg: out ? '#A7A9A4' : '#202522', td: out ? 'line-through' : 'none' }; }),
+      pvDesc: f.description || f.short || 'Описание товара.', pvComp: [f.attrs.composition, f.attrs.fit && 'Посадка ' + f.attrs.fit, f.attrs.season, f.attrs.country && 'Страна: ' + f.attrs.country].filter(Boolean).join(' · ') || 'Характеристики'
+    });
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300..800&display=swap">
+<link rel="stylesheet" href="_ds/modernist-272e5b61-69e7-4222-8480-ed1036f9b7dd/styles.css">
+<link rel="stylesheet" href="skos-tokens.css">
+<script src="_ds/modernist-272e5b61-69e7-4222-8480-ed1036f9b7dd/_ds_bundle.js"></script>
+<script src="skos-core.js"></script>
+<script src="skos-i18n.js"></script>
+<script src="skos-icons.js"></script>
+<style>body{background:#F6F5F0}</style>
+</helmet>
+<dc-import name="BoardBar" current="05" title="UX/UI-аудит — исправления и ограничения демо" hint-size="100%,90px"></dc-import>
+<article data-screen-label="05 Аудит" style="max-width:1180px;padding:48px 64px 120px;font-family:var(--font-body);color:var(--color-text);display:flex;flex-direction:column;gap:64px">
+  <header style="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px;row-gap:20px;align-items:end">
+    <h1 style="grid-column:1 / span 7;margin:0;font-size:56px;line-height:1;font-weight:500;letter-spacing:-.04em">Аудит SKOS Modern</h1>
+    <p style="grid-column:8 / -1;margin:0;font-size:15px;line-height:1.6;color:var(--sk-grey)">Стиль Modernist, палитра #24392F / #F6F5F0 / #C9B99E и слоган «Хороший стиль должен быть доступен каждому» сохранены. Исправления — в логике, данных, локализации и состояниях.</p>
+  </header>
+
+  <section style="display:flex;flex-direction:column;gap:0">
+    <div style="display:flex;align-items:baseline;gap:16px;padding-bottom:14px;border-bottom:2px solid var(--color-divider)"><span style="font-size:13px;font-weight:700;color:var(--color-accent)">01</span><h2 style="margin:0;font-size:28px;font-weight:500;letter-spacing:-.02em">Связанные сценарии</h2></div>
+    <div style="display:grid;grid-template-columns:280px 1fr;gap:12px 32px;padding:18px 0;border-bottom:1px solid var(--sk-line);font-size:14px;line-height:1.6"><b>Было</b><span style="color:var(--sk-grey)">У каждой страницы своя корзина и избранное; счётчики расходились, выбранный размер терялся при переходе.</span><b>Стало</b><span>Единое хранилище (skos-core.js, localStorage): корзина, избранное, язык, выбранные цвет и размер каждого товара. Общие во всех макетах, фреймах и прототипе, переживают переход между файлами.</span></div>
+    <div style="display:grid;grid-template-columns:280px 1fr;gap:12px 32px;padding:18px 0;border-bottom:1px solid var(--sk-line);font-size:14px;line-height:1.6"><b>«Купить сейчас»</b><span>Без размера — ошибка и подсветка (на мобильном открывается выбор размера). С доступным размером — сразу оформление только этого товара; корзина сохраняется, можно переключиться на «Оформить всю корзину».</span></div>
+    <div style="display:grid;grid-template-columns:280px 1fr;gap:12px 32px;padding:18px 0;border-bottom:1px solid var(--sk-line);font-size:14px;line-height:1.6"><b>Навигация</b><span>Все пункты шапки, подвала, меню, хлебных крошек, карточек, категорий, поиска и CTA ведут на реальные экраны. Страницы без утверждённого текста (доставка, возврат, контакты, политика, магазины, о бренде) открываются как служебные с пометкой «текст подключается из настроек». Каждый фрейм на досках — живой экран; отдельный кликабельный прототип — с адресами (#/catalog, #/product/p01…).</span></div>
+    <div style="display:grid;grid-template-columns:280px 1fr;gap:12px 32px;padding:18px 0;border-bottom:1px solid var(--sk-line);font-size:14px;line-height:1.6"><b>Оформление заказа</b><span>Валидация с понятными ошибками, черновик формы сохраняется. Страница успеха явно помечена «демонстрационный сценарий»: демо-номер, без отправки данных и оплаты.</span></div>
+  </section>
+
+  <section style="display:flex;flex-direction:column">
+    <div style="display:flex;align-items:baseline;gap:16px;padding-bottom:14px;border-bottom:2px solid var(--color-divider)"><span style="font-size:13px;font-weight:700;color:var(--color-accent)">02</span><h2 style="margin:0;font-size:28px;font-weight:500;letter-spacing:-.02em">Каталог и данные</h2></div>
+    <div style="display:grid;grid-template-columns:280px 1fr;gap:12px 32px;padding:18px 0;border-bottom:1px solid var(--sk-line);font-size:14px;line-height:1.6"><b>Фильтры</b><span>Убраны предвыбранные цвета и «в наличии». При первом открытии — все 16 товаров. Счётчики у каждого варианта фильтра и категории пересчитываются, «Отменить последний» и «Сбросить все» работают.</span></div>
+    <div style="display:grid;grid-template-columns:280px 1fr;gap:12px 32px;padding:18px 0;border-bottom:1px solid var(--sk-line);font-size:14px;line-height:1.6"><b>Единый источник</b><span>Один каталог: цена, цвета, размеры, остаток по каждому размеру, материал, фото. Количество моделей в категориях считается из него (раньше были выдуманные «197 моделей»). Один товар везде имеет одно название, цену и фото. Везде пометка «Демо-данные».</span></div>
+  </section>
+
+  <section style="display:flex;flex-direction:column">
+    <div style="display:flex;align-items:baseline;gap:16px;padding-bottom:14px;border-bottom:2px solid var(--color-divider)"><span style="font-size:13px;font-weight:700;color:var(--color-accent)">03</span><h2 style="margin:0;font-size:28px;font-weight:500;letter-spacing:-.02em">Локализация и рынки</h2></div>
+    <div style="display:grid;grid-template-columns:280px 1fr;gap:12px 32px;padding:18px 0;border-bottom:1px solid var(--sk-line);font-size:14px;line-height:1.6"><b>RU / TM</b><span>Все тексты интерфейса — в skos-i18n.js: навигация, товары, цвета, фильтры, ошибки, тосты, оформление, регионы, способы доставки и оплаты, aria-подписи. Переключатель в шапке, меню, подвале и панели досок меняет язык сразу на всех экранах. Проверено: в режиме TM в интерфейсе не остаётся кириллицы (кроме подписей досок для дизайнеров и введённых пользователем данных).</span></div>
+    <div style="display:grid;grid-template-columns:280px 1fr;gap:12px 32px;padding:18px 0;border-bottom:1px solid var(--sk-line);font-size:14px;line-height:1.6"><b>Рынки</b><span>Конфигурация рынка в skos-core.js: страна, языки, валюта и формат цены, маска телефона, регионы, способы доставки (нужен ли адрес, цена) и оплаты (включена ли). Россия уже описана (RUB, +7, регионы, пункт выдачи) и выключена — в оформлении видна как «скоро». Чтобы запустить: включить рынок, добавить цены в RUB и тексты.</span></div>
+  </section>
+
+  <section style="display:flex;flex-direction:column">
+    <div style="display:flex;align-items:baseline;gap:16px;padding-bottom:14px;border-bottom:2px solid var(--color-divider)"><span style="font-size:13px;font-weight:700;color:var(--color-accent)">04</span><h2 style="margin:0;font-size:28px;font-weight:500;letter-spacing:-.02em">Визуальное качество</h2></div>
+    <div style="display:grid;grid-template-columns:280px 1fr;gap:12px 32px;padding:18px 0;border-bottom:1px solid var(--sk-line);font-size:14px;line-height:1.6"><b>Фото</b><span>Режим «Демо-фото» для презентации: согласованные фотографии из присланных референсов привязаны к товарам и категориям. Подписаны как иллюстрации, не товары SKOS. Режим «Слоты» возвращает пустые слоты для собственной съёмки; перетащенное фото имеет приоритет над демо.</span></div>
+    <div style="display:grid;grid-template-columns:280px 1fr;gap:12px 32px;padding:18px 0;border-bottom:1px solid var(--sk-line);font-size:14px;line-height:1.6"><b>Логотип</b><span>Новый логотип не создавался. В шапке и подвале — обозначенное пунктиром место «SKOS» под оригинальный SVG.</span></div>
+    <div style="display:grid;grid-template-columns:280px 1fr;gap:12px 32px;padding:18px 0;border-bottom:1px solid var(--sk-line);font-size:14px;line-height:1.6"><b>1440 / 768 / 390</b><span>Планшет и мобильный — отдельные раскладки, не уменьшенный desktop. Проверены переполнения (нет), цели нажатия на мобильном — не меньше 44 px (исправлены хлебные крошки и ссылки подвала), подписи полей не переносятся, у мобильных каталога, товара, корзины и оформления — закреплённая нижняя панель действия.</span></div>
+  </section>
+
+  <section style="display:flex;flex-direction:column;gap:20px;padding:32px;background:var(--color-accent);color:var(--color-bg)">
+    <h2 style="margin:0;font-size:28px;font-weight:500;letter-spacing:-.02em">Остаётся демонстрационным до настоящего frontend и backend</h2>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px 40px;font-size:14px;line-height:1.6">
+      <span>· Товары, цены, остатки, артикулы, состав, размерная сетка — mock.</span>
+      <span>· Фото — иллюстрации из референсов, не продукция SKOS; низкое разрешение.</span>
+      <span>· Заказ не создаётся, номер DEMO-…, данные никуда не отправляются.</span>
+      <span>· Оплата не подключена; онлайн-оплата показана неактивной.</span>
+      <span>· Стоимость и сроки доставки, условия возврата — не указаны, «из настроек».</span>
+      <span>· Хранилище — localStorage браузера, без учётных записей и синхронизации.</span>
+      <span>· Поиск — по названию, типу, категории, материалу в демо-каталоге.</span>
+      <span>· Тексты TM — черновик, нужна вычитка носителем языка.</span>
+      <span>· Логотип — placeholder под оригинальный файл.</span>
+      <span>· Ссылки на соцсети и контакты — не указаны.</span>
+    </div>
+  </section>
+</article>
+</x-dc>
+</body>
+</html>

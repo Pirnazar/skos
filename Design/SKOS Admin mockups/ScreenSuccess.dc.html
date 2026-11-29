@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300..800&display=swap">
+<link rel="stylesheet" href="_ds/modernist-272e5b61-69e7-4222-8480-ed1036f9b7dd/styles.css">
+<link rel="stylesheet" href="skos-tokens.css">
+<script src="_ds/modernist-272e5b61-69e7-4222-8480-ed1036f9b7dd/_ds_bundle.js"></script>
+<script src="skos-core.js"></script>
+<script src="skos-i18n.js"></script>
+<script src="skos-icons.js"></script>
+<script src="image-slot.js"></script>
+</helmet>
+<div style="font-family:var(--font-body);color:var(--color-text);background:var(--color-bg)">
+  <div role="status" style="display:flex;gap:12px;align-items:flex-start;padding:14px {{ ly.side }};background:var(--sk-sand);font-size:13px;line-height:1.5;font-weight:500"><sk-icon name="info" size="18"></sk-icon><span>{{ T.ok.banner }}</span></div>
+  <div style="display:grid;grid-template-columns:{{ ly.cols }};column-gap:24px;row-gap:40px;padding:{{ ly.pad }};align-items:start">
+    <div style="grid-column:{{ ly.aCol }};display:flex;flex-direction:column;gap:24px">
+      <span style="width:{{ ly.icon }};height:{{ ly.icon }};display:flex;align-items:center;justify-content:center;background:var(--color-accent);color:var(--color-bg)"><sk-icon name="check" size="28" stroke="2"></sk-icon></span>
+      <h1 style="margin:0;font-size:{{ ly.h1 }};line-height:1.02;font-weight:500;letter-spacing:-.045em"><span style="display:block">{{ h1a }}</span><span style="display:block">{{ h1b }} <span style="color:var(--sk-grey)">{{ T.ok.hDemo }}</span></span></h1>
+      <p style="margin:0;font-size:{{ ly.body }};line-height:1.6;color:var(--sk-grey);max-width:480px">{{ text }}</p>
+      <sc-if value="{{ isExample }}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;font-weight:600;padding:10px 12px;border:1px dashed var(--color-divider);align-self:flex-start">{{ T.ok.example }}</span></sc-if>
+      <div style="display:flex;flex-direction:{{ ly.btnDir }};gap:8px">
+        <button onClick="{{ goCatalog }}" class="btn btn-primary" style="height:52px;min-width:260px;padding:0 20px;justify-content:space-between;font-size:14px">{{ T.c.continue }}<sk-icon name="arrow-right" size="18"></sk-icon></button>
+        <button onClick="{{ goHome }}" class="btn btn-secondary" style="height:52px;padding:0 20px;justify-content:flex-start;font-size:14px">{{ T.nav.home }}</button>
+      </div>
+    </div>
+    <div style="grid-column:{{ ly.bCol }};display:flex;flex-direction:column">
+      <span style="font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--color-accent);padding-bottom:12px;border-bottom:2px solid var(--color-divider)">{{ T.ok.details }} · {{ orderNo }}</span>
+      <sc-for list="{{ facts }}" as="f" hint-placeholder-count="3"><div style="display:grid;grid-template-columns:{{ ly.factCols }};gap:4px 12px;padding:14px 0;border-bottom:1px solid var(--sk-line);font-size:14px;line-height:1.5"><span style="color:var(--sk-grey)">{{ f.k }}</span><span>{{ f.v }}</span></div></sc-for>
+      <div style="display:flex;flex-direction:column;gap:12px;padding:18px 0;border-bottom:1px solid var(--sk-line)">
+        <sc-for list="{{ rows }}" as="r" hint-placeholder-count="2"><div style="display:grid;grid-template-columns:48px 1fr auto;gap:14px;align-items:center"><div style="position:relative;width:48px;height:64px;background:{{ r.tone }}"><image-slot id="{{ r.img }}" src="{{ r.src }}" shape="rect" placeholder=" " data-mini="1" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></image-slot></div><div style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-size:13px;font-weight:500">{{ r.name }}</span><span style="font-size:12px;color:var(--sk-grey)">{{ r.meta }}</span></div><span style="font-size:13px;font-weight:700;font-variant-numeric:tabular-nums">{{ r.total }}</span></div></sc-for>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:baseline;padding-top:16px"><span style="font-size:16px;font-weight:600">{{ T.ok.total }}</span><span style="font-size:24px;font-weight:700;font-variant-numeric:tabular-nums">{{ total }}</span></div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:900},&quot;variant&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;desktop&quot;,&quot;tablet&quot;,&quot;mobile&quot;],&quot;default&quot;:&quot;desktop&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;onNav&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;(route:string)=&gt;void&quot;}}">
+class Component extends DCLogic {
+  componentDidMount() { const go = () => { if (window.SKOS && SKOS.ready()) { this.u = SKOS.subscribe(() => this.forceUpdate()); this.forceUpdate(); } else this.t = setTimeout(go, 40); }; go(); }
+  componentWillUnmount() { clearTimeout(this.t); this.u && this.u(); }
+  renderVals() {
+    const v = this.props.variant || 'desktop', d = v === 'desktop', m = v === 'mobile';
+    if (!window.SKOS || !SKOS.ready()) return { T: { ok: {}, c: {}, nav: {} }, ly: {}, rows: [], facts: [] };
+    const T = SKOS.t();
+    const nav = (r) => (e) => { e && e.preventDefault && e.preventDefault(); this.props.onNav ? this.props.onNav(r) : SKOS.go(r); };
+    const o = SKOS.state.lastOrder;
+    const items = o ? o.items : [{ pid: 'p01', color: 'ecru', size: 'M', qty: 1 }, { pid: 'p05', color: 'sand', size: '48', qty: 1 }];
+    const f = o ? o.form : null;
+    const no = o ? o.no : 'DEMO-000000';
+    const ly = d ? { side: '48px', cols: 'repeat(12,minmax(0,1fr))', aCol: '1 / span 6', bCol: '8 / -1', pad: '80px 48px 112px', icon: '64px', h1: '64px', body: '17px', btnDir: 'row', factCols: '160px 1fr' }
+      : { side: m ? '16px' : '32px', cols: 'minmax(0,1fr)', aCol: 'auto', bCol: 'auto', pad: m ? '40px 16px 48px' : '56px 32px 64px', icon: '56px', h1: m ? '40px' : '52px', body: '15px', btnDir: m ? 'column' : 'row', factCols: m ? '1fr' : '160px 1fr' };
+    return {
+      T, ly, isExample: !o, orderNo: no,
+      h1a: T.ok.h[0], h1b: T.ok.h[1], text: T.ok.text(no),
+      goCatalog: nav('/catalog'), goHome: nav('/home'),
+      facts: [
+        { k: T.ok.recipient, v: f ? f.name + ' · ' + f.phone : T.ok.exampleName },
+        { k: T.co.s2, v: (f ? T.del[f.delivery][0] : T.del.courier[0]) + ' · ' + (f ? [T.regions[f.region], f.city, f.address].filter(Boolean).join(', ') : T.ok.exampleAddr) },
+        { k: T.co.s3, v: f ? T.pay[f.pay][0] : T.pay.cash[0] }
+      ],
+      rows: items.map((it) => { const p = SKOS.byId[it.pid]; return { name: SKOS.name(p), tone: p.tone, img: p.id + '-a', src: SKOS.photo(p.photos[0]), meta: SKOS.colorName(it.color) + ' · ' + SKOS.sizeLabel(it.size) + ' · ' + it.qty + ' ×', total: SKOS.fmt(SKOS.priceOf(p) * it.qty) }; }),
+      total: SKOS.fmt(SKOS.sum(items))
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -19,6 +19,7 @@ function preferredLocale(request: NextRequest): string {
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  if (pathname === "/admin" || pathname.startsWith("/admin/")) return NextResponse.next();
   const first = pathname.split("/")[1];
   if (isLocale(first)) {
     const response = NextResponse.next();

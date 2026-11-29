@@ -3,6 +3,7 @@ import type { CatalogQuery, ProductCollection } from "@/domain/models/catalog";
 import type { CartLineInput } from "@/domain/models/cart";
 import type { CheckoutPreviewRequest } from "@/domain/models/checkout";
 import type { SubmitOrderRequest } from "@/domain/models/order";
+import type { WardrobeCatalogQuery, WardrobeRole } from "@/domain/models/wardrobe";
 import { DataSourceError } from "@/domain/errors";
 import { MARKETS } from "@/config/markets";
 import { createCheckoutSchema, draftToFormValues } from "@/features/checkout/schema";
@@ -559,4 +560,73 @@ export function getOrder(id: string): OrderDto | null {
   const store = orderStore();
   pruneOrders(store);
   return store.orders.get(id)?.dto ?? null;
+}
+
+// ── Виртуальная примерочная (демо) ─────────────────────────────────────────
+// Роли по типу товара повторяют значения по умолчанию backend (VirtualWardrobeSettings).
+// В mock-режиме нет авторизации и AI-провайдера: сборка образов работает, AI-примерка честно недоступна.
+
+const WARDROBE_TYPE_ROLES: Readonly<Record<string, WardrobeRole>> = {
+  polo: "tops",
+  tee: "tops",
+  shirt: "tops",
+  jumper: "tops",
+  cardigan: "tops",
+  trousers: "bottoms",
+  jeans: "bottoms",
+  blazer: "outerwear",
+  jacket: "outerwear",
+  coat: "outerwear",
+  suit: "sets",
+  tracksuit: "sets",
+};
+const WARDROBE_CATEGORY_ROLES: Readonly<Record<string, WardrobeRole>> = {
+  shirts: "tops",
+  polo: "tops",
+  knitwear: "tops",
+  trousers: "bottoms",
+  outerwear: "outerwear",
+  suits: "sets",
+  sportswear: "sets",
+};
+
+export function wardrobeSettings() {
+  return {
+    tryOn: { enabled: false, available: false, reason: "demo_mode", provider: "mock", isDemo: true },
+    dailyTryOnLimit: 0,
+    maxUploadBytes: 8 * 1024 * 1024,
+    acceptedTypes: ["image/jpeg", "image/png", "image/webp"],
+    retentionDays: 3,
+    allowedCategories: ["tops", "bottoms", "outerwear"],
+    consentVersion: "demo",
+    productTypeRoles: WARDROBE_TYPE_ROLES,
+    categoryRoles: WARDROBE_CATEGORY_ROLES,
+    features: { arMirror: false, avatar3d: false },
+  };
+}
+
+export function listWardrobeCatalog(query: WardrobeCatalogQuery, locale: Locale, market: MarketCode) {
+  const rows = SEED_PRODUCTS.flatMap((product) => {
+    const role = WARDROBE_TYPE_ROLES[product.type] ?? WARDROBE_CATEGORY_ROLES[product.category];
+    if (!role || !query.roles.includes(role)) return [];
+    if (query.productIds && query.productIds.length > 0 && !query.productIds.includes(product.id)) return [];
+    return [{ product, role }];
+  }).sort((a, b) => a.product.popularity - b.product.popularity);
+  const start = (query.page - 1) * query.pageSize;
+  return {
+    items: rows.slice(start, start + query.pageSize).map(({ product, role }) => {
+      const summary = toSummaryDto(product, locale, market);
+      return {
+        ...summary,
+        images: imagesOf(product, locale).map((img) => ({ ...img, colorId: null, thumbUrl: img.url })),
+        role,
+        // Демо-иллюстрации — не фото реальной одежды: генерировать на них было бы введением в заблуждение.
+        tryOnAvailable: false,
+        tryOnUnavailableReason: "demo_image",
+      };
+    }),
+    page: query.page,
+    pageSize: query.pageSize,
+    total: rows.length,
+  };
 }

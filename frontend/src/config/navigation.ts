@@ -23,6 +23,9 @@ export const ROUTES = {
   terms: "/terms",
   personalDataConsent: "/personal-data-consent",
   account: "/account",
+  virtualWardrobe: "/virtual-wardrobe",
+  tryOnProduct: (productId: string, colorId?: string | null) =>
+    `/virtual-wardrobe?product=${encodeURIComponent(productId)}${colorId ? `&color=${encodeURIComponent(colorId)}` : ""}`,
 } as const;
 
 export type ContentPageKey = "about" | "delivery" | "payment" | "returns" | "contacts" | "privacy" | "terms" | "personalDataConsent";

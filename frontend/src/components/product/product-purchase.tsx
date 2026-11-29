@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AlertCircle, Check, Minus, Plus, Ruler, ShoppingBag } from "lucide-react";
+import Link from "next/link";
+import { AlertCircle, Check, Minus, Plus, Ruler, ShoppingBag, Sparkles } from "lucide-react";
 import type { Product } from "@/domain/models/product";
 import { defaultColorId, findVariant, isPurchasable, remainingForCart, sizesForColor, stockStatusFor } from "@/domain/services/inventory";
 import { useI18n } from "@/i18n/client";
@@ -13,6 +14,7 @@ import { SheetContent, SheetRoot } from "@/components/ui/sheet";
 import { FavoriteButton } from "./favorite-button";
 import { Price } from "./price";
 import { StockIndicator } from "./stock-indicator";
+import { ROUTES } from "@/config/navigation";
 
 function SizeChartTable({ product, selectedSizeId }: { product: Product; selectedSizeId: string | null }) {
   const { t } = useI18n();
@@ -56,8 +58,17 @@ function SizeChartTable({ product, selectedSizeId }: { product: Product; selecte
  * Выбор варианта и покупка. Каждая пара «цвет + размер» — отдельный вариант со своим ID и остатком.
  * Недоступные сочетания нельзя выбрать; количество ограничено остатком с учётом уже лежащего в корзине.
  */
-export function ProductPurchase({ product, initialColor }: { product: Product; initialColor: string | null }) {
-  const { t, f } = useI18n();
+export function ProductPurchase({
+  product,
+  initialColor,
+  wardrobe = false,
+}: {
+  product: Product;
+  initialColor: string | null;
+  /** Товар можно собрать в образ в виртуальной примерочной (роль определена настройками). */
+  wardrobe?: boolean;
+}) {
+  const { t, f, href } = useI18n();
   const addToCart = useAddToCart();
   const [colorId, setColorId] = useState<string | null>(() => defaultColorId(product, initialColor));
   const [selectedSizeId, setSizeId] = useState<string | null>(() => (product.sizes.length === 1 ? (product.sizes[0]?.id ?? null) : null));
@@ -269,6 +280,16 @@ export function ProductPurchase({ product, initialColor }: { product: Product; i
           <FavoriteButton productId={product.id} productName={product.name} variant="outline" />
         </div>
         {variant && purchasable && remaining <= 0 ? <span className="text-xs text-sand-deep">{t.product.maxInCart}</span> : null}
+        {wardrobe ? (
+          <Link
+            href={href(ROUTES.tryOnProduct(product.id, colorId))}
+            className="inline-flex min-h-12 items-center justify-between gap-4 border border-line px-5 text-sm font-semibold transition-colors hover:border-ink"
+            data-testid="pdp-try-on"
+          >
+            {t.product.tryOnLink}
+            <Sparkles className="size-5" aria-hidden />
+          </Link>
+        ) : null}
       </div>
 
       {/* Mobile: закреплённая панель покупки, когда основная кнопка ушла с экрана */}

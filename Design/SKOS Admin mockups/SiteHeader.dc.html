@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300..800&display=swap">
+<link rel="stylesheet" href="_ds/modernist-272e5b61-69e7-4222-8480-ed1036f9b7dd/styles.css">
+<link rel="stylesheet" href="skos-tokens.css">
+<script src="_ds/modernist-272e5b61-69e7-4222-8480-ed1036f9b7dd/_ds_bundle.js"></script>
+<script src="skos-core.js"></script>
+<script src="skos-i18n.js"></script>
+<script src="skos-icons.js"></script>
+</helmet>
+<sc-if value="{{ isDesktop }}" hint-placeholder-val="{{ true }}">
+  <header style="height:{{ h }};display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px;align-items:center;padding:0 48px;background:var(--color-bg);border-bottom:1px solid var(--sk-line);box-shadow:{{ shadow }};font-family:var(--font-body);color:var(--color-text);transition:height .3s ease,box-shadow .3s">
+    <a href="#/home" onClick="{{ goHome }}" title="{{ T.c.logoPh }}" aria-label="SKOS" style="grid-column:1 / span 2;justify-self:start;display:flex;align-items:center;height:40px;padding:0 10px;outline:1px dashed var(--sk-line);font-size:21px;font-weight:800;letter-spacing:.2em;color:var(--color-text)">SKOS</a>
+    <nav aria-label="{{ T.nav.menu }}" style="grid-column:4 / span 5;display:flex;gap:32px;align-items:center">
+      <sc-for list="{{ links }}" as="l" hint-placeholder-count="4">
+        <a href="{{ l.href }}" onClick="{{ l.onClick }}" aria-current="{{ l.cur }}" style="font-size:14px;font-weight:500;padding:6px 0;border-bottom:2px solid {{ l.border }};color:var(--color-text)" style-hover="border-bottom-color:var(--color-text)">{{ l.label }}</a>
+      </sc-for>
+    </nav>
+    <div style="grid-column:9 / span 4;display:flex;align-items:center;justify-content:flex-end;gap:4px">
+      <button onClick="{{ onSearch }}" style="display:flex;align-items:center;justify-content:space-between;gap:12px;width:200px;height:40px;padding:0 12px;margin-right:8px;background:transparent;border:1px solid var(--sk-line);font-size:13px;color:var(--sk-grey);cursor:pointer" style-hover="border-color:var(--color-text)"><span>{{ T.nav.search }}</span><sk-icon name="search" size="18"></sk-icon></button>
+      <button onClick="{{ onFav }}" aria-label="{{ favAria }}" style="position:relative;width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:transparent;border:0;cursor:pointer;color:var(--color-text)" style-hover="color:var(--color-accent)">
+        <sk-icon name="heart" size="20"></sk-icon>
+        <sc-if value="{{ hasFav }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;top:6px;right:4px;min-width:16px;height:16px;padding:0 4px;background:var(--sk-sand);color:var(--color-text);font-size:10px;font-weight:700;line-height:16px;text-align:center">{{ favCount }}</span></sc-if>
+      </button>
+      <button onClick="{{ onCart }}" aria-label="{{ cartAria }}" style="position:relative;width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:transparent;border:0;cursor:pointer;color:var(--color-text)" style-hover="color:var(--color-accent)">
+        <sk-icon name="bag" size="20"></sk-icon>
+        <sc-if value="{{ hasCart }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;top:6px;right:4px;min-width:16px;height:16px;padding:0 4px;background:var(--color-accent);color:var(--color-bg);font-size:10px;font-weight:700;line-height:16px;text-align:center">{{ cartCount }}</span></sc-if>
+      </button>
+      <div role="group" aria-label="{{ T.nav.lang }}" style="display:flex;margin-left:12px;border:1px solid var(--sk-line)">
+        <sc-for list="{{ langs }}" as="g" hint-placeholder-count="2">
+          <button onClick="{{ g.onClick }}" aria-pressed="{{ g.on }}" style="height:30px;min-width:38px;padding:0 8px;border:0;background:{{ g.bg }};color:{{ g.fg }};font-size:11px;font-weight:700;letter-spacing:.08em;cursor:pointer">{{ g.label }}</button>
+        </sc-for>
+      </div>
+    </div>
+  </header>
+</sc-if>
+<sc-if value="{{ isCompactNav }}" hint-placeholder-val="{{ false }}">
+  <header style="height:56px;display:flex;align-items:center;gap:4px;padding:0 {{ pad }};background:var(--color-bg);border-bottom:1px solid var(--sk-line);box-shadow:{{ shadow }};font-family:var(--font-body);color:var(--color-text)">
+    <button onClick="{{ onMenu }}" aria-label="{{ T.nav.menu }}" aria-expanded="{{ menuOpen }}" style="width:44px;height:44px;margin-left:-12px;display:flex;align-items:center;justify-content:center;background:transparent;border:0;cursor:pointer;color:var(--color-text)"><sk-icon name="{{ menuIcon }}" size="22"></sk-icon></button>
+    <a href="#/home" onClick="{{ goHome }}" title="{{ T.c.logoPh }}" aria-label="SKOS" style="display:flex;align-items:center;height:34px;padding:0 8px;outline:1px dashed var(--sk-line);font-size:17px;font-weight:800;letter-spacing:.2em;margin-right:auto;color:var(--color-text)">SKOS</a>
+    <sc-if value="{{ isTablet }}" hint-placeholder-val="{{ false }}">
+      <div role="group" aria-label="{{ T.nav.lang }}" style="display:flex;margin-right:8px;border:1px solid var(--sk-line)">
+        <sc-for list="{{ langs }}" as="g" hint-placeholder-count="2"><button onClick="{{ g.onClick }}" aria-pressed="{{ g.on }}" style="height:30px;min-width:38px;border:0;background:{{ g.bg }};color:{{ g.fg }};font-size:11px;font-weight:700;letter-spacing:.08em;cursor:pointer">{{ g.label }}</button></sc-for>
+      </div>
+    </sc-if>
+    <button onClick="{{ onFav }}" aria-label="{{ favAria }}" style="position:relative;width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:transparent;border:0;cursor:pointer;color:var(--color-text)"><sk-icon name="heart" size="20"></sk-icon><sc-if value="{{ hasFav }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;top:6px;right:4px;min-width:16px;height:16px;padding:0 4px;background:var(--sk-sand);font-size:10px;font-weight:700;line-height:16px;text-align:center">{{ favCount }}</span></sc-if></button>
+    <button onClick="{{ onSearch }}" aria-label="{{ T.nav.search }}" style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:transparent;border:0;cursor:pointer;color:var(--color-text)"><sk-icon name="search" size="20"></sk-icon></button>
+    <button onClick="{{ onCart }}" aria-label="{{ cartAria }}" style="position:relative;width:44px;height:44px;margin-right:-12px;display:flex;align-items:center;justify-content:center;background:transparent;border:0;cursor:pointer;color:var(--color-text)">
+      <sk-icon name="bag" size="20"></sk-icon>
+      <sc-if value="{{ hasCart }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;top:6px;right:4px;min-width:16px;height:16px;padding:0 4px;background:var(--color-accent);color:var(--color-bg);font-size:10px;font-weight:700;line-height:16px;text-align:center">{{ cartCount }}</span></sc-if>
+    </button>
+  </header>
+</sc-if>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:80},&quot;variant&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;desktop&quot;,&quot;tablet&quot;,&quot;mobile&quot;],&quot;default&quot;:&quot;desktop&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;active&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;&quot;,&quot;new&quot;,&quot;catalog&quot;,&quot;collections&quot;,&quot;about&quot;],&quot;default&quot;:&quot;&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;compact&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;},&quot;menuOpen&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;},&quot;onNav&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;(route:string)=&gt;void&quot;},&quot;onSearch&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;()=&gt;void&quot;},&quot;onCart&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;()=&gt;void&quot;},&quot;onMenu&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;()=&gt;void&quot;}}">
+class Component extends DCLogic {
+  componentDidMount() { const go = () => { if (window.SKOS && SKOS.ready()) { this.u = SKOS.subscribe(() => this.forceUpdate()); this.forceUpdate(); } else this.t = setTimeout(go, 40); }; go(); }
+  componentWillUnmount() { clearTimeout(this.t); this.u && this.u(); }
+  renderVals() {
+    const v = this.props.variant || 'desktop';
+    if (!window.SKOS || !SKOS.ready()) return { isDesktop: false, isCompactNav: false };
+    const T = SKOS.t(), lang = SKOS.state.lang;
+    const nav = (k) => (e) => { e && e.preventDefault && e.preventDefault(); this.props.onNav ? this.props.onNav(k) : SKOS.go(k); };
+    const keys = [['new', '/new'], ['catalog', '/catalog'], ['collections', '/collections'], ['about', '/home#about']];
+    const cc = SKOS.cartCount(), fc = SKOS.state.favs.length, compact = !!this.props.compact;
+    return {
+      T, isDesktop: v === 'desktop', isCompactNav: v !== 'desktop', isTablet: v === 'tablet',
+      h: compact ? '60px' : '76px', pad: v === 'tablet' ? '32px' : '16px', shadow: compact ? 'var(--shadow-md)' : 'none',
+      links: keys.map(([k, r]) => ({ label: T.nav[k], href: '#' + r, cur: this.props.active === k ? 'page' : 'false', border: this.props.active === k ? 'var(--color-accent)' : 'transparent', onClick: nav(r) })),
+      langs: SKOS.market().langs.map((k) => ({ label: k.toUpperCase(), on: lang === k, bg: lang === k ? 'var(--color-text)' : 'transparent', fg: lang === k ? 'var(--color-bg)' : 'var(--color-text)', onClick: () => SKOS.setLang(k) })),
+      cartCount: cc, hasCart: cc > 0, favCount: fc, hasFav: fc > 0,
+      cartAria: T.nav.cart + (cc ? ' · ' + cc : ''), favAria: T.nav.favs + (fc ? ' · ' + fc : ''),
+      menuOpen: !!this.props.menuOpen, menuIcon: this.props.menuOpen ? 'x' : 'menu',
+      goHome: nav('/home'),
+      onSearch: () => this.props.onSearch ? this.props.onSearch() : SKOS.go('/search'),
+      onCart: () => this.props.onCart ? this.props.onCart() : SKOS.go('/cart'),
+      onFav: () => (this.props.onNav ? this.props.onNav('/favorites') : SKOS.go('/favorites')),
+      onMenu: () => this.props.onMenu && this.props.onMenu()
+    };
+  }
+}
+</script>
+</body>
+</html>

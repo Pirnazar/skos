@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<div style="display:flex;flex-direction:column;gap:14px;font-family:Manrope,system-ui,sans-serif;color:var(--a-text)">
+  <sc-for list="{{ sections }}" as="s" hint-placeholder-count="2">
+    <section aria-label="{{ s.title }}" style="background:var(--a-surface);border:1px solid var(--a-line)">
+      <sc-if value="{{ s.title }}" hint-placeholder-val="{{ true }}"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 16px;border-bottom:1px solid var(--a-line)"><h3 style="margin:0;font-size:13px;font-weight:700">{{ s.title }}</h3><sc-if value="{{ s.aside }}" hint-placeholder-val="{{ false }}"><span style="font-size:11.5px;color:var(--a-muted)">{{ s.aside }}</span></sc-if></div></sc-if>
+      <sc-if value="{{ s.isKv }}" hint-placeholder-val="{{ true }}"><dl style="margin:0;padding:10px 16px;display:grid;grid-template-columns:minmax(110px,auto) 1fr;gap:8px 14px;line-height:1.4"><sc-for list="{{ s.rows }}" as="r" hint-placeholder-count="3"><dt style="color:var(--a-muted)">{{ r.k }}</dt><dd style="margin:0;font-weight:{{ r.fw }};color:{{ r.fg }};word-break:break-word;font-variant-numeric:tabular-nums">{{ r.v }}</dd></sc-for></dl></sc-if>
+      <sc-if value="{{ s.isTable }}" hint-placeholder-val="{{ false }}"><div style="overflow-x:auto"><div style="min-width:{{ s.minW }}"><div style="display:grid;grid-template-columns:{{ s.grid }};gap:0 10px;padding:0 16px;height:32px;align-items:center;background:var(--a-surface-2);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--a-muted)"><sc-for list="{{ s.cols }}" as="c" hint-placeholder-count="3"><span style="text-align:{{ c.align }}">{{ c.l }}</span></sc-for></div><sc-for list="{{ s.trows }}" as="r" hint-placeholder-count="3"><div onClick="{{ r.open }}" style="display:grid;grid-template-columns:{{ s.grid }};gap:0 10px;padding:8px 16px;align-items:center;border-bottom:1px solid var(--a-line);cursor:{{ r.cursor }}" style-hover="background:var(--a-hover)"><sc-for list="{{ r.cells }}" as="c" hint-placeholder-count="3"><span style="min-width:0;text-align:{{ c.align }};font-weight:{{ c.fw }};font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis">{{ c.v }}</span></sc-for></div></sc-for><sc-if value="{{ s.empty }}" hint-placeholder-val="{{ false }}"><div style="padding:12px 16px;color:var(--a-muted)">{{ s.empty }}</div></sc-if></div></div></sc-if>
+      <sc-if value="{{ s.isTimeline }}" hint-placeholder-val="{{ false }}"><ol style="margin:0;padding:8px 16px 12px;list-style:none"><sc-for list="{{ s.items }}" as="h" hint-placeholder-count="3"><li style="display:grid;grid-template-columns:12px 1fr;gap:10px;padding:6px 0"><span style="width:8px;height:8px;margin-top:5px;background:var(--a-c3)"></span><span style="line-height:1.4"><span style="display:block;font-weight:600">{{ h.text }}</span><span style="display:block;font-size:11.5px;color:var(--a-muted)">{{ h.sub }}</span></span></li></sc-for></ol></sc-if>
+      <sc-if value="{{ s.isText }}" hint-placeholder-val="{{ false }}"><p style="margin:0;padding:12px 16px;line-height:1.6;white-space:pre-wrap;text-wrap:pretty">{{ s.text }}</p></sc-if>
+      <sc-if value="{{ s.isNote }}" hint-placeholder-val="{{ false }}"><div style="display:flex;gap:8px;align-items:flex-start;padding:10px 16px;background:{{ s.bg }};color:{{ s.fg }};font-weight:600;line-height:1.45"><sa-icon name="{{ s.icon }}" size="15"></sa-icon><span>{{ s.text }}</span></div></sc-if>
+      <sc-if value="{{ s.isImages }}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px"><sc-for list="{{ s.images }}" as="im" hint-placeholder-count="2"><span style="width:{{ s.imgW }};aspect-ratio:{{ s.ratio }};background-color:var(--a-surface-2);background-image:url({{ im }});background-size:cover;background-position:center;border:1px solid var(--a-line)"></span></sc-for><sc-if value="{{ s.empty }}" hint-placeholder-val="{{ false }}"><span style="color:var(--a-muted)">{{ s.empty }}</span></sc-if></div></sc-if>
+    </section>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:560,&quot;height&quot;:400},&quot;sections&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;PreparedSection[]&quot;}}">
+class Component extends DCLogic {
+  renderVals() { return { sections: this.props.sections || [] }; }
+}
+</script>
+</body>
+</html>

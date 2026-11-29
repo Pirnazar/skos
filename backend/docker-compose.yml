@@ -1,0 +1,150 @@
+# Local development stack: `docker compose up -d --build`
+#   API docs:      http://localhost:8000/docs
+#   MinIO console: http://localhost:9001   (dev only)
+#   Mailpit:       http://localhost:8025   (catches all outgoing e-mail)
+name: skos
+
+x-app-env: &app-env
+  APP_ENV: development
+  DEBUG: "false"
+  LOG_JSON: "false"
+  DATABASE_URL: postgresql+asyncpg://skos:skos@postgres:5432/skos
+  REDIS_URL: redis://redis:6379/0
+  SECRET_KEY: ${SECRET_KEY:-dev-only-secret-key-change-me-0123456789abcdef}
+  DATA_ENCRYPTION_KEY: ${DATA_ENCRYPTION_KEY:-}
+  STORAGE_BACKEND: s3
+  S3_ENDPOINT_URL: http://minio:9000
+  S3_ACCESS_KEY: ${MINIO_ROOT_USER:-skosminio}
+  S3_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-skosminio-secret}
+  S3_BUCKET: skos-media
+  # Customer try-on photos/results: separate bucket WITHOUT anonymous read.
+  S3_PRIVATE_BUCKET: skos-private
+  MEDIA_PUBLIC_BASE_URL: http://localhost:${SKOS_MINIO_PORT:-9000}/skos-media
+  CORS_ALLOW_ORIGINS: ${CORS_ALLOW_ORIGINS:-http://localhost:3000}
+  PAYMENT_MOCK_ENABLED: "true"
+  EMAIL_BACKEND: smtp
+  SMTP_HOST: mailpit
+  SMTP_PORT: "1025"
+  FIRST_ADMIN_EMAIL: ${FIRST_ADMIN_EMAIL:-}
+  FIRST_ADMIN_PASSWORD: ${FIRST_ADMIN_PASSWORD:-}
+  # AI try-on (docs/virtual-wardrobe.md). Empty key → FASHN reports "unavailable"; mock provider works in dev.
+  FASHN_API_KEY: ${FASHN_API_KEY:-}
+  TRY_ON_EXECUTOR: ${TRY_ON_EXECUTOR:-celery}
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: skos
+      POSTGRES_PASSWORD: skos
+      POSTGRES_DB: skos
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./scripts/db/init-test-db.sql:/docker-entrypoint-initdb.d/10-test-db.sql:ro
+    ports:
+      - "127.0.0.1:${SKOS_POSTGRES_PORT:-5432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U skos -d skos"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redisdata:/data
+    ports:
+      - "127.0.0.1:${SKOS_REDIS_PORT:-6379}:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  minio:
+    # Official minio/minio images are no longer published publicly; this pinned MinIO build is used for local
+    # development only (override with MINIO_IMAGE). Production uses an external S3-compatible service.
+    image: ${MINIO_IMAGE:-bitnamilegacy/minio:2025.4.22}
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-skosminio}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-skosminio-secret}
+      # skos-media: anonymous read for product images; skos-private: no policy (try-on photos, signed API links)
+      MINIO_DEFAULT_BUCKETS: skos-media:download,skos-private
+    volumes:
+      - miniodata:/bitnami/minio/data
+    ports:
+      - "127.0.0.1:${SKOS_MINIO_PORT:-9000}:9000"
+      - "127.0.0.1:${SKOS_MINIO_CONSOLE_PORT:-9001}:9001"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:9000/minio/health/live"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  mailpit:
+    image: axllent/mailpit:v1.24
+    ports:
+      - "127.0.0.1:${SKOS_MAILPIT_PORT:-8025}:8025"
+
+  migrate:
+    build:
+      context: .
+      target: dev
+    environment: *app-env
+    command: ["sh", "-c", "alembic upgrade head && python -m scripts.create_admin --from-env --if-missing"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  api:
+    build:
+      context: .
+      target: dev
+    environment: *app-env
+    ports:
+      - "127.0.0.1:${SKOS_API_PORT:-8000}:8000"
+    volumes:
+      - ./:/app
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8000/health/ready"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+
+  worker:
+    build:
+      context: .
+      target: dev
+    environment: *app-env
+    command: ["celery", "-A", "app.workers.celery_app", "worker", "--loglevel=INFO", "--concurrency=2"]
+    volumes:
+      - ./:/app
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+
+  scheduler:
+    build:
+      context: .
+      target: dev
+    environment: *app-env
+    command: ["celery", "-A", "app.workers.celery_app", "beat", "--loglevel=INFO", "--schedule=/tmp/celerybeat-schedule"]
+    depends_on:
+      redis:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  redisdata:
+  miniodata:

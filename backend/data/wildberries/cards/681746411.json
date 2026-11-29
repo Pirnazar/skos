@@ -1,0 +1,195 @@
+{
+  "imt_id": 697616533,
+  "nm_id": 681746411,
+  "imt_name": "Костюм спортивный",
+  "slug": "kostyum-sportivnyj",
+  "subj_name": "Костюмы спортивные",
+  "subj_root_name": "Спортивная одежда",
+  "vendor_code": "SKOS-RK черный",
+  "options": [
+    {
+      "name": "Цвет",
+      "value": "черный",
+      "charc_type": 1,
+      "is_variable": true,
+      "variable_values": [
+        "черный"
+      ],
+      "variable_value_IDs": [
+        13600062
+      ]
+    },
+    {
+      "name": "Пол",
+      "value": "Мужской",
+      "charc_type": 1
+    },
+    {
+      "name": "Тип карманов",
+      "value": "накладные",
+      "charc_type": 1
+    },
+    {
+      "name": "Опции капюшона",
+      "value": "без капюшона",
+      "charc_type": 1
+    },
+    {
+      "name": "Особенности модели",
+      "value": "унисекс",
+      "charc_type": 1
+    }
+  ],
+  "sizes_table": {
+    "details_props": [
+      "RU",
+      "Обхват груди, в см",
+      "Обхват бедер, в см",
+      "Обхват талии, в см"
+    ],
+    "values": [
+      {
+        "tech_size": "S",
+        "chrt_id": 919531915,
+        "details": [
+          "46",
+          "90-94",
+          "98-102",
+          "70-74"
+        ]
+      },
+      {
+        "tech_size": "M",
+        "chrt_id": 919531914,
+        "details": [
+          "48",
+          "94-98",
+          "102-106",
+          "74-78"
+        ]
+      },
+      {
+        "tech_size": "L",
+        "chrt_id": 919531913,
+        "details": [
+          "50",
+          "98-102",
+          "106-110",
+          "78-82"
+        ]
+      },
+      {
+        "tech_size": "XL",
+        "chrt_id": 919531916,
+        "details": [
+          "52",
+          "102-106",
+          "110-114",
+          "82-86"
+        ]
+      }
+    ]
+  },
+  "certificate": {
+    "verified": true
+  },
+  "nm_colors_names": "черный",
+  "colors": [
+    684602545,
+    681746414,
+    681746412,
+    681746413,
+    681746411
+  ],
+  "kinds": [
+    "Мужской"
+  ],
+  "kinds_id": [
+    15000704
+  ],
+  "full_colors": [
+    {
+      "nm_id": 684602545
+    },
+    {
+      "nm_id": 681746414
+    },
+    {
+      "nm_id": 681746412
+    },
+    {
+      "nm_id": 681746413
+    },
+    {
+      "nm_id": 681746411
+    }
+  ],
+  "selling": {
+    "brand_name": "SKOS",
+    "brand_hash": "51971A4B267FF955",
+    "supplier_id": 208229
+  },
+  "media": {
+    "photo_count": 11
+  },
+  "data": {
+    "subject_id": 4853,
+    "subject_root_id": 1513,
+    "chrt_ids": [
+      919531913,
+      919531914,
+      919531915,
+      919531916
+    ]
+  },
+  "grouped_options": [
+    {
+      "group_name": "Основная информация",
+      "options": [
+        {
+          "name": "Цвет",
+          "value": "черный",
+          "charc_type": 1,
+          "is_variable": true,
+          "variable_values": [
+            "черный"
+          ],
+          "variable_value_IDs": [
+            13600062
+          ]
+        },
+        {
+          "name": "Пол",
+          "value": "Мужской",
+          "charc_type": 1
+        }
+      ]
+    },
+    {
+      "group_name": "Дополнительная информация",
+      "options": [
+        {
+          "name": "Тип карманов",
+          "value": "накладные",
+          "charc_type": 1
+        },
+        {
+          "name": "Опции капюшона",
+          "value": "без капюшона",
+          "charc_type": 1
+        },
+        {
+          "name": "Особенности модели",
+          "value": "унисекс",
+          "charc_type": 1
+        }
+      ]
+    }
+  ],
+  "need_kiz": true,
+  "has_tnvd_okpd": true,
+  "user_flags": 1,
+  "properties": 0,
+  "update_date": "2026-09-26T11:33:22.75419Z",
+  "create_date": "2025-12-03T13:06:44.141648Z"
+}

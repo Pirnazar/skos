@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowRight, Menu, Search, X } from "lucide-react";
+import { ArrowRight, Menu, Search, Sparkles, X } from "lucide-react";
 import { Dialog } from "radix-ui";
 import { useI18n } from "@/i18n/client";
 import { HEADER_CATEGORY_SLUGS, ROUTES } from "@/config/navigation";
@@ -33,7 +33,21 @@ export function SiteHeader() {
   const links = [
     { label: t.nav.catalog, href: href(ROUTES.catalog), active: pathname === href(ROUTES.catalog) },
     { label: t.nav.new, href: href(ROUTES.newArrivals), active: false },
-    ...HEADER_CATEGORY_SLUGS.map((slug) => ({ label: t.nav.categoryLinks[slug], href: href(ROUTES.category(slug)), active: false })),
+    ...HEADER_CATEGORY_SLUGS.map((slug, index) => ({
+      label: t.nav.categoryLinks[slug],
+      href: href(ROUTES.category(slug)),
+      active: false,
+      // The last category shortcut does not fit next to the search field below 1440 px; it stays in the catalog
+      // and in the mobile menu.
+      wideOnly: index === HEADER_CATEGORY_SLUGS.length - 1,
+    })),
+    {
+      label: t.nav.virtualWardrobe,
+      href: href(ROUTES.virtualWardrobe),
+      active: pathname === href(ROUTES.virtualWardrobe),
+      // Новая функция — последней в меню, слегка выделена цветом бренда и иконкой, без «кричащих» бейджей.
+      highlight: true,
+    },
   ];
 
   return (
@@ -62,8 +76,11 @@ export function SiteHeader() {
               className={cn(
                 "border-b-2 py-1.5 text-sm font-medium whitespace-nowrap hover:border-ink",
                 link.active ? "border-accent" : "border-transparent",
+                "highlight" in link && "inline-flex items-center gap-1.5 font-semibold text-accent",
+                "wideOnly" in link && link.wideOnly && "hidden min-[1440px]:inline",
               )}
             >
+              {"highlight" in link ? <Sparkles className="size-3.5" aria-hidden /> : null}
               {link.label}
             </Link>
           ))}
@@ -111,9 +128,19 @@ export function SiteHeader() {
                     href={link.href}
                     onClick={() => setMenuOpen(false)}
                     aria-current={link.active ? "page" : undefined}
-                    className="flex min-h-14 items-center justify-between border-b border-line text-[22px] font-medium tracking-tight"
+                    className={cn(
+                      "flex min-h-14 items-center justify-between border-b border-line text-[22px] font-medium tracking-tight",
+                      "highlight" in link && "text-accent",
+                    )}
                   >
-                    {link.label}
+                    {"highlight" in link ? (
+                      <span className="inline-flex items-center gap-2">
+                        <Sparkles className="size-5" aria-hidden />
+                        {link.label}
+                      </span>
+                    ) : (
+                      link.label
+                    )}
                     <ArrowRight className="size-5" aria-hidden />
                   </Link>
                 ))}

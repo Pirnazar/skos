@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap">
+<link rel="stylesheet" href="_ds/modernist-272e5b61-69e7-4222-8480-ed1036f9b7dd/styles.css">
+<link rel="stylesheet" href="skos-tokens.css">
+<link rel="stylesheet" href="skos-admin.css">
+<script src="_ds/modernist-272e5b61-69e7-4222-8480-ed1036f9b7dd/_ds_bundle.js"></script>
+<script src="skos-admin-icons.js"></script>
+<script src="skos-admin-api.js"></script>
+</helmet>
+<div data-screen-label="Customers" style="display:flex;flex-direction:column;gap:16px;font-family:Manrope,system-ui,sans-serif;color:var(--a-text)">
+  <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;padding-bottom:16px;border-bottom:2px solid var(--a-strong)">
+    <div><div style="font-size:12px;color:var(--a-muted);margin-bottom:4px">Продажи</div><h1 style="margin:0;font-size:24px;font-weight:700;letter-spacing:-.015em">Клиенты</h1><div style="margin-top:4px;font-size:12.5px;color:var(--a-muted)">{{ subtitle }}</div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button onClick="{{ exportCSV }}" disabled="{{ noExport }}" title="{{ exportTitle }}" style="height:36px;padding:0 12px;display:flex;align-items:center;gap:8px;background:var(--a-surface);border:1px solid var(--a-line-2);cursor:pointer;font-weight:600;color:var(--a-text);opacity:{{ exportOp }}"><sa-icon name="download" size="15"></sa-icon><span>Экспорт CSV</span></button>
+      <button onClick="{{ openCreate }}" disabled="{{ noCreate }}" style="height:36px;padding:0 14px;display:flex;align-items:center;gap:8px;background:var(--a-primary);color:var(--a-on-primary);border:0;cursor:pointer;font-weight:650;opacity:{{ createOp }}" style-hover="background:var(--a-primary-hover)"><sa-icon name="plus" size="15"></sa-icon><span>Добавить клиента</span></button>
+    </div>
+  </div>
+  <sc-if value="{{ piiHidden }}" hint-placeholder-val="{{ false }}"><div style="display:flex;gap:8px;align-items:center;padding:10px 12px;background:var(--a-surface-2);color:var(--a-muted);font-weight:600"><sa-icon name="eye-off" size="15"></sa-icon>Роль «{{ roleName }}» не видит персональные данные — телефоны и email замаскированы, экспорт недоступен.</div></sc-if>
+
+  <div role="tablist" aria-label="Сегменты" style="display:flex;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--a-line);margin-top:-4px">
+    <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="7"><button role="tab" aria-selected="{{ t.on }}" onClick="{{ t.pick }}" style="flex:none;display:flex;align-items:center;gap:6px;height:40px;padding:0 12px;background:transparent;border:0;border-bottom:2px solid {{ t.border }};margin-bottom:-1px;cursor:pointer;font-weight:{{ t.fw }};color:{{ t.fg }};white-space:nowrap">{{ t.label }}<span style="font-size:11px;font-weight:700;padding:1px 6px;background:var(--a-surface-2);color:var(--a-muted)">{{ t.count }}</span></button></sc-for>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+    <label style="flex:1 1 300px;min-width:0;display:flex;align-items:center;gap:8px;height:36px;padding:0 10px;background:var(--a-surface);border:1px solid var(--a-line-2)"><sa-icon name="search" size="15"></sa-icon><input value="{{ q }}" onInput="{{ onQ }}" placeholder="Имя, телефон или email" aria-label="Поиск клиентов" style="flex:1;min-width:0;height:34px;border:0;outline:0;background:transparent;color:var(--a-text)"></label>
+    <select aria-label="Сортировка" value="{{ sort }}" onChange="{{ setSort }}" style="height:36px;padding:0 28px 0 10px;background:var(--a-surface);border:1px solid var(--a-line-2);color:var(--a-text);cursor:pointer"><option value="lastOrderAt:desc">Недавно покупали</option><option value="spent:desc">Больше сумма покупок</option><option value="orders:desc">Больше заказов</option><option value="registeredAt:desc">Новые регистрации</option></select>
+  </div>
+
+  <sc-if value="{{ isError }}" hint-placeholder-val="{{ false }}"><div role="alert" style="display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:40px 24px;background:var(--a-surface);border:1px solid var(--a-line)"><span style="color:var(--a-bad)"><sa-icon name="alert" size="22"></sa-icon></span><div style="font-weight:700;font-size:15px">Не удалось загрузить клиентов</div><div style="color:var(--a-muted)">{{ error }}</div><button onClick="{{ reload }}" style="height:34px;padding:0 12px;background:var(--a-surface);border:1px solid var(--a-line-2);cursor:pointer;font-weight:600;color:var(--a-text)">Повторить</button></div></sc-if>
+  <sc-if value="{{ isEmpty }}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:40px 24px;background:var(--a-surface);border:1px solid var(--a-line)"><span style="color:var(--a-faint)"><sa-icon name="users" size="22"></sa-icon></span><div style="font-weight:700;font-size:15px">Клиенты не найдены</div><div style="color:var(--a-muted)">Проверьте написание или поищите по последним цифрам телефона.</div></div></sc-if>
+
+  <sc-if value="{{ showTable }}" hint-placeholder-val="{{ true }}">
+    <div style="background:var(--a-surface);border:1px solid var(--a-line);overflow-x:auto;opacity:{{ dim }}">
+      <div role="table" aria-label="Клиенты" style="min-width:1000px">
+        <div role="row" style="display:grid;grid-template-columns:{{ cols }};gap:0 10px;align-items:center;height:38px;padding:0 14px;background:var(--a-surface-2);border-bottom:1px solid var(--a-line-2);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--a-muted)"><span>Клиент</span><span>Телефон</span><span>Email</span><span>Регистрация</span><span style="text-align:right">Заказов</span><span style="text-align:right">Сумма покупок</span><span>Последний заказ</span><span>Статус</span></div>
+        <sc-for list="{{ rows }}" as="r" hint-placeholder-count="10">
+          <a href="{{ r.href }}" onClick="{{ r.open }}" role="row" style="display:grid;grid-template-columns:{{ cols }};gap:0 10px;align-items:center;min-height:52px;padding:4px 14px;border-bottom:1px solid var(--a-line);color:var(--a-text);background:{{ r.bg }}" style-hover="background:var(--a-hover);color:var(--a-text)">
+            <span style="display:flex;align-items:center;gap:10px;min-width:0"><span style="flex:none;width:30px;height:30px;display:flex;align-items:center;justify-content:center;background:var(--a-surface-2);font-weight:700;font-size:11px;color:var(--a-muted)">{{ r.ini }}</span><span style="min-width:0;line-height:1.3"><span style="display:block;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ r.name }}</span><span style="display:block;font-size:11.5px;color:var(--a-muted)">{{ r.city }}</span></span></span>
+            <span style="font-variant-numeric:tabular-nums;white-space:nowrap">{{ r.phone }}</span>
+            <span style="color:var(--a-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ r.email }}</span>
+            <span style="color:var(--a-muted);font-variant-numeric:tabular-nums">{{ r.reg }}</span>
+            <span style="text-align:right;font-variant-numeric:tabular-nums;font-weight:600">{{ r.orders }}</span>
+            <span style="text-align:right;font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap">{{ r.spent }}</span>
+            <span style="color:var(--a-muted);font-variant-numeric:tabular-nums">{{ r.last }}</span>
+            <span><span style="display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px;background:{{ r.seg.bg }};color:{{ r.seg.fg }};font-size:11.5px;font-weight:650;white-space:nowrap">{{ r.seg.label }}</span></span>
+          </a>
+        </sc-for>
+      </div>
+    </div>
+  </sc-if>
+  <sc-if value="{{ showCards }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;flex-direction:column;gap:8px;opacity:{{ dim }}">
+      <sc-for list="{{ rows }}" as="r" hint-placeholder-count="6">
+        <a href="{{ r.href }}" onClick="{{ r.open }}" style="display:flex;flex-direction:column;gap:6px;padding:12px 14px;background:var(--a-surface);border:1px solid var(--a-line);color:var(--a-text)" style-hover="color:var(--a-text)">
+          <span style="display:flex;justify-content:space-between;gap:8px"><b>{{ r.name }}</b><span style="display:inline-flex;align-items:center;height:22px;padding:0 8px;background:{{ r.seg.bg }};color:{{ r.seg.fg }};font-size:11.5px;font-weight:650">{{ r.seg.label }}</span></span>
+          <span style="font-size:12.5px;color:var(--a-muted)">{{ r.phone }} · {{ r.city }}</span>
+          <span style="display:flex;justify-content:space-between;font-size:12.5px"><span>{{ r.ordersText }}</span><b>{{ r.spent }}</b></span>
+        </a>
+      </sc-for>
+    </div>
+  </sc-if>
+  <sc-if value="{{ showPager }}" hint-placeholder-val="{{ true }}">
+    <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px">
+      <div style="color:var(--a-muted);font-variant-numeric:tabular-nums">{{ rangeText }}</div>
+      <div style="display:flex;align-items:center;gap:8px"><button onClick="{{ prev }}" disabled="{{ noPrev }}" aria-label="Предыдущая страница" style="width:34px;height:34px;display:flex;align-items:center;justify-content:center;background:var(--a-surface);border:1px solid var(--a-line-2);cursor:pointer;color:var(--a-text);opacity:{{ prevOp }}"><sa-icon name="chevron-left" size="15"></sa-icon></button><span style="min-width:60px;text-align:center;font-weight:600">{{ pageText }}</span><button onClick="{{ next }}" disabled="{{ noNext }}" aria-label="Следующая страница" style="width:34px;height:34px;display:flex;align-items:center;justify-content:center;background:var(--a-surface);border:1px solid var(--a-line-2);cursor:pointer;color:var(--a-text);opacity:{{ nextOp }}"><sa-icon name="chevron-right" size="15"></sa-icon></button></div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ profOpen }}" hint-placeholder-val="{{ false }}">
+    <div style="position:fixed;inset:0;z-index:70;display:flex;justify-content:flex-end">
+      <div onClick="{{ closeProfile }}" style="flex:1;background:var(--a-overlay)"></div>
+      <section role="dialog" aria-label="Профиль клиента" style="width:560px;max-width:100vw;height:100%;display:flex;flex-direction:column;background:var(--a-bg);border-left:2px solid var(--a-strong);box-shadow:var(--a-shadow-lg)">
+        <div style="flex:none;display:flex;align-items:flex-start;gap:12px;padding:16px 8px 14px 20px;border-bottom:1px solid var(--a-line);background:var(--a-surface)">
+          <span style="flex:none;width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:var(--a-sand);color:#202522;font-weight:700">{{ pc.ini }}</span>
+          <div style="flex:1;min-width:0"><h2 style="margin:0;font-size:17px;font-weight:700">{{ pc.name }}</h2><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px"><span style="display:inline-flex;align-items:center;height:22px;padding:0 8px;background:{{ pc.seg.bg }};color:{{ pc.seg.fg }};font-size:11.5px;font-weight:650">{{ pc.seg.label }}</span><span style="font-size:12px;color:var(--a-muted);align-self:center">клиент с {{ pc.reg }}</span><sc-if value="{{ pcBlocked }}" hint-placeholder-val="{{ false }}"><span style="display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;background:var(--a-bad-bg);color:var(--a-bad);font-size:11.5px;font-weight:700"><sa-icon name="lock" size="11"></sa-icon>Заблокирован</span></sc-if></div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center"><sc-for list="{{ pcTags }}" as="tg" hint-placeholder-count="0"><span style="display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 4px 0 8px;border:1px solid var(--a-line-2);font-size:12px;font-weight:600">{{ tg.label }}<button onClick="{{ tg.remove }}" disabled="{{ noEdit }}" aria-label="Убрать тег" style="width:18px;height:18px;display:flex;align-items:center;justify-content:center;background:transparent;border:0;cursor:pointer;color:var(--a-muted)"><sa-icon name="x" size="11"></sa-icon></button></span></sc-for><input value="{{ tagNew }}" onInput="{{ setTagNew }}" onKeyDown="{{ tagKey }}" disabled="{{ noEdit }}" placeholder="+ тег, Enter" aria-label="Добавить тег" style="width:110px;height:24px;padding:0 6px;border:1px dashed var(--a-line-2);background:transparent;color:var(--a-text);font-size:12px"></div></div>
+          <button onClick="{{ closeProfile }}" aria-label="Закрыть" style="width:40px;height:40px;display:flex;align-items:center;justify-content:center;background:transparent;border:0;cursor:pointer;color:var(--a-text)"><sa-icon name="x" size="18"></sa-icon></button>
+        </div>
+        <sc-if value="{{ pcLoading }}" hint-placeholder-val="{{ false }}"><div style="padding:20px;color:var(--a-muted)">Загрузка профиля…</div></sc-if>
+        <sc-if value="{{ pcReady }}" hint-placeholder-val="{{ false }}">
+          <div style="flex:1;overflow-y:auto;padding:16px 20px;display:flex;flex-direction:column;gap:16px">
+            <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--a-line);border:1px solid var(--a-line)">
+              <sc-for list="{{ pcStats }}" as="s" hint-placeholder-count="4"><div style="padding:10px 12px;background:var(--a-surface)"><div style="font-size:11px;color:var(--a-muted);font-weight:600">{{ s.label }}</div><div style="font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ s.value }}</div></div></sc-for>
+            </div>
+            <div style="background:var(--a-surface);border:1px solid var(--a-line);padding:12px 16px;display:flex;flex-direction:column;gap:6px">
+              <div style="font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--a-faint)">Контакты и адреса</div>
+              <div style="display:flex;gap:8px;align-items:center"><sa-icon name="phone" size="13"></sa-icon>{{ pc.phone }}</div>
+              <div style="display:flex;gap:8px;align-items:center"><sa-icon name="mail" size="13"></sa-icon>{{ pc.email }}</div>
+              <sc-for list="{{ pcAddr }}" as="a" hint-placeholder-count="1"><div style="display:flex;gap:8px;align-items:flex-start"><sa-icon name="pin" size="13"></sa-icon><span>{{ a }}</span></div></sc-for>
+            </div>
+            <div style="background:var(--a-surface);border:1px solid var(--a-line)">
+              <div style="padding:10px 16px;border-bottom:1px solid var(--a-line);font-weight:700">История заказов</div>
+              <sc-for list="{{ pcOrders }}" as="o" hint-placeholder-count="3"><a href="{{ o.href }}" onClick="{{ o.go }}" style="display:grid;grid-template-columns:90px 1fr auto;gap:10px;align-items:center;padding:8px 16px;border-bottom:1px solid var(--a-line);color:var(--a-text)" style-hover="background:var(--a-hover);color:var(--a-text)"><b>{{ o.number }}</b><span style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span style="font-size:12px;color:var(--a-muted)">{{ o.date }}</span><span style="display:inline-flex;align-items:center;height:20px;padding:0 6px;background:{{ o.st.bg }};color:{{ o.st.fg }};font-size:11px;font-weight:650">{{ o.st.label }}</span></span><span style="font-variant-numeric:tabular-nums;font-weight:650">{{ o.total }}</span></a></sc-for>
+              <sc-if value="{{ pcNoOrders }}" hint-placeholder-val="{{ false }}"><div style="padding:12px 16px;color:var(--a-muted)">Заказов пока нет.</div></sc-if>
+            </div>
+            <div style="background:var(--a-surface);border:1px solid var(--a-line)">
+              <div style="padding:10px 16px;border-bottom:1px solid var(--a-line);font-weight:700">Возвраты</div>
+              <sc-for list="{{ pcReturns }}" as="r" hint-placeholder-count="0"><div style="display:flex;justify-content:space-between;gap:8px;padding:8px 16px;border-bottom:1px solid var(--a-line)"><span><b>{{ r.id }}</b> · {{ r.type }} · {{ r.reason }}</span><span style="display:inline-flex;align-items:center;height:20px;padding:0 6px;background:{{ r.st.bg }};color:{{ r.st.fg }};font-size:11px;font-weight:650">{{ r.st.label }}</span></div></sc-for>
+              <sc-if value="{{ pcNoReturns }}" hint-placeholder-val="{{ true }}"><div style="padding:12px 16px;color:var(--a-muted)">Возвратов не было.</div></sc-if>
+            </div>
+            <div style="background:var(--a-surface);border:1px solid var(--a-line);padding:12px 16px;display:flex;flex-direction:column;gap:8px">
+              <div style="font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--a-faint)">Согласия на рассылки</div>
+              <sc-for list="{{ pcConsents }}" as="c" hint-placeholder-count="2"><div style="display:flex;justify-content:space-between;gap:8px"><span>{{ c.label }}</span><span style="display:flex;gap:6px;align-items:center;font-weight:650;color:{{ c.fg }}"><sa-icon name="{{ c.icon }}" size="14"></sa-icon>{{ c.value }}</span></div></sc-for>
+              <div style="font-size:11.5px;color:var(--a-muted)">Согласие меняет только сам клиент (в личном кабинете или по письменному запросу). Отправка рассылок не подключена.</div>
+            </div>
+            <div style="background:var(--a-surface);border:1px solid var(--a-line)">
+              <div style="padding:10px 16px;border-bottom:1px solid var(--a-line);font-weight:700">Заметки менеджера</div>
+              <sc-for list="{{ pcNotes }}" as="n" hint-placeholder-count="1"><div style="padding:8px 16px;border-bottom:1px solid var(--a-line);line-height:1.45"><div>{{ n.text }}</div><div style="font-size:11.5px;color:var(--a-muted)">{{ n.actor }} · {{ n.at }}</div></div></sc-for>
+              <div style="padding:10px 16px;display:flex;gap:8px"><input value="{{ note }}" onInput="{{ setNote }}" disabled="{{ noEdit }}" placeholder="Новая заметка" aria-label="Новая заметка" style="flex:1;min-width:0;height:34px;padding:0 10px;border:1px solid var(--a-line-2);background:var(--a-surface);color:var(--a-text)"><button onClick="{{ addNote }}" disabled="{{ noNote }}" style="height:34px;padding:0 12px;background:var(--a-primary);color:var(--a-on-primary);border:0;cursor:pointer;font-weight:650;opacity:{{ noteOp }}">Добавить</button></div>
+            </div>
+            <div style="background:var(--a-surface);border:1px solid var(--a-line);padding:12px 16px"><div style="font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--a-faint);margin-bottom:6px">История обращений</div><div style="color:var(--a-muted)">Обращений нет. Журнал появится после подключения каналов поддержки (email, мессенджеры).</div></div>
+          </div>
+          <div style="flex:none;display:flex;gap:8px;padding:12px 20px;border-top:2px solid var(--a-strong);background:var(--a-surface)"><button onClick="{{ newOrder }}" disabled="{{ noOrderCreate }}" style="height:38px;padding:0 14px;background:var(--a-primary);color:var(--a-on-primary);border:0;cursor:pointer;font-weight:650;display:flex;align-items:center;gap:8px"><sa-icon name="cart" size="14"></sa-icon>Создать заказ</button><button onClick="{{ allOrders }}" style="height:38px;padding:0 14px;background:var(--a-surface);border:1px solid var(--a-line-2);cursor:pointer;font-weight:600;color:var(--a-text)">Все заказы клиента</button><div style="flex:1"></div><button onClick="{{ editCust }}" disabled="{{ noEdit }}" style="height:38px;padding:0 12px;display:flex;align-items:center;gap:6px;background:var(--a-surface);border:1px solid var(--a-line-2);cursor:pointer;font-weight:600;color:var(--a-text);opacity:{{ editOp }}"><sa-icon name="edit" size="14"></sa-icon>Изменить</button><button onClick="{{ blockCust }}" disabled="{{ noEdit }}" style="height:38px;padding:0 12px;display:flex;align-items:center;gap:6px;background:var(--a-surface);border:1px solid var(--a-line-2);cursor:pointer;font-weight:600;color:{{ blockFg }};opacity:{{ editOp }}"><sa-icon name="lock" size="14"></sa-icon>{{ blockLabel }}</button></div>
+        </sc-if>
+      </section>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ createOpen }}" hint-placeholder-val="{{ false }}">
+    <div style="position:fixed;inset:0;z-index:90;background:var(--a-overlay);display:flex;align-items:center;justify-content:center;padding:16px">
+      <div role="dialog" aria-modal="true" aria-label="Новый клиент" style="width:520px;max-width:100%;max-height:calc(100vh - 32px);overflow:auto;background:var(--a-surface);border:2px solid var(--a-strong);box-shadow:var(--a-shadow-lg)">
+        <div style="padding:18px 22px 6px"><h2 style="margin:0 0 4px;font-size:16px;font-weight:700">{{ nfTitle }}</h2><p style="margin:0;color:var(--a-muted);line-height:1.5">Создаётся менеджером, например для заказа по телефону. Нужен телефон или email.</p></div>
+        <div style="padding:12px 22px;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">
+          <label style="grid-column:1 / -1;display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:650;color:var(--a-muted)">Имя и фамилия *<input value="{{ nf.name }}" onInput="{{ setNf.name }}" style="height:36px;padding:0 10px;border:1px solid {{ nfb.name }};background:var(--a-surface);color:var(--a-text);font-size:13px;font-weight:500"><sc-if value="{{ nfe.name }}" hint-placeholder-val="{{ false }}"><span style="color:var(--a-bad)">{{ nfe.name }}</span></sc-if></label>
+          <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:650;color:var(--a-muted)">Телефон<input value="{{ nf.phone }}" onInput="{{ setNf.phone }}" inputmode="tel" placeholder="+7 900 000-00-00" style="height:36px;padding:0 10px;border:1px solid {{ nfb.phone }};background:var(--a-surface);color:var(--a-text);font-size:13px;font-weight:500"><sc-if value="{{ nfe.phone }}" hint-placeholder-val="{{ false }}"><span style="color:var(--a-bad)">{{ nfe.phone }}</span></sc-if></label>
+          <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:650;color:var(--a-muted)">Email<input value="{{ nf.email }}" onInput="{{ setNf.email }}" inputmode="email" placeholder="name@example.com" style="height:36px;padding:0 10px;border:1px solid {{ nfb.email }};background:var(--a-surface);color:var(--a-text);font-size:13px;font-weight:500"><sc-if value="{{ nfe.email }}" hint-placeholder-val="{{ false }}"><span style="color:var(--a-bad)">{{ nfe.email }}</span></sc-if></label>
+          <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:650;color:var(--a-muted)">Город<input value="{{ nf.city }}" onInput="{{ setNf.city }}" style="height:36px;padding:0 10px;border:1px solid var(--a-line-2);background:var(--a-surface);color:var(--a-text);font-size:13px;font-weight:500"></label>
+          <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:650;color:var(--a-muted)">Адрес<input value="{{ nf.address }}" onInput="{{ setNf.address }}" style="height:36px;padding:0 10px;border:1px solid var(--a-line-2);background:var(--a-surface);color:var(--a-text);font-size:13px;font-weight:500"></label>
+          <div style="grid-column:1 / -1;font-size:12px;color:var(--a-muted);line-height:1.5;padding:8px 10px;background:var(--a-surface-2)">Согласия на рассылки отмечаются, только если клиент дал их явно. Без согласия — не отмечайте.</div>
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" checked="{{ nf.consentEmail }}" onChange="{{ toggleCe }}" style="width:15px;height:15px;accent-color:var(--a-primary)">Согласие на email</label>
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" checked="{{ nf.consentSms }}" onChange="{{ toggleCs }}" style="width:15px;height:15px;accent-color:var(--a-primary)">Согласие на SMS</label>
+        </div>
+        <sc-if value="{{ nf.err }}" hint-placeholder-val="{{ false }}"><div role="alert" style="margin:0 22px;padding:8px 10px;background:var(--a-bad-bg);color:var(--a-bad);font-weight:600">{{ nf.err }}</div></sc-if>
+        <div style="display:flex;justify-content:flex-end;gap:8px;padding:14px 22px 20px"><button onClick="{{ closeCreate }}" style="height:36px;padding:0 14px;background:var(--a-surface);border:1px solid var(--a-line-2);cursor:pointer;font-weight:600;color:var(--a-text)">Отмена</button><button onClick="{{ submitCreate }}" style="height:36px;padding:0 14px;background:var(--a-primary);color:var(--a-on-primary);border:0;cursor:pointer;font-weight:650">{{ nfBtn }}</button></div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { L: null, C: null, qLocal: null, nf: null, note: '' };
+  componentDidMount() { const boot = () => { if (!window.SKA) return (this.t = setTimeout(boot, 30)); this.off = SKA.on('data', () => { this.load(); this.loadC(); }); this.load(); this.loadC(); if (this.q().create) this.openCreate(); }; boot(); }
+  componentWillUnmount() { this.__dead = true; clearTimeout(this.t); this.off && this.off(); }
+  componentDidUpdate(p) { if (p.qs !== this.props.qs) { this.load(); if (this.q().create && !this.state.nf) this.openCreate(); } if (p.customerId !== this.props.customerId) this.loadC(); }
+  q() { return this.props.query || {}; }
+  load() { return SKA.load(this, 'L', () => SKA.api.customers.list(Object.assign({ pageSize: 20 }, this.q()))); }
+  loadC() { if (this.props.customerId) SKA.load(this, 'C', () => SKA.api.customers.get(this.props.customerId)); }
+  setQ(patch, keep) { const q = Object.assign({}, this.q(), patch); if (!keep) delete q.page; delete q.create; SKA.go('/customers' + (this.props.customerId ? '/' + this.props.customerId : '') + SKA.qs(q), { replace: true }); }
+  openCreate() { if (!SKA.can('customers.create')) return; this.setState({ nf: { name: '', phone: '', email: '', city: '', address: '', consentEmail: false, consentSms: false, err: '', fields: {} } }); }
+  nf(p) { this.setState({ nf: Object.assign({}, this.state.nf, p) }); }
+  renderVals() {
+    if (!window.SKA) return { tabs: [], rows: [], pc: { seg: {} }, pcStats: [], pcAddr: [], pcOrders: [], pcReturns: [], pcConsents: [], pcNotes: [], nf: {}, setNf: {}, nfb: {}, nfe: {} };
+    const q = this.q(), L = this.state.L || {}, d = L.data, bp = this.props.bp || 'desktop', f = d ? d.facets : {};
+    const C = this.state.C || {}, c = this.props.customerId && C.data && C.data.id === this.props.customerId ? C.data : null;
+    const page = d ? d.page : 1, pages = d ? d.pages : 1, pii = SKA.can('pii');
+    const qs = SKA.qs(Object.fromEntries(Object.entries(q).filter(([k]) => k !== 'create')));
+    const nf = this.state.nf, nfF = nf ? nf.fields : {};
+    const ini = (n) => n.split(' ').map((w) => w[0]).join('').slice(0, 2);
+    const canEdit = SKA.can('customers.edit');
+    return {
+      subtitle: d ? SKA.plural(f.all, ['клиент', 'клиента', 'клиентов']) + ' · сегменты считаются по заказам · демо-данные' : 'Загрузка…',
+      piiHidden: !pii, roleName: SKA.ROLES[SKA.ui.role].name,
+      noExport: !(SKA.can('customers.export') && pii), exportOp: SKA.can('customers.export') && pii ? 1 : 0.5, exportTitle: SKA.can('customers.export') && pii ? '' : 'Нужны права «Экспорт» и «Персональные данные»',
+      exportCSV: async () => { try { const all = await SKA.api.customers.list(Object.assign({}, q, { page: 1, pageSize: 1000 })); SKA.downloadCSV('skos-customers-demo.csv', ['Имя', 'Телефон', 'Email', 'Город', 'Регистрация', 'Заказов', 'Сумма, ₽', 'Последний заказ', 'Сегмент'], all.items.map((r) => [r.name, r.phone, r.email, r.city, SKA.date(r.registeredAt), r.orders, r.spent, SKA.date(r.lastOrderAt), SKA.badge('segment', r.segment).label])); SKA.toast('Экспорт: ' + SKA.plural(all.items.length, ['клиент', 'клиента', 'клиентов']) + ' · действие записано в журнал'); } catch (e) { SKA.toast(e.message, { kind: 'error' }); } },
+      noCreate: !SKA.can('customers.create'), createOp: SKA.can('customers.create') ? 1 : 0.5, openCreate: () => this.openCreate(),
+      tabs: [['', 'Все', f.all], ['new', 'Новые', f.new], ['regular', 'Постоянные', f.regular], ['vip', 'VIP', f.vip], ['frequent', 'Часто покупают', f.frequent], ['inactive', 'Неактивные', f.inactive], ['none', 'Без заказов', f.none]].map(([k, label, n]) => { const on = (q.segment || '') === k; return { label, count: n == null ? '·' : n, on, border: on ? 'var(--a-strong)' : 'transparent', fw: on ? 700 : 550, fg: on ? 'var(--a-text)' : 'var(--a-muted)', pick: () => this.setQ({ segment: k }) }; }),
+      q: this.state.qLocal != null ? this.state.qLocal : q.q || '', onQ: (e) => { const v = e.target.value; this.setState({ qLocal: v }); clearTimeout(this.qt); this.qt = setTimeout(() => this.setQ({ q: v }), 300); },
+      sort: q.sort || 'lastOrderAt:desc', setSort: (e) => this.setQ({ sort: e.target.value }),
+      isError: L.status === 'error' || L.status === 'denied', error: L.error, reload: () => this.load(), isEmpty: L.status === 'empty',
+      showTable: bp !== 'mobile' && L.status !== 'empty' && L.status !== 'error', showCards: bp === 'mobile' && L.status !== 'empty' && L.status !== 'error', dim: L.status === 'loading' ? 0.5 : 1,
+      cols: 'minmax(200px,1.6fr) 150px minmax(170px,1.2fr) 100px 70px 120px 120px 130px',
+      rows: (d ? d.items : []).map((r) => ({ name: r.name, ini: ini(r.name), city: r.city, phone: SKA.maskPhone(r.phone), email: SKA.maskEmail(r.email), reg: SKA.date(r.registeredAt), orders: r.orders, ordersText: SKA.plural(r.orders, ['заказ', 'заказа', 'заказов']), spent: SKA.fmt(r.spent), last: r.lastOrderAt ? SKA.date(r.lastOrderAt) : '—', seg: SKA.badge('segment', r.segment), bg: r.id === this.props.customerId ? 'var(--a-sel)' : 'transparent', href: '#/customers/' + r.id + qs, open: (e) => { e.preventDefault(); SKA.go('/customers/' + r.id + qs, { replace: true }); } })),
+      showPager: L.status !== 'empty' && L.status !== 'error', rangeText: d ? (d.total ? (page - 1) * d.pageSize + 1 + '–' + Math.min(d.total, page * d.pageSize) + ' из ' + d.total : '0') : '…', pageText: page + ' / ' + pages,
+      noPrev: page <= 1, noNext: page >= pages, prevOp: page <= 1 ? 0.4 : 1, nextOp: page >= pages ? 0.4 : 1, prev: () => this.setQ({ page: page - 1 }, true), next: () => this.setQ({ page: page + 1 }, true),
+      profOpen: !!this.props.customerId, closeProfile: () => SKA.go('/customers' + qs, { replace: true }), pcLoading: !c && C.status !== 'error', pcReady: !!c,
+      pc: c ? { name: c.name, ini: ini(c.name), seg: SKA.badge('segment', c.segment), reg: SKA.date(c.registeredAt), phone: SKA.maskPhone(c.phone), email: SKA.maskEmail(c.email) } : { name: C.status === 'error' ? 'Ошибка загрузки' : '…', ini: '', seg: {} },
+      pcStats: c ? [['Заказов', c.orders], ['Сумма покупок', SKA.fmt(c.spent)], ['Средний чек', c.avg ? SKA.fmt(c.avg) : '—'], ['Последний', c.lastOrderAt ? SKA.date(c.lastOrderAt) : '—']].map(([label, value]) => ({ label, value })) : [],
+      pcAddr: c ? (c.addresses.length ? c.addresses.map((a) => (pii ? a.city + ', ' + a.line : a.city + ', •••')) : ['Адрес не указан']) : [],
+      pcOrders: c ? c.orderList.map((o) => ({ number: o.number, date: SKA.date(o.createdAt), st: SKA.badge('order', o.status), total: SKA.fmt(o.total), href: '#/orders/' + o.id, go: (e) => { e.preventDefault(); SKA.go('/orders/' + o.id); } })) : [], pcNoOrders: !!c && !c.orderList.length,
+      pcReturns: c ? c.returns.map((r) => ({ id: r.id, type: r.type === 'exchange' ? 'обмен' : 'возврат', reason: r.reason, st: SKA.badge('ret', r.status) })) : [], pcNoReturns: !c || !c.returns.length,
+      pcConsents: c ? [['Email-рассылки', c.consent.email], ['SMS-рассылки', c.consent.sms]].map(([label, on]) => ({ label, value: on ? 'Дано' : 'Нет', icon: on ? 'check-circle' : 'x-circle', fg: on ? 'var(--a-ok)' : 'var(--a-muted)' })) : [],
+      pcNotes: c ? c.notes.slice().reverse().map((n) => ({ text: n.text, actor: SKA.staffName(n.actor), at: SKA.rel(n.at) })) : [],
+      note: this.state.note, setNote: (e) => this.setState({ note: e.target.value }), noEdit: !canEdit, noNote: !canEdit || !this.state.note.trim(), noteOp: canEdit && this.state.note.trim() ? 1 : 0.5,
+      addNote: async () => { try { await SKA.api.customers.addNote(c.id, this.state.note.trim()); this.setState({ note: '' }); SKA.toast('Заметка сохранена'); } catch (e) { SKA.toast(e.message, { kind: 'error' }); } },
+      noOrderCreate: !SKA.can('orders.create'), pcBlocked: !!(c && c.blocked), pcTags: c ? (c.tags || []).map((t) => ({ label: t, remove: () => SKA.api.customers.update(c.id, { tags: c.tags.filter((x) => x !== t) }).catch((e) => SKA.toast(e.message, { kind: 'error' })) })) : [], tagNew: this.state.tagNew || '', setTagNew: (e) => this.setState({ tagNew: e.target.value }), tagKey: (e) => { if (e.key !== 'Enter') return; const t = (this.state.tagNew || '').trim(); if (!t || !c) return; this.setState({ tagNew: '' }); SKA.api.customers.update(c.id, { tags: [...new Set((c.tags || []).concat([t]))] }).then(() => SKA.toast('Тег добавлен')).catch((er) => SKA.toast(er.message, { kind: 'error' })); }, editOp: canEdit ? 1 : 0.5, editCust: () => c && this.setState({ nf: { id: c.id, name: c.name, phone: c.phone, email: c.email, city: '', address: '', consentEmail: c.consent.email, consentSms: c.consent.sms, err: pii ? '' : 'Контакты скрыты: без права на персональные данные можно изменить только имя', fields: {} } }), blockLabel: c && c.blocked ? 'Разблокировать' : 'Заблокировать', blockFg: c && c.blocked ? 'var(--a-text)' : 'var(--a-bad)', blockCust: async () => { if (!c) return; const on = !c.blocked; if (!(await SKA.confirm({ title: (on ? 'Заблокировать ' : 'Разблокировать ') + c.name + '?', body: on ? 'Клиент не сможет оформлять заказы и входить в личный кабинет. История и данные сохранятся.' : 'Клиент снова сможет оформлять заказы.', confirmLabel: on ? 'Заблокировать' : 'Разблокировать', danger: on }))) return; try { await SKA.api.customers.update(c.id, { blocked: on }); SKA.toast(on ? 'Клиент заблокирован' : 'Клиент разблокирован'); } catch (e) { SKA.toast(e.message, { kind: 'error' }); } }, nfTitle: nf && nf.id ? 'Изменить клиента' : 'Новый клиент', nfBtn: nf && nf.id ? 'Сохранить' : 'Создать клиента', newOrder: () => SKA.go('/orders/new'), allOrders: () => SKA.go('/orders?customer=' + c.id),
+      createOpen: !!nf, nf: nf || {}, closeCreate: () => { this.setState({ nf: null }); if (q.create) this.setQ({}, true); },
+      setNf: Object.fromEntries(['name', 'phone', 'email', 'city', 'address'].map((k) => [k, (e) => this.nf({ [k]: e.target.value, fields: Object.assign({}, nfF, { [k]: null }) })])),
+      nfb: Object.fromEntries(['name', 'phone', 'email'].map((k) => [k, nfF[k] ? 'var(--a-bad)' : 'var(--a-line-2)'])), nfe: nfF || {},
+      toggleCe: () => this.nf({ consentEmail: !nf.consentEmail }), toggleCs: () => this.nf({ consentSms: !nf.consentSms }),
+      submitCreate: async () => { try { if (nf.id) { await SKA.api.customers.update(nf.id, { name: nf.name, phone: nf.phone, email: nf.email }); this.setState({ nf: null }); SKA.toast('Данные клиента обновлены · изменение в журнале'); return; } const r = await SKA.api.customers.create(nf); this.setState({ nf: null }); SKA.toast('Клиент создан'); SKA.go('/customers/' + r.id, { replace: true }); } catch (e) { this.nf({ err: e.message, fields: e.fields || {} }); } }
+    };
+  }
+}
+</script>
+</body>
+</html>

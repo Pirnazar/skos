@@ -11,6 +11,7 @@ import type { CartLineInput, CartValidationResult } from "../models/cart";
 import type { CheckoutPreview, CheckoutPreviewRequest, PaymentMethod, ShippingMethod } from "../models/checkout";
 import type { Order, SubmitOrderRequest } from "../models/order";
 import type { Customer, CustomerAddress, CustomerOrderSummary } from "../models/customer";
+import type { WardrobeCatalogPage, WardrobeCatalogQuery, WardrobeSettings } from "../models/wardrobe";
 
 /**
  * Контракты источника данных. Страницы и компоненты знают только эти интерфейсы.
@@ -56,6 +57,15 @@ export interface CustomerRepository {
   listAddresses(ctx: RequestContext): Promise<CustomerAddress[]>;
 }
 
+/**
+ * Публичная часть примерочной: товары каталога с ролями и правила AI-примерки.
+ * Фото, примерки и образы покупателя идут через BFF /api/virtual-wardrobe с токеном из httpOnly cookie.
+ */
+export interface WardrobeRepository {
+  getSettings(ctx: RequestContext): Promise<WardrobeSettings>;
+  listCatalog(query: WardrobeCatalogQuery, ctx: RequestContext): Promise<WardrobeCatalogPage>;
+}
+
 export interface Repositories {
   readonly products: ProductRepository;
   readonly categories: CategoryRepository;
@@ -63,4 +73,5 @@ export interface Repositories {
   readonly checkout: CheckoutRepository;
   readonly orders: OrderRepository;
   readonly customers: CustomerRepository;
+  readonly wardrobe: WardrobeRepository;
 }

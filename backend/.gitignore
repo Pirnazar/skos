@@ -1,0 +1,27 @@
+# Secrets and local overrides
+.env
+.env.*
+!.env.example
+!.env.production.example
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.venv/
+venv/
+*.egg-info/
+
+# Generated
+openapi.json
+backups/
+deploy/certs/
+celerybeat-schedule*
+
+# Local first-admin credentials
+.admin-local.json
+
+# Downloaded Wildberries photo cache; originals can be fetched from the saved snapshot.
+data/wildberries/photos/

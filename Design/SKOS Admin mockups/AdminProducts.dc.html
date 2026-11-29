@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap">
+<link rel="stylesheet" href="_ds/modernist-272e5b61-69e7-4222-8480-ed1036f9b7dd/styles.css">
+<link rel="stylesheet" href="skos-tokens.css">
+<link rel="stylesheet" href="skos-admin.css">
+<script src="_ds/modernist-272e5b61-69e7-4222-8480-ed1036f9b7dd/_ds_bundle.js"></script>
+<script src="skos-admin-icons.js"></script>
+<script src="skos-admin-api.js"></script>
+</helmet>
+<div data-screen-label="Products" style="display:flex;flex-direction:column;gap:16px;font-family:Manrope,system-ui,sans-serif;color:var(--a-text)">
+  <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;padding-bottom:16px;border-bottom:2px solid var(--a-strong)">
+    <div><div style="font-size:12px;color:var(--a-muted);margin-bottom:4px">Каталог</div><h1 style="margin:0;font-size:24px;font-weight:700;letter-spacing:-.015em">Все товары</h1><div style="margin-top:4px;font-size:12.5px;color:var(--a-muted)">{{ subtitle }}</div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button onClick="{{ openImport }}" disabled="{{ noCreate }}" style="height:36px;padding:0 12px;display:flex;align-items:center;gap:8px;background:var(--a-surface);border:1px solid var(--a-line-2);cursor:pointer;font-weight:600;color:var(--a-text);opacity:{{ createOp }}"><sa-icon name="upload" size="15"></sa-icon><span>Импорт</span></button>
+      <button onClick="{{ exportCSV }}" disabled="{{ noExport }}" style="height:36px;padding:0 12px;display:flex;align-items:center;gap:8px;background:var(--a-surface);border:1px solid var(--a-line-2);cursor:pointer;font-weight:600;color:var(--a-text);opacity:{{ exportOp }}"><sa-icon name="download" size="15"></sa-icon><span>Экспорт CSV</span></button>
+      <button onClick="{{ create }}" disabled="{{ noCreate }}" style="height:36px;padding:0 14px;display:flex;align-items:center;gap:8px;background:var(--a-primary);color:var(--a-on-primary);border:0;cursor:pointer;font-weight:650;opacity:{{ createOp }}" style-hover="background:var(--a-primary-hover)"><sa-icon name="plus" size="15"></sa-icon><span>Добавить товар</span></button>
+    </div>
+  </div>
+
+  <div role="tablist" aria-label="Статус публикации" style="display:flex;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--a-line);margin-top:-4px">
+    <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="5">
+      <button role="tab" aria-selected="{{ t.on }}" onClick="{{ t.pick }}" style="flex:none;display:flex;align-items:center;gap:6px;height:40px;padding:0 12px;background:transparent;border:0;border-bottom:2px solid {{ t.border }};margin-bottom:-1px;cursor:pointer;font-weight:{{ t.fw }};color:{{ t.fg }};white-space:nowrap">{{ t.label }}<span style="font-size:11px;font-weight:700;padding:1px 6px;background:var(--a-surface-2);color:var(--a-muted)">{{ t.count }}</span></button>
+    </sc-for>
+  </div>
+
+  <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+    <label style="flex:1 1 260px;min-width:0;display:flex;align-items:center;gap:8px;height:36px;padding:0 10px;background:var(--a-surface);border:1px solid var(--a-line-2)"><sa-icon name="search" size="15"></sa-icon><input value="{{ q }}" onInput="{{ onQ }}" placeholder="Название, SKU или штрихкод" aria-label="Поиск товаров" style="flex:1;min-width:0;height:34px;border:0;outline:0;background:transparent;color:var(--a-text)"></label>
+    <sc-for list="{{ selects }}" as="s" hint-placeholder-count="3">
+      <select aria-label="{{ s.label }}" value="{{ s.value }}" onChange="{{ s.change }}" style="height:36px;padding:0 28px 0 10px;background:var(--a-surface);border:1px solid {{ s.border }};color:var(--a-text);font-weight:{{ s.fw }};cursor:pointer;max-width:220px"><sc-for list="{{ s.options }}" as="o" hint-placeholder-count="4"><option value="{{ o.v }}">{{ o.l }}</option></sc-for></select>
+    </sc-for>
+    <sc-if value="{{ hasFilters }}" hint-placeholder-val="{{ false }}"><button onClick="{{ resetFilters }}" style="height:36px;padding:0 8px;background:transparent;border:0;cursor:pointer;font-weight:600;color:var(--a-primary)">Сбросить</button></sc-if>
+  </div>
+
+  <sc-if value="{{ hasSel }}" hint-placeholder-val="{{ false }}">
+    <div role="toolbar" aria-label="Массовые действия" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px;background:var(--a-strong);color:var(--a-bg)">
+      <span style="font-weight:700;margin-right:8px">Выбрано: {{ selCount }}</span>
+      <button onClick="{{ openBulkPrice }}" disabled="{{ noPrices }}" title="{{ pricesTitle }}" style="height:32px;padding:0 10px;background:var(--a-bg);color:var(--a-text);border:0;cursor:pointer;font-weight:600;opacity:{{ pricesOp }}">Изменить цены…</button>
+      <select aria-label="Сменить категорию" value="" onChange="{{ bulkCat }}" style="height:32px;padding:0 8px;background:var(--a-bg);color:var(--a-text);border:0;cursor:pointer"><option value="">Сменить категорию…</option><sc-for list="{{ catOpts }}" as="o" hint-placeholder-count="9"><option value="{{ o.v }}">{{ o.l }}</option></sc-for></select>
+      <select aria-label="Сменить статус" value="" onChange="{{ bulkStatus }}" style="height:32px;padding:0 8px;background:var(--a-bg);color:var(--a-text);border:0;cursor:pointer"><option value="">Сменить статус…</option><option value="active">Опубликовать</option><option value="hidden">Скрыть</option><option value="draft">В черновики</option><option value="archived">В архив</option></select>
+      <div style="flex:1"></div>
+      <button onClick="{{ clearSel }}" style="height:32px;padding:0 10px;background:transparent;border:0;color:inherit;cursor:pointer;font-weight:600">Снять выделение</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isError }}" hint-placeholder-val="{{ false }}">
+    <div role="alert" style="display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:40px 24px;background:var(--a-surface);border:1px solid var(--a-line)"><span style="color:var(--a-bad)"><sa-icon name="alert" size="22"></sa-icon></span><div style="font-weight:700;font-size:15px">Не удалось загрузить товары</div><div style="color:var(--a-muted)">{{ error }}</div><button onClick="{{ reload }}" style="height:34px;padding:0 12px;background:var(--a-surface);border:1px solid var(--a-line-2);cursor:pointer;font-weight:600;color:var(--a-text)">Повторить</button></div>
+  </sc-if>
+  <sc-if value="{{ isEmpty }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:40px 24px;background:var(--a-surface);border:1px solid var(--a-line)"><span style="color:var(--a-faint)"><sa-icon name="shirt" size="22"></sa-icon></span><div style="font-weight:700;font-size:15px">Товаров не найдено</div><div style="color:var(--a-muted)">Измените фильтры или добавьте новый товар.</div></div>
+  </sc-if>
+
+  <sc-if value="{{ showTable }}" hint-placeholder-val="{{ true }}">
+    <div style="background:var(--a-surface);border:1px solid var(--a-line);overflow-x:auto;opacity:{{ dim }}">
+      <div role="table" aria-label="Товары" style="min-width:1040px">
+        <div role="row" style="display:grid;grid-template-columns:{{ cols }};align-items:center;height:38px;background:var(--a-surface-2);border-bottom:1px solid var(--a-line-2);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--a-muted)">
+          <div style="padding-left:14px"><input type="checkbox" aria-label="Выбрать все" checked="{{ allSel }}" onChange="{{ toggleAll }}" style="width:15px;height:15px;accent-color:var(--a-primary)"></div>
+          <div></div>
+          <button onClick="{{ sortName }}" style="display:flex;align-items:center;gap:4px;padding:0 10px;height:100%;background:transparent;border:0;cursor:pointer;font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit">Название · SKU<sa-icon name="{{ si.name }}" size="12"></sa-icon></button>
+          <div style="padding:0 10px">Категория</div>
+          <button onClick="{{ sortPrice }}" style="display:flex;align-items:center;justify-content:flex-end;gap:4px;padding:0 10px;height:100%;background:transparent;border:0;cursor:pointer;font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit">Цена<sa-icon name="{{ si.price }}" size="12"></sa-icon></button>
+          <div style="padding:0 10px;text-align:right">По акции</div>
+          <button onClick="{{ sortStock }}" style="display:flex;align-items:center;gap:4px;padding:0 10px;height:100%;background:transparent;border:0;cursor:pointer;font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit">Остаток<sa-icon name="{{ si.available }}" size="12"></sa-icon></button>
+          <div style="padding:0 10px">Статус</div>
+          <button onClick="{{ sortUpd }}" style="display:flex;align-items:center;gap:4px;padding:0 10px;height:100%;background:transparent;border:0;cursor:pointer;font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit">Обновлён<sa-icon name="{{ si.updatedAt }}" size="12"></sa-icon></button>
+          <div></div>
+        </div>
+        <sc-for list="{{ rows }}" as="r" hint-placeholder-count="10">
+          <div role="row" onClick="{{ r.open }}" style="position:relative;display:grid;grid-template-columns:{{ cols }};align-items:center;min-height:64px;border-bottom:1px solid var(--a-line);background:{{ r.bg }};cursor:pointer" style-hover="background:var(--a-hover)">
+            <div onClick="{{ stop }}" style="padding-left:14px;height:100%;display:flex;align-items:center"><input type="checkbox" aria-label="{{ r.selLabel }}" checked="{{ r.sel }}" onChange="{{ r.toggle }}" style="width:15px;height:15px;accent-color:var(--a-primary)"></div>
+            <div style="padding:6px 0"><span style="width:40px;height:50px;background:var(--a-surface-2);overflow:hidden;display:flex;align-items:center;justify-content:center;color:var(--a-faint)"><sc-if value="{{ r.photo }}" hint-placeholder-val="{{ false }}"><img src="{{ r.photo }}" alt="" style="width:100%;height:100%;object-fit:cover"></sc-if><sc-if value="{{ r.noPhoto }}" hint-placeholder-val="{{ true }}"><sa-icon name="image" size="15"></sa-icon></sc-if></span></div>
+            <div style="padding:0 10px;min-width:0;line-height:1.3"><div style="font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ r.name }}</div><div style="display:flex;align-items:center;gap:6px;margin-top:2px"><span style="font-size:11.5px;color:var(--a-muted);font-family:ui-monospace,Menlo,monospace">{{ r.sku }}</span><span style="display:flex;gap:2px"><sc-for list="{{ r.swatches }}" as="w" hint-placeholder-count="3"><span title="{{ w.name }}" style="width:9px;height:9px;background:{{ w.hex }};border:1px solid var(--a-line-2)"></span></sc-for></span></div></div>
+            <div style="padding:0 10px;color:var(--a-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ r.cat }}</div>
+            <div style="padding:0 10px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;text-decoration:{{ r.strike }};color:{{ r.pc }}">{{ r.price }}</div>
+            <div style="padding:0 10px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:{{ r.sfw }};color:{{ r.sc }}">{{ r.sale }}</div>
+            <div style="padding:0 10px;line-height:1.3"><div style="display:flex;align-items:center;gap:6px"><span style="width:8px;height:8px;background:{{ r.stockColor }}"></span><span style="font-weight:650;font-variant-numeric:tabular-nums">{{ r.available }}</span><span style="color:var(--a-muted);font-size:12px">шт.</span></div><div style="font-size:11.5px;color:var(--a-muted)">{{ r.stockSub }}</div></div>
+            <div style="padding:0 10px"><span style="display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px;background:{{ r.st.bg }};color:{{ r.st.fg }};font-size:11.5px;font-weight:650;white-space:nowrap"><span style="width:6px;height:6px;background:currentColor"></span>{{ r.st.label }}</span></div>
+            <div style="padding:0 10px;color:var(--a-muted);font-size:12px;white-space:nowrap">{{ r.updated }}</div>
+            <div onClick="{{ stop }}" style="position:relative;display:flex;justify-content:flex-end;padding-right:8px">
+              <button onClick="{{ r.menu }}" aria-label="{{ r.menuLabel }}" aria-expanded="{{ r.menuOpen }}" style="width:32px;height:32px;display:flex;align-items:center;justify-content:center;background:transparent;border:1px solid transparent;cursor:pointer;color:var(--a-text)" style-hover="border-color:var(--a-line-2)"><sa-icon name="more" size="16"></sa-icon></button>
+              <sc-if value="{{ r.menuOpen }}" hint-placeholder-val="{{ false }}">
+                <div role="menu" style="position:absolute;right:8px;top:36px;z-index:20;width:210px;background:var(--a-surface);border:1px solid var(--a-line-2);box-shadow:var(--a-shadow-lg);padding:6px 0">
+                  <sc-for list="{{ r.actions }}" as="a" hint-placeholder-count="4"><button role="menuitem" onClick="{{ a.run }}" disabled="{{ a.dis }}" style="width:100%;display:flex;align-items:center;gap:10px;height:34px;padding:0 14px;background:transparent;border:0;cursor:pointer;text-align:left;color:{{ a.fg }};opacity:{{ a.op }}" style-hover="background:var(--a-hover)"><sa-icon name="{{ a.icon }}" size="15"></sa-icon>{{ a.label }}</button></sc-for>
+                </div>
+              </sc-if>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ showCards }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;flex-direction:column;gap:8px;opacity:{{ dim }}">
+      <sc-for list="{{ rows }}" as="r" hint-placeholder-count="6">
+        <a href="{{ r.href }}" onClick="{{ r.link }}" style="display:flex;gap:12px;padding:10px 12px;background:var(--a-surface);border:1px solid var(--a-line);color:var(--a-text)" style-hover="color:var(--a-text)">
+          <span style="flex:none;width:52px;height:66px;background:var(--a-surface-2);overflow:hidden;display:flex;align-items:center;justify-content:center;color:var(--a-faint)"><sc-if value="{{ r.photo }}" hint-placeholder-val="{{ false }}"><img src="{{ r.photo }}" alt="" style="width:100%;height:100%;object-fit:cover"></sc-if><sc-if value="{{ r.noPhoto }}" hint-placeholder-val="{{ true }}"><sa-icon name="image" size="16"></sa-icon></sc-if></span>
+          <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px">
+            <span style="font-weight:650;line-height:1.3">{{ r.name }}</span>
+            <span style="font-size:12px;color:var(--a-muted)">{{ r.sku }} · {{ r.cat }}</span>
+            <span style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><b style="font-variant-numeric:tabular-nums">{{ r.current }}</b><span style="display:inline-flex;align-items:center;height:20px;padding:0 6px;background:{{ r.st.bg }};color:{{ r.st.fg }};font-size:11px;font-weight:650">{{ r.st.label }}</span><span style="display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--a-muted)"><span style="width:7px;height:7px;background:{{ r.stockColor }}"></span>{{ r.available }} шт.</span></span>
+          </span>
+        </a>
+      </sc-for>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ showPager }}" hint-placeholder-val="{{ true }}">
+    <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px">
+      <div style="color:var(--a-muted);font-variant-numeric:tabular-nums">{{ rangeText }}</div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <button onClick="{{ prev }}" disabled="{{ noPrev }}" aria-label="Предыдущая страница" style="width:34px;height:34px;display:flex;align-items:center;justify-content:center;background:var(--a-surface);border:1px solid var(--a-line-2);cursor:pointer;color:var(--a-text);opacity:{{ prevOp }}"><sa-icon name="chevron-left" size="15"></sa-icon></button>
+        <span style="min-width:60px;text-align:center;font-weight:600">{{ pageText }}</span>
+        <button onClick="{{ next }}" disabled="{{ noNext }}" aria-label="Следующая страница" style="width:34px;height:34px;display:flex;align-items:center;justify-content:center;background:var(--a-surface);border:1px solid var(--a-line-2);cursor:pointer;color:var(--a-text);opacity:{{ nextOp }}"><sa-icon name="chevron-right" size="15"></sa-icon></button>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ quick }}" hint-placeholder-val="{{ false }}">
+    <div style="position:fixed;inset:0;z-index:70;display:flex;justify-content:flex-end">
+      <div onClick="{{ closeQuick }}" style="flex:1;background:var(--a-overlay)"></div>
+      <section role="dialog" aria-label="Быстрый просмотр" style="width:520px;max-width:100vw;height:100%;display:flex;flex-direction:column;background:var(--a-surface);border-left:2px solid var(--a-strong);box-shadow:var(--a-shadow-lg)">
+        <div style="height:56px;flex:none;display:flex;align-items:center;gap:8px;padding:0 8px 0 20px;border-bottom:1px solid var(--a-line)"><h2 style="margin:0;flex:1;font-size:15px;font-weight:700">Быстрый просмотр</h2><button onClick="{{ closeQuick }}" aria-label="Закрыть" style="width:40px;height:40px;display:flex;align-items:center;justify-content:center;background:transparent;border:0;cursor:pointer;color:var(--a-text)"><sa-icon name="x" size="18"></sa-icon></button></div>
+        <sc-if value="{{ qvLoading }}" hint-placeholder-val="{{ false }}"><div style="padding:20px;color:var(--a-muted)">Загрузка…</div></sc-if>
+        <sc-if value="{{ qvReady }}" hint-placeholder-val="{{ false }}">
+          <div style="flex:1;overflow-y:auto">
+            <div style="display:flex;gap:16px;padding:18px 20px;border-bottom:1px solid var(--a-line)">
+              <span style="flex:none;width:110px;height:140px;background:var(--a-surface-2);overflow:hidden;display:flex;align-items:center;justify-content:center;color:var(--a-faint)"><sc-if value="{{ qv.photo }}" hint-placeholder-val="{{ false }}"><img src="{{ qv.photo }}" alt="{{ qv.name }}" style="width:100%;height:100%;object-fit:cover"></sc-if><sc-if value="{{ qv.noPhoto }}" hint-placeholder-val="{{ true }}"><sa-icon name="image" size="20"></sa-icon></sc-if></span>
+              <div style="display:flex;flex-direction:column;gap:6px;min-width:0">
+                <div style="font-weight:700;font-size:16px;line-height:1.25">{{ qv.name }}</div>
+                <div style="font-size:12px;color:var(--a-muted);font-family:ui-monospace,Menlo,monospace">{{ qv.sku }}</div>
+                <div style="display:flex;gap:8px;align-items:baseline"><b style="font-size:16px">{{ qv.current }}</b><sc-if value="{{ qv.old }}" hint-placeholder-val="{{ false }}"><s style="color:var(--a-muted)">{{ qv.old }}</s></sc-if></div>
+                <div><span style="display:inline-flex;align-items:center;height:22px;padding:0 8px;background:{{ qv.st.bg }};color:{{ qv.st.fg }};font-size:11.5px;font-weight:650">{{ qv.st.label }}</span></div>
+                <div style="font-size:12px;color:var(--a-muted)">{{ qv.cat }} · {{ qv.collections }}</div>
+              </div>
+            </div>
+            <div style="padding:14px 20px 6px;display:flex;justify-content:space-between;align-items:baseline"><div style="font-weight:700">Остатки по вариантам</div><div style="font-size:12px;color:var(--a-muted)">доступно / на складе</div></div>
+            <div style="padding:0 20px 18px;overflow-x:auto">
+              <div style="display:grid;grid-template-columns:{{ qvCols }};border-top:1px solid var(--a-line);border-left:1px solid var(--a-line);min-width:max-content">
+                <div style="padding:6px 8px;border-right:1px solid var(--a-line);border-bottom:1px solid var(--a-line);background:var(--a-surface-2)"></div>
+                <sc-for list="{{ qvSizes }}" as="s" hint-placeholder-count="5"><div style="padding:6px 8px;border-right:1px solid var(--a-line);border-bottom:1px solid var(--a-line);background:var(--a-surface-2);font-weight:700;font-size:12px;text-align:center">{{ s }}</div></sc-for>
+                <sc-for list="{{ qvMatrix }}" as="row" hint-placeholder-count="3">
+                  <div style="padding:6px 8px;border-right:1px solid var(--a-line);border-bottom:1px solid var(--a-line);display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:12.5px"><span style="width:10px;height:10px;background:{{ row.hex }};border:1px solid var(--a-line-2)"></span>{{ row.name }}</div>
+                  <sc-for list="{{ row.cells }}" as="c" hint-placeholder-count="5"><div title="{{ c.tip }}" style="padding:6px 8px;border-right:1px solid var(--a-line);border-bottom:1px solid var(--a-line);text-align:center;font-variant-numeric:tabular-nums;background:{{ c.bg }};color:{{ c.fg }};font-weight:650;font-size:12.5px">{{ c.text }}</div></sc-for>
+                </sc-for>
+              </div>
+            </div>
+          </div>
+          <div style="flex:none;display:flex;gap:8px;padding:12px 20px;border-top:2px solid var(--a-strong)"><button onClick="{{ qvEdit }}" style="height:38px;padding:0 14px;background:var(--a-primary);color:var(--a-on-primary);border:0;cursor:pointer;font-weight:650;display:flex;align-items:center;gap:8px"><sa-icon name="edit" size="14"></sa-icon>Редактировать</button><button onClick="{{ qvStock }}" style="height:38px;padding:0 14px;background:var(--a-surface);border:1px solid var(--a-line-2);cursor:pointer;font-weight:600;color:var(--a-text)">Остатки на складе</button></div>
+        </sc-if>
+      </section>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ priceDlg }}" hint-placeholder-val="{{ false }}">
+    <div style="position:fixed;inset:0;z-index:90;background:var(--a-overlay);display:flex;align-items:center;justify-content:center;padding:16px">
+      <div role="dialog" aria-modal="true" aria-label="Массовое изменение цен" style="width:480px;max-width:100%;background:var(--a-surface);border:2px solid var(--a-strong);box-shadow:var(--a-shadow-lg)">
+        <div style="padding:20px 22px 8px"><h2 style="margin:0 0 6px;font-size:16px;font-weight:700">Изменить цены · {{ selCount }}</h2><p style="margin:0;color:var(--a-muted);line-height:1.5">Меняется базовая цена. Если цена по акции станет не ниже новой базовой, акция снимается. Результат округляется до 10 ₽.</p></div>
+        <div style="padding:8px 22px;display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end">
+          <div role="group" aria-label="Направление" style="display:flex;border:1px solid var(--a-line-2)"><sc-for list="{{ pdDirs }}" as="x" hint-placeholder-count="2"><button onClick="{{ x.pick }}" aria-pressed="{{ x.on }}" style="height:34px;padding:0 12px;border:0;background:{{ x.bg }};color:{{ x.fg }};font-weight:600;cursor:pointer">{{ x.label }}</button></sc-for></div>
+          <input type="number" min="0" value="{{ pd.value }}" onInput="{{ setPdValue }}" aria-label="Значение" style="width:110px;height:36px;padding:0 10px;border:1px solid var(--a-line-2);background:var(--a-surface);color:var(--a-text)">
+          <div role="group" aria-label="Единица" style="display:flex;border:1px solid var(--a-line-2)"><sc-for list="{{ pdModes }}" as="x" hint-placeholder-count="2"><button onClick="{{ x.pick }}" aria-pressed="{{ x.on }}" style="height:34px;padding:0 12px;border:0;background:{{ x.bg }};color:{{ x.fg }};font-weight:600;cursor:pointer">{{ x.label }}</button></sc-for></div>
+        </div>
+        <div style="padding:6px 22px 0;display:flex;flex-direction:column;gap:4px;max-height:160px;overflow:auto">
+          <sc-for list="{{ pdPreview }}" as="p" hint-placeholder-count="3"><div style="display:flex;justify-content:space-between;gap:8px;font-size:12.5px;padding:4px 0;border-bottom:1px solid var(--a-line)"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ p.name }}</span><span style="white-space:nowrap;font-variant-numeric:tabular-nums">{{ p.from }} → <b>{{ p.to }}</b></span></div></sc-for>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;padding:16px 22px 20px"><button onClick="{{ closePd }}" style="height:36px;padding:0 14px;background:var(--a-surface);border:1px solid var(--a-line-2);cursor:pointer;font-weight:600;color:var(--a-text)">Отмена</button><button onClick="{{ applyPd }}" style="height:36px;padding:0 14px;background:var(--a-primary);color:var(--a-on-primary);border:0;cursor:pointer;font-weight:650">Применить</button></div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ importDlg }}" hint-placeholder-val="{{ false }}">
+    <div style="position:fixed;inset:0;z-index:90;background:var(--a-overlay);display:flex;align-items:center;justify-content:center;padding:16px">
+      <div role="dialog" aria-modal="true" aria-label="Импорт товаров" style="width:520px;max-width:100%;background:var(--a-surface);border:2px solid var(--a-strong);box-shadow:var(--a-shadow-lg)">
+        <div style="padding:20px 22px 8px"><h2 style="margin:0 0 6px;font-size:16px;font-weight:700">Импорт товаров</h2><p style="margin:0;color:var(--a-muted);line-height:1.5">CSV или XLSX: одна строка — один вариант (SKU, название, категория, цвет, размер, цена, остаток). Импорт выполняет сервер: проверка, предпросмотр изменений, затем применение.</p></div>
+        <div style="margin:10px 22px;padding:28px 16px;border:1px dashed var(--a-line-2);display:flex;flex-direction:column;align-items:flex-start;gap:6px;color:var(--a-muted)"><sa-icon name="upload" size="20"></sa-icon><span style="font-weight:600;color:var(--a-text)">Перетащите файл или выберите</span><span style="font-size:12px">В прототипе файл не загружается — нет сервера импорта.</span></div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;padding:12px 22px 20px"><button onClick="{{ closeImport }}" style="height:36px;padding:0 14px;background:var(--a-surface);border:1px solid var(--a-line-2);cursor:pointer;font-weight:600;color:var(--a-text)">Закрыть</button><button disabled="{{ true }}" style="height:36px;padding:0 14px;background:var(--a-primary);color:var(--a-on-primary);border:0;font-weight:650;opacity:.45">Проверить файл</button></div>
+      </div>
+    </div>
+  </sc-if>
+  <sc-if value="{{ anyMenu }}" hint-placeholder-val="{{ false }}"><div onClick="{{ closeMenu }}" style="position:fixed;inset:0;z-index:15"></div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { L: null, sel: [], qLocal: null, menuFor: null, QV: null, quick: null, pd: null, imp: false };
+  componentDidMount() { const boot = () => { if (!window.SKA) return (this.t = setTimeout(boot, 30)); this.off = SKA.on('data', () => this.load()); this.load(); }; boot(); }
+  componentWillUnmount() { this.__dead = true; clearTimeout(this.t); clearTimeout(this.qt); this.off && this.off(); }
+  componentDidUpdate(p) { if (p.qs !== this.props.qs) { this.load(); this.setState({ sel: [] }); } }
+  q() { return this.props.query || {}; }
+  load() { return SKA.load(this, 'L', () => SKA.api.products.list(Object.assign({ pageSize: 20 }, this.q()))); }
+  setQ(patch, keep) { const q = Object.assign({}, this.q(), patch); if (!keep) delete q.page; SKA.go('/products' + SKA.qs(q), { replace: true }); }
+  openQuick(id) { this.setState({ quick: id, menuFor: null }); SKA.load(this, 'QV', () => SKA.api.products.get(id)); }
+  async bulk(action, value, extra) {
+    const ids = this.state.sel; if (!ids.length || value === '') return;
+    const names = { active: 'Опубликовать', hidden: 'Скрыть', draft: 'Перевести в черновики', archived: 'Отправить в архив' };
+    if (action !== 'price' && !(await SKA.confirm({ title: (action === 'category' ? 'Сменить категорию' : names[value]) + ' · ' + SKA.plural(ids.length, ['товар', 'товара', 'товаров']) + '?', body: action === 'category' ? 'Новая категория: ' + SKA.CAT[value].name + '. Изменение попадёт в журнал действий.' : value === 'archived' ? 'Товары пропадут с сайта и из списков по умолчанию. Остатки и история сохранятся, вернуть можно из вкладки «Архив».' : 'Изменение статуса публикации повлияет на витрину магазина.', confirmLabel: 'Применить', danger: value === 'archived' }))) return;
+    try { await SKA.api.products.bulk(Object.assign({ ids, action, value }, extra)); this.setState({ sel: [], pd: null }); SKA.toast('Обновлено: ' + SKA.plural(ids.length, ['товар', 'товара', 'товаров'])); } catch (e) { SKA.toast(e.message, { kind: 'error' }); }
+  }
+  async rowAction(kind, r) {
+    this.setState({ menuFor: null });
+    if (kind === 'edit') return SKA.go('/products/' + r.id);
+    if (kind === 'quick') return this.openQuick(r.id);
+    try {
+      if (kind === 'dup') { const x = await SKA.api.products.duplicate(r.id); SKA.toast('Создана копия-черновик · остатки не копируются', { action: { label: 'Открыть', run: () => SKA.go('/products/' + x.id) } }); }
+      if (kind === 'archive' && (await SKA.confirm({ title: 'Архивировать «' + r.name + '»?', body: 'Товар скроется с сайта. Остатки, заказы и история сохранятся.', confirmLabel: 'В архив', danger: true }))) { await SKA.api.products.bulk({ ids: [r.id], action: 'status', value: 'archived' }); SKA.toast('Товар в архиве', { action: { label: 'Отменить', run: () => SKA.api.products.bulk({ ids: [r.id], action: 'status', value: r.status }) } }); }
+      if (kind === 'restore') { await SKA.api.products.bulk({ ids: [r.id], action: 'status', value: 'draft' }); SKA.toast('Восстановлен как черновик'); }
+    } catch (e) { SKA.toast(e.message, { kind: 'error' }); }
+  }
+  renderVals() {
+    if (!window.SKA) return { tabs: [], selects: [], rows: [], catOpts: [], si: {}, qv: {}, qvSizes: [], qvMatrix: [], pd: {}, pdDirs: [], pdModes: [], pdPreview: [] };
+    const q = this.q(), L = this.state.L || {}, d = L.data, bp = this.props.bp || 'desktop';
+    const rows = d ? d.items : [], f = d ? d.facets : {}, sel = this.state.sel;
+    const sort = q.sort || 'updatedAt:desc', [sk, sd] = sort.split(':');
+    const setSort = (k) => () => this.setQ({ sort: k + ':' + (sk === k && sd === 'desc' ? 'asc' : 'desc') });
+    const ico = (k) => (sk === k ? (sd === 'asc' ? 'arrow-up' : 'arrow-down') : 'sort');
+    const opt = (pairs) => pairs.map(([v, l]) => ({ v, l }));
+    const selDef = (key, label, all, options) => ({ label, value: q[key] || '', border: q[key] ? 'var(--a-text)' : 'var(--a-line-2)', fw: q[key] ? 650 : 500, options: opt([['', all]].concat(options)), change: (e) => this.setQ({ [key]: e.target.value }) });
+    const SC = { in: 'var(--a-ok)', low: 'var(--a-warn)', out: 'var(--a-bad)' };
+    const page = d ? d.page : 1, pages = d ? d.pages : 1;
+    const QV = this.state.QV || {}, qd = QV.data;
+    const pd = this.state.pd;
+    const pdCalc = (price) => { if (!pd) return price; const v = (+pd.value || 0) * (pd.dir === 'down' ? -1 : 1); const n = pd.mode === 'percent' ? price * (1 + v / 100) : price + v; return Math.max(1, Math.round(n / 10) * 10); };
+    const canCreate = SKA.can('products.create'), canExport = SKA.can('products.export'), canPrices = SKA.can('prices');
+    let qvSizes = [], qvMatrix = [];
+    if (qd) { qvSizes = [...new Set(qd.variants.map((v) => v.size))]; qvMatrix = [...new Set(qd.variants.map((v) => v.color))].map((c) => ({ name: SKA.COLORS[c][0], hex: SKA.COLORS[c][1], cells: qvSizes.map((s) => { const v = qd.variants.find((x) => x.color === c && x.size === s); if (!v) return { text: '—', bg: 'transparent', fg: 'var(--a-faint)', tip: 'Нет варианта' }; const t = SKA.tone(v.state === 'out' ? 'bad' : v.state === 'low' ? 'warn' : 'neutral'); return { text: Math.max(0, v.available) + ' / ' + v.onHand, bg: v.state === 'in' ? 'transparent' : t.bg, fg: v.state === 'in' ? 'var(--a-text)' : t.fg, tip: v.sku + ' · резерв ' + v.reserved }; }) })); }
+    return {
+      subtitle: d ? SKA.plural(f.all, ['товар', 'товара', 'товаров']) + ' в каталоге · демо-данные, фото — иллюстрации' : 'Загрузка…',
+      tabs: [['', 'Все', f.all], ['active', 'Активные', f.active], ['draft', 'Черновики', f.draft], ['hidden', 'Скрытые', f.hidden], ['archived', 'Архив', f.archived]].map(([k, label, n]) => { const on = (q.status || '') === k; return { label, count: n == null ? '·' : n, on, border: on ? 'var(--a-strong)' : 'transparent', fw: on ? 700 : 550, fg: on ? 'var(--a-text)' : 'var(--a-muted)', pick: () => this.setQ({ status: k }) }; }),
+      q: this.state.qLocal != null ? this.state.qLocal : q.q || '', onQ: (e) => { const v = e.target.value; this.setState({ qLocal: v }); clearTimeout(this.qt); this.qt = setTimeout(() => this.setQ({ q: v }), 300); },
+      selects: [selDef('cat', 'Категория', 'Все категории', SKA.CATEGORIES.map((c) => [c.id, c.name])), selDef('stock', 'Наличие', 'Любое наличие', [['in', 'В наличии'], ['low', 'Есть варианты на исходе'], ['out', 'Нет в наличии']]), { label: 'Сортировка', value: sort, border: 'var(--a-line-2)', fw: 500, options: opt([['updatedAt:desc', 'Сначала обновлённые'], ['name:asc', 'По названию'], ['price:asc', 'Сначала дешёвые'], ['price:desc', 'Сначала дорогие'], ['available:asc', 'Меньше остаток']]), change: (e) => this.setQ({ sort: e.target.value }) }],
+      hasFilters: ['q', 'cat', 'stock'].some((k) => q[k]), resetFilters: () => { this.setState({ qLocal: '' }); SKA.go('/products' + (q.status ? '?status=' + q.status : ''), { replace: true }); },
+      noCreate: !canCreate, createOp: canCreate ? 1 : 0.5, create: () => SKA.go('/products/new'),
+      noExport: !canExport, exportOp: canExport ? 1 : 0.5,
+      exportCSV: async () => { try { const all = await SKA.api.products.list(Object.assign({}, q, { page: 1, pageSize: 1000 })); SKA.downloadCSV('skos-products-demo.csv', ['SKU', 'Название', 'Категория', 'Цена, ₽', 'Цена по акции, ₽', 'Доступно', 'На складе', 'Вариантов', 'Статус', 'Обновлён'], all.items.map((r) => [r.sku, r.name, r.catName, r.price, r.salePrice || '', r.available, r.onHand, r.variants, SKA.badge('product', r.status).label, SKA.date(r.updatedAt)])); SKA.toast('Экспортировано: ' + SKA.plural(all.items.length, ['товар', 'товара', 'товаров'])); } catch (e) { SKA.toast(e.message, { kind: 'error' }); } },
+      openImport: () => this.setState({ imp: true }), closeImport: () => this.setState({ imp: false }), importDlg: this.state.imp,
+      hasSel: sel.length > 0 && bp !== 'mobile', selCount: sel.length, clearSel: () => this.setState({ sel: [] }),
+      noPrices: !canPrices, pricesOp: canPrices ? 1 : 0.5, pricesTitle: canPrices ? '' : 'Нужно право «Изменение цен»', openBulkPrice: () => this.setState({ pd: { dir: 'up', mode: 'percent', value: '10' } }),
+      catOpts: opt(SKA.CATEGORIES.map((c) => [c.id, c.name])), bulkCat: (e) => this.bulk('category', e.target.value), bulkStatus: (e) => this.bulk('status', e.target.value),
+      isError: L.status === 'error' || L.status === 'denied', error: L.error, reload: () => this.load(), isEmpty: L.status === 'empty',
+      showTable: bp !== 'mobile' && L.status !== 'empty' && L.status !== 'error', showCards: bp === 'mobile' && L.status !== 'empty' && L.status !== 'error', dim: L.status === 'loading' ? 0.5 : 1,
+      cols: '40px 52px minmax(220px,2.2fr) minmax(120px,1fr) 96px 96px 120px 120px 100px 48px',
+      si: { name: ico('name'), price: ico('price'), available: ico('available'), updatedAt: ico('updatedAt') }, sortName: setSort('name'), sortPrice: setSort('price'), sortStock: setSort('available'), sortUpd: setSort('updatedAt'),
+      allSel: rows.length > 0 && rows.every((r) => sel.includes(r.id)), toggleAll: () => { const all = rows.every((r) => sel.includes(r.id)); this.setState({ sel: all ? sel.filter((id) => !rows.some((r) => r.id === id)) : Array.from(new Set(sel.concat(rows.map((r) => r.id)))) }); },
+      stop: (e) => e.stopPropagation(),
+      anyMenu: !!this.state.menuFor, closeMenu: () => this.setState({ menuFor: null }),
+      rows: rows.map((r) => { const on = sel.includes(r.id), mo = this.state.menuFor === r.id; return {
+        name: r.name, sku: r.sku, cat: r.catName, photo: r.photo || '', noPhoto: !r.photo, href: '#/products/' + r.id,
+        swatches: r.colors.slice(0, 5).map((c) => ({ hex: SKA.COLORS[c][1], name: SKA.COLORS[c][0] })),
+        price: SKA.fmt(r.price), strike: r.salePrice ? 'line-through' : 'none', pc: r.salePrice ? 'var(--a-muted)' : 'var(--a-text)', sale: r.salePrice ? SKA.fmt(r.salePrice) : '—', sfw: r.salePrice ? 700 : 400, sc: r.salePrice ? 'var(--a-text)' : 'var(--a-faint)', current: SKA.fmt(r.salePrice || r.price),
+        available: Math.max(0, r.available), stockColor: SC[r.stock], stockSub: SKA.plural(r.variants, ['вариант', 'варианта', 'вариантов']) + (r.lowCount ? ' · ' + r.lowCount + ' на исходе' : ''),
+        st: SKA.badge('product', r.status), updated: SKA.rel(r.updatedAt),
+        sel: on, bg: on ? 'var(--a-sel)' : 'transparent', selLabel: 'Выбрать ' + r.name, toggle: () => this.setState({ sel: on ? sel.filter((x) => x !== r.id) : sel.concat([r.id]) }),
+        open: () => SKA.go('/products/' + r.id), link: (e) => { e.preventDefault(); SKA.go('/products/' + r.id); },
+        menuOpen: mo, menuLabel: 'Действия: ' + r.name, menu: () => this.setState({ menuFor: mo ? null : r.id }),
+        actions: [['edit', 'Редактировать', 'edit', 'products.edit'], ['quick', 'Быстрый просмотр', 'eye', null], ['dup', 'Дублировать', 'copy', 'products.create']].concat(r.status === 'archived' ? [['restore', 'Восстановить', 'refresh', 'products.edit']] : [['archive', 'Архивировать', 'archive', 'products.delete']]).map(([k, label, icon, perm]) => { const dis = perm && !SKA.can(perm) && k !== 'edit'; return { label, icon, dis, op: dis ? 0.45 : 1, fg: k === 'archive' ? 'var(--a-bad)' : 'var(--a-text)', run: () => this.rowAction(k, r) }; })
+      }; }),
+      showPager: L.status !== 'empty' && L.status !== 'error', rangeText: d ? (d.total ? (page - 1) * d.pageSize + 1 + '–' + Math.min(d.total, page * d.pageSize) + ' из ' + d.total : '0') : '…', pageText: page + ' / ' + pages,
+      noPrev: page <= 1, noNext: page >= pages, prevOp: page <= 1 ? 0.4 : 1, nextOp: page >= pages ? 0.4 : 1, prev: () => this.setQ({ page: page - 1 }, true), next: () => this.setQ({ page: page + 1 }, true),
+      quick: !!this.state.quick, closeQuick: () => this.setState({ quick: null }), qvLoading: QV.status === 'loading' && !qd, qvReady: !!qd,
+      qv: qd ? { name: qd.name, sku: qd.sku, photo: qd.media[0] ? qd.media[0].src : '', noPhoto: !qd.media[0], current: SKA.fmt(qd.salePrice || qd.price), old: qd.salePrice ? SKA.fmt(qd.price) : '', st: SKA.badge('product', qd.status), cat: (SKA.CAT[qd.cat] || {}).name, collections: qd.collections.map((c) => (SKA.COLLECTIONS.find((x) => x.id === c) || {}).name).join(', ') || 'без коллекций' } : { st: {} },
+      qvSizes, qvMatrix, qvCols: '120px repeat(' + Math.max(1, qvSizes.length) + ',minmax(64px,1fr))',
+      qvEdit: () => SKA.go('/products/' + this.state.quick), qvStock: () => SKA.go('/inventory?q=' + encodeURIComponent(qd ? qd.sku : '')),
+      priceDlg: !!pd, pd: pd || {}, closePd: () => this.setState({ pd: null }), setPdValue: (e) => this.setState({ pd: Object.assign({}, pd, { value: e.target.value }) }),
+      pdDirs: [['up', 'Повысить'], ['down', 'Понизить']].map(([k, label]) => ({ label, on: pd && pd.dir === k, bg: pd && pd.dir === k ? 'var(--a-strong)' : 'transparent', fg: pd && pd.dir === k ? 'var(--a-bg)' : 'var(--a-text)', pick: () => this.setState({ pd: Object.assign({}, pd, { dir: k }) }) })),
+      pdModes: [['percent', '%'], ['fixed', '₽']].map(([k, label]) => ({ label, on: pd && pd.mode === k, bg: pd && pd.mode === k ? 'var(--a-strong)' : 'transparent', fg: pd && pd.mode === k ? 'var(--a-bg)' : 'var(--a-text)', pick: () => this.setState({ pd: Object.assign({}, pd, { mode: k }) }) })),
+      pdPreview: pd ? rows.filter((r) => sel.includes(r.id)).map((r) => ({ name: r.name, from: SKA.fmt(r.price), to: SKA.fmt(pdCalc(r.price)) })) : [],
+      applyPd: () => { const v = (+pd.value || 0) * (pd.dir === 'down' ? -1 : 1); if (!v) return SKA.toast('Укажите значение', { kind: 'error' }); this.bulk('price', 'x', { mode: pd.mode, value: v }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

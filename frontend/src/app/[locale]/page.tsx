@@ -13,6 +13,8 @@ import { Kicker } from "@/components/ui/misc";
 import { NewArrivals } from "@/components/home/new-arrivals";
 import { ProductCarousel } from "@/components/home/product-carousel";
 import { ProductCard } from "@/components/product/product-card";
+import { getBackendHome } from "@/infrastructure/api/home-content";
+import { ManagedHome } from "@/components/home/managed-home";
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -36,6 +38,8 @@ export default async function HomePage({ params }: Props) {
   const i18n = getI18n(locale);
   const { t, p, href } = i18n;
   const ctx = await getRequestContext(locale);
+  const managed = await getBackendHome(ctx);
+  if (managed) return <ManagedHome home={managed} locale={locale} />;
   const repos = getRepositories();
 
   // Параллельные запросы — без каскада ожиданий.

@@ -1,0 +1,244 @@
+{
+  "imt_id": 3193890015,
+  "nm_id": 1279733746,
+  "imt_name": "Рубашка летняя с длинным рукавом",
+  "slug": "rubashka-letnyaya-s-dlinnym-rukavom",
+  "subj_name": "Рубашки",
+  "subj_root_name": "Одежда",
+  "vendor_code": "SKOS-KYR серый",
+  "options": [
+    {
+      "name": "Цвет",
+      "value": "серый",
+      "charc_type": 1,
+      "is_variable": true,
+      "variable_values": [
+        "серый"
+      ],
+      "variable_value_IDs": [
+        20214430
+      ]
+    },
+    {
+      "name": "Пол",
+      "value": "Мужской",
+      "charc_type": 1
+    },
+    {
+      "name": "Покрой",
+      "value": "прямой",
+      "charc_type": 1
+    },
+    {
+      "name": "Тип карманов",
+      "value": "без карманов",
+      "charc_type": 1
+    },
+    {
+      "name": "Особенности модели",
+      "value": "Элегантность",
+      "charc_type": 1
+    },
+    {
+      "name": "Декоративные элементы",
+      "value": "нет",
+      "charc_type": 1
+    }
+  ],
+  "sizes_table": {
+    "details_props": [
+      "RU",
+      "Обхват талии, в см",
+      "Обхват груди, в см",
+      "Обхват шеи, в см"
+    ],
+    "values": [
+      {
+        "tech_size": "XL",
+        "chrt_id": 1885659345,
+        "details": [
+          "52",
+          "94-98",
+          "106-110",
+          "41-42"
+        ]
+      },
+      {
+        "tech_size": "2XL",
+        "chrt_id": 1885659340,
+        "details": [
+          "54",
+          "98-102",
+          "110-114",
+          "43-44"
+        ]
+      },
+      {
+        "tech_size": "S",
+        "chrt_id": 1885659344,
+        "details": [
+          "46",
+          "82-86",
+          "94-98",
+          "37"
+        ]
+      },
+      {
+        "tech_size": "M",
+        "chrt_id": 1885659343,
+        "details": [
+          "48",
+          "86-90",
+          "98-102",
+          "38"
+        ]
+      },
+      {
+        "tech_size": "L",
+        "chrt_id": 1885659342,
+        "details": [
+          "50",
+          "90-94",
+          "102-106",
+          "39-40"
+        ]
+      }
+    ]
+  },
+  "certificate": {
+    "verified": true
+  },
+  "nm_colors_names": "серый",
+  "colors": [
+    1279677603,
+    1279659624,
+    1279570980,
+    1279625535,
+    1279629465,
+    1279733746,
+    1279604957,
+    1279690548,
+    1279704160,
+    1279638873,
+    1279611258,
+    1279587593
+  ],
+  "kinds": [
+    "Мужской"
+  ],
+  "kinds_id": [
+    15000704
+  ],
+  "full_colors": [
+    {
+      "nm_id": 1279677603
+    },
+    {
+      "nm_id": 1279659624
+    },
+    {
+      "nm_id": 1279570980
+    },
+    {
+      "nm_id": 1279625535
+    },
+    {
+      "nm_id": 1279629465
+    },
+    {
+      "nm_id": 1279733746
+    },
+    {
+      "nm_id": 1279604957
+    },
+    {
+      "nm_id": 1279690548
+    },
+    {
+      "nm_id": 1279704160
+    },
+    {
+      "nm_id": 1279638873
+    },
+    {
+      "nm_id": 1279611258
+    },
+    {
+      "nm_id": 1279587593
+    }
+  ],
+  "selling": {
+    "brand_name": "SKOS",
+    "brand_hash": "D7DA8277D18C3CA7",
+    "supplier_id": 250037737
+  },
+  "media": {
+    "photo_count": 24
+  },
+  "data": {
+    "subject_id": 184,
+    "subject_root_id": 1,
+    "chrt_ids": [
+      1885659344,
+      1885659345,
+      1885659343,
+      1885659340,
+      1885659342
+    ]
+  },
+  "grouped_options": [
+    {
+      "group_name": "Основная информация",
+      "options": [
+        {
+          "name": "Цвет",
+          "value": "серый",
+          "charc_type": 1,
+          "is_variable": true,
+          "variable_values": [
+            "серый"
+          ],
+          "variable_value_IDs": [
+            20214430
+          ]
+        },
+        {
+          "name": "Пол",
+          "value": "Мужской",
+          "charc_type": 1
+        }
+      ]
+    },
+    {
+      "group_name": "Дополнительная информация",
+      "options": [
+        {
+          "name": "Покрой",
+          "value": "прямой",
+          "charc_type": 1
+        },
+        {
+          "name": "Тип карманов",
+          "value": "без карманов",
+          "charc_type": 1
+        },
+        {
+          "name": "Особенности модели",
+          "value": "Элегантность",
+          "charc_type": 1
+        },
+        {
+          "name": "Декоративные элементы",
+          "value": "нет",
+          "charc_type": 1
+        }
+      ]
+    }
+  ],
+  "need_kiz": true,
+  "has_tnvd_okpd": true,
+  "user_flags": 1,
+  "properties": 0,
+  "update_date": "2026-08-16T10:56:45.177515Z",
+  "create_date": "2026-07-19T08:47:44.778296Z"
+}

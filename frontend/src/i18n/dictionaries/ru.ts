@@ -32,6 +32,7 @@ export const ru = {
     breadcrumbs: "Навигационная цепочка",
     skipToContent: "Перейти к содержимому",
     categories: "Категории",
+    virtualWardrobe: "AI Гардероб",
     categoryLinks: { suits: "Костюмы", shirts: "Рубашки", polo: "Поло", trousers: "Брюки", knitwear: "Трикотаж" },
   },
   common: {
@@ -165,6 +166,8 @@ export const ru = {
     chipPriceTo: "Цена до {to}",
   },
   product: {
+    onWildberries: "Смотреть на Wildberries",
+    tryOnLink: "Примерить в виртуальной примерочной",
     article: "Арт.",
     sku: "Артикул",
     selectColor: "Цвет: {name}",

@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap">
+<link rel="stylesheet" href="_ds/modernist-272e5b61-69e7-4222-8480-ed1036f9b7dd/styles.css">
+<link rel="stylesheet" href="skos-tokens.css">
+<link rel="stylesheet" href="skos-admin.css">
+<script src="_ds/modernist-272e5b61-69e7-4222-8480-ed1036f9b7dd/_ds_bundle.js"></script>
+<script src="skos-admin-icons.js"></script>
+<script src="skos-admin-api.js"></script>
+</helmet>
+<div data-screen-label="Inventory" style="display:flex;flex-direction:column;gap:16px;font-family:Manrope,system-ui,sans-serif;color:var(--a-text)">
+  <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;padding-bottom:16px;border-bottom:2px solid var(--a-strong)">
+    <div><div style="font-size:12px;color:var(--a-muted);margin-bottom:4px">Каталог</div><h1 style="margin:0;font-size:24px;font-weight:700;letter-spacing:-.015em">Остатки и склады</h1>
+      <div style="margin-top:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;color:var(--a-muted)"><sa-icon name="warehouse" size="14"></sa-icon><select aria-label="Склад" value="main" onChange="{{ whChange }}" style="height:28px;padding:0 6px;border:1px solid var(--a-line-2);background:var(--a-surface);color:var(--a-text);font-weight:650"><option value="main">Основной склад</option><option value="add">+ Добавить склад…</option></select><span>Один склад на старте · модель данных поддерживает несколько</span></div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button onClick="{{ startCount }}" disabled="{{ noEdit }}" style="height:36px;padding:0 12px;display:flex;align-items:center;gap:8px;background:var(--a-surface);border:1px solid var(--a-line-2);cursor:pointer;font-weight:600;color:var(--a-text);opacity:{{ editOp }}"><sa-icon name="clipboard" size="15"></sa-icon><span>Инвентаризация</span></button>
+      <button disabled="{{ true }}" title="Нужно минимум два склада" style="height:36px;padding:0 12px;display:flex;align-items:center;gap:8px;background:var(--a-surface);border:1px solid var(--a-line-2);font-weight:600;color:var(--a-text);opacity:.45"><sa-icon name="transfer" size="15"></sa-icon><span>Перемещение</span></button>
+      <button onClick="{{ openReceive }}" disabled="{{ noCreate }}" style="height:36px;padding:0 14px;display:flex;align-items:center;gap:8px;background:var(--a-primary);color:var(--a-on-primary);border:0;cursor:pointer;font-weight:650;opacity:{{ createOp }}" style-hover="background:var(--a-primary-hover)"><sa-icon name="package-plus" size="15"></sa-icon><span>Приёмка</span></button>
+    </div>
+  </div>
+
+  <section aria-label="Сводка" style="display:grid;grid-template-columns:{{ sumCols }};gap:1px;background:var(--a-line);border:1px solid var(--a-line)">
+    <sc-for list="{{ summary }}" as="s" hint-placeholder-count="6">
+      <button onClick="{{ s.go }}" style="display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:14px 16px;background:var(--a-surface);border:0;cursor:{{ s.cursor }};text-align:left;color:var(--a-text)" style-hover="background:var(--a-hover)"><span style="font-size:12px;color:var(--a-muted);font-weight:600">{{ s.label }}</span><span style="font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;color:{{ s.vc }}">{{ s.value }}</span><span style="font-size:11.5px;color:var(--a-faint)">{{ s.hint }}</span></button>
+    </sc-for>
+  </section>
+
+  <div role="tablist" aria-label="Режим" style="display:flex;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--a-line)">
+    <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="3"><button role="tab" aria-selected="{{ t.on }}" onClick="{{ t.pick }}" style="flex:none;display:flex;align-items:center;gap:6px;height:40px;padding:0 12px;background:transparent;border:0;border-bottom:2px solid {{ t.border }};margin-bottom:-1px;cursor:pointer;font-weight:{{ t.fw }};color:{{ t.fg }};white-space:nowrap">{{ t.label }}<sc-if value="{{ t.hasCount }}" hint-placeholder-val="{{ false }}"><span style="font-size:11px;font-weight:700;padding:1px 6px;background:{{ t.cbg }};color:{{ t.cfg }}">{{ t.count }}</span></sc-if></button></sc-for>
+  </div>
+
+  <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+    <label style="flex:1 1 260px;min-width:0;display:flex;align-items:center;gap:8px;height:36px;padding:0 10px;background:var(--a-surface);border:1px solid var(--a-line-2)"><sa-icon name="search" size="15"></sa-icon><input value="{{ q }}" onInput="{{ onQ }}" placeholder="{{ qPh }}" aria-label="Поиск" style="flex:1;min-width:0;height:34px;border:0;outline:0;background:transparent;color:var(--a-text)"></label>
+    <sc-if value="{{ isStock }}" hint-placeholder-val="{{ true }}">
+      <select aria-label="Категория" value="{{ cat }}" onChange="{{ setCat }}" style="height:36px;padding:0 28px 0 10px;background:var(--a-surface);border:1px solid var(--a-line-2);color:var(--a-text);cursor:pointer"><option value="">Все категории</option><sc-for list="{{ catOpts }}" as="o" hint-placeholder-count="9"><option value="{{ o.v }}">{{ o.l }}</option></sc-for></select>
+      <sc-if value="{{ isAll }}" hint-placeholder-val="{{ true }}"><select aria-label="Наличие" value="{{ stateF }}" onChange="{{ setState }}" style="height:36px;padding:0 28px 0 10px;background:var(--a-surface);border:1px solid var(--a-line-2);color:var(--a-text);cursor:pointer"><option value="">Любое наличие</option><option value="in">В наличии</option><option value="low">Мало</option><option value="out">Нет в наличии</option></select></sc-if>
+    </sc-if>
+    <sc-if value="{{ isMoves }}" hint-placeholder-val="{{ false }}"><select aria-label="Тип операции" value="{{ moveType }}" onChange="{{ setMoveType }}" style="height:36px;padding:0 28px 0 10px;background:var(--a-surface);border:1px solid var(--a-line-2);color:var(--a-text);cursor:pointer"><option value="">Все операции</option><sc-for list="{{ moveTypes }}" as="o" hint-placeholder-count="6"><option value="{{ o.v }}">{{ o.l }}</option></sc-for></select></sc-if>
+  </div>
+
+  <sc-if value="{{ counting }}" hint-placeholder-val="{{ false }}">
+    <div role="status" style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 14px;background:var(--a-strong);color:var(--a-bg)">
+      <sa-icon name="clipboard" size="16"></sa-icon><span style="flex:1;min-width:200px;font-weight:600;line-height:1.4">Инвентаризация: введите фактическое количество в колонке «Факт». Пустые поля не меняются. Расхождений: {{ diffCount }}</span>
+      <button onClick="{{ cancelCount }}" style="height:32px;padding:0 10px;background:transparent;border:1px solid currentColor;color:inherit;cursor:pointer;font-weight:600">Отмена</button>
+      <button onClick="{{ applyCount }}" disabled="{{ noDiff }}" style="height:32px;padding:0 12px;background:var(--a-bg);color:var(--a-text);border:0;cursor:pointer;font-weight:700;opacity:{{ diffOp }}">Применить расхождения</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isError }}" hint-placeholder-val="{{ false }}"><div role="alert" style="display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:40px 24px;background:var(--a-surface);border:1px solid var(--a-line)"><span style="color:var(--a-bad)"><sa-icon name="alert" size="22"></sa-icon></span><div style="font-weight:700;font-size:15px">Не удалось загрузить данные склада</div><div style="color:var(--a-muted)">{{ error }}</div><button onClick="{{ reload }}" style="height:34px;padding:0 12px;background:var(--a-surface);border:1px solid var(--a-line-2);cursor:pointer;font-weight:600;color:var(--a-text)">Повторить</button></div></sc-if>
+  <sc-if value="{{ isEmpty }}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:40px 24px;background:var(--a-surface);border:1px solid var(--a-line)"><span style="color:var(--a-ok)"><sa-icon name="check-circle" size="22"></sa-icon></span><div style="font-weight:700;font-size:15px">{{ emptyTitle }}</div><div style="color:var(--a-muted)">{{ emptyText }}</div></div></sc-if>
+
+  <sc-if value="{{ showStockTable }}" hint-placeholder-val="{{ true }}">
+    <div style="background:var(--a-surface);border:1px solid var(--a-line);overflow-x:auto;opacity:{{ dim }}">
+      <div role="table" aria-label="Остатки по вариантам" style="min-width:980px">
+        <div role="row" style="display:grid;grid-template-columns:{{ cols }};gap:0 10px;align-items:center;height:38px;padding:0 14px;background:var(--a-surface-2);border-bottom:1px solid var(--a-line-2);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--a-muted)">
+          <span>Товар</span><span>SKU</span><span>Цвет · размер</span><span style="text-align:right">На складе</span><span style="text-align:right">Резерв</span><span style="text-align:right">Доступно</span><span style="text-align:right">Порог</span><span>Статус</span><span style="text-align:right">{{ lastCol }}</span>
+        </div>
+        <sc-for list="{{ rows }}" as="r" hint-placeholder-count="10">
+          <div role="row" style="display:grid;grid-template-columns:{{ cols }};gap:0 10px;align-items:center;min-height:56px;padding:4px 14px;border-bottom:1px solid var(--a-line);background:{{ r.bg }};opacity:{{ r.op }}" style-hover="background:var(--a-hover)">
+            <span style="display:flex;align-items:center;gap:10px;min-width:0"><span style="flex:none;width:32px;height:40px;background:var(--a-surface-2);overflow:hidden;display:flex;align-items:center;justify-content:center;color:var(--a-faint)"><sc-if value="{{ r.photo }}" hint-placeholder-val="{{ false }}"><img src="{{ r.photo }}" alt="" style="width:100%;height:100%;object-fit:cover"></sc-if><sc-if value="{{ r.noPhoto }}" hint-placeholder-val="{{ true }}"><sa-icon name="shirt" size="13"></sa-icon></sc-if></span><a href="{{ r.href }}" onClick="{{ r.goProduct }}" style="min-width:0;font-weight:600;color:var(--a-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ r.name }}</a></span>
+            <span style="font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:var(--a-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ r.sku }}</span>
+            <span style="display:flex;align-items:center;gap:6px;white-space:nowrap"><span style="width:12px;height:12px;background:{{ r.hex }};border:1px solid var(--a-line-2)"></span>{{ r.color }} · <b>{{ r.size }}</b></span>
+            <span style="text-align:right;font-variant-numeric:tabular-nums;font-weight:600">{{ r.onHand }}</span>
+            <span style="text-align:right;font-variant-numeric:tabular-nums;color:{{ r.rc }}">{{ r.reserved }}</span>
+            <span style="text-align:right;font-variant-numeric:tabular-nums;font-weight:700;color:{{ r.ac }}">{{ r.available }}</span>
+            <span style="display:flex;justify-content:flex-end"><input type="number" min="0" value="{{ r.min }}" onChange="{{ r.setMin }}" disabled="{{ noEdit }}" aria-label="{{ r.minLabel }}" style="width:56px;height:28px;padding:0 6px;border:1px solid var(--a-line);background:transparent;color:var(--a-text);text-align:right;font-variant-numeric:tabular-nums" style-focus="border-color:var(--a-text)"></span>
+            <span><span style="display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px;background:{{ r.st.bg }};color:{{ r.st.fg }};font-size:11.5px;font-weight:650;white-space:nowrap"><span style="width:6px;height:6px;background:currentColor"></span>{{ r.st.label }}</span></span>
+            <span style="display:flex;justify-content:flex-end">
+              <sc-if value="{{ counting }}" hint-placeholder-val="{{ false }}"><input type="number" min="0" value="{{ r.fact }}" onInput="{{ r.setFact }}" placeholder="{{ r.onHand }}" aria-label="{{ r.factLabel }}" style="width:80px;height:30px;padding:0 6px;border:1px solid {{ r.factBorder }};background:var(--a-surface);color:var(--a-text);text-align:right;font-weight:700"></sc-if>
+              <sc-if value="{{ notCounting }}" hint-placeholder-val="{{ true }}"><button onClick="{{ r.adjust }}" disabled="{{ noEdit }}" style="height:30px;padding:0 10px;background:var(--a-surface);border:1px solid var(--a-line-2);cursor:pointer;font-weight:600;font-size:12.5px;color:var(--a-text);opacity:{{ editOp }}">Корректировать</button></sc-if>
+            </span>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ showStockCards }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;flex-direction:column;gap:8px;opacity:{{ dim }}">
+      <sc-for list="{{ rows }}" as="r" hint-placeholder-count="6">
+        <div style="display:flex;flex-direction:column;gap:8px;padding:12px 14px;background:var(--a-surface);border:1px solid var(--a-line)">
+          <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div style="min-width:0;line-height:1.3"><div style="font-weight:650">{{ r.name }}</div><div style="font-size:12px;color:var(--a-muted)">{{ r.color }} · {{ r.size }} · {{ r.sku }}</div></div><span style="flex:none;display:inline-flex;align-items:center;height:22px;padding:0 8px;background:{{ r.st.bg }};color:{{ r.st.fg }};font-size:11.5px;font-weight:650">{{ r.st.label }}</span></div>
+          <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--a-line)"><div style="padding:6px 8px;border-right:1px solid var(--a-line)"><div style="font-size:11px;color:var(--a-muted)">На складе</div><b>{{ r.onHand }}</b></div><div style="padding:6px 8px;border-right:1px solid var(--a-line)"><div style="font-size:11px;color:var(--a-muted)">Резерв</div><b>{{ r.reserved }}</b></div><div style="padding:6px 8px"><div style="font-size:11px;color:var(--a-muted)">Доступно</div><b style="color:{{ r.ac }}">{{ r.available }}</b></div></div>
+          <sc-if value="{{ counting }}" hint-placeholder-val="{{ false }}"><label style="display:flex;align-items:center;gap:8px;font-weight:600">Факт<input type="number" min="0" value="{{ r.fact }}" onInput="{{ r.setFact }}" placeholder="{{ r.onHand }}" style="flex:1;height:44px;padding:0 10px;border:1px solid {{ r.factBorder }};background:var(--a-surface);color:var(--a-text);font-weight:700"></label></sc-if>
+          <sc-if value="{{ notCounting }}" hint-placeholder-val="{{ true }}"><button onClick="{{ r.adjust }}" disabled="{{ noEdit }}" style="height:44px;padding:0 12px;background:var(--a-surface);border:1px solid var(--a-line-2);cursor:pointer;font-weight:600;color:var(--a-text);text-align:left;opacity:{{ editOp }}">Корректировать остаток</button></sc-if>
+        </div>
+      </sc-for>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ showMoves }}" hint-placeholder-val="{{ false }}">
+    <div style="background:var(--a-surface);border:1px solid var(--a-line);overflow-x:auto;opacity:{{ dim }}">
+      <div role="table" aria-label="История движения" style="min-width:920px">
+        <div role="row" style="display:grid;grid-template-columns:120px minmax(200px,1.6fr) 130px 80px 100px minmax(180px,1.4fr) 140px;gap:0 10px;align-items:center;height:38px;padding:0 14px;background:var(--a-surface-2);border-bottom:1px solid var(--a-line-2);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--a-muted)"><span>Дата</span><span>Товар · вариант</span><span>Операция</span><span style="text-align:right">Изм.</span><span style="text-align:right">Было → стало</span><span>Причина</span><span>Сотрудник</span></div>
+        <sc-for list="{{ moves }}" as="m" hint-placeholder-count="8">
+          <div role="row" style="display:grid;grid-template-columns:120px minmax(200px,1.6fr) 130px 80px 100px minmax(180px,1.4fr) 140px;gap:0 10px;align-items:center;min-height:50px;padding:4px 14px;border-bottom:1px solid var(--a-line)">
+            <span style="font-size:12px;color:var(--a-muted);font-variant-numeric:tabular-nums">{{ m.at }}</span>
+            <span style="min-width:0;line-height:1.3"><span style="display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ m.name }}</span><span style="display:block;font-size:11.5px;color:var(--a-muted);font-family:ui-monospace,Menlo,monospace">{{ m.sku }}</span></span>
+            <span><span style="display:inline-flex;align-items:center;height:22px;padding:0 8px;background:{{ m.tbg }};color:{{ m.tfg }};font-size:11.5px;font-weight:650;white-space:nowrap">{{ m.type }}</span></span>
+            <span style="text-align:right;font-weight:700;font-variant-numeric:tabular-nums;color:{{ m.dc }}">{{ m.delta }}</span>
+            <span style="text-align:right;font-variant-numeric:tabular-nums;color:var(--a-muted)">{{ m.ba }}</span>
+            <span style="line-height:1.3;min-width:0"><span style="display:block">{{ m.reason }}</span><sc-if value="{{ m.comment }}" hint-placeholder-val="{{ false }}"><span style="display:block;font-size:11.5px;color:var(--a-muted)">{{ m.comment }}</span></sc-if></span>
+            <span style="color:var(--a-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ m.actor }}</span>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ showPager }}" hint-placeholder-val="{{ true }}">
+    <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px">
+      <div style="color:var(--a-muted);font-variant-numeric:tabular-nums">{{ rangeText }}</div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <button onClick="{{ prev }}" disabled="{{ noPrev }}" aria-label="Предыдущая страница" style="width:34px;height:34px;display:flex;align-items:center;justify-content:center;background:var(--a-surface);border:1px solid var(--a-line-2);cursor:pointer;color:var(--a-text);opacity:{{ prevOp }}"><sa-icon name="chevron-left" size="15"></sa-icon></button>
+        <span style="min-width:60px;text-align:center;font-weight:600">{{ pageText }}</span>
+        <button onClick="{{ next }}" disabled="{{ noNext }}" aria-label="Следующая страница" style="width:34px;height:34px;display:flex;align-items:center;justify-content:center;background:var(--a-surface);border:1px solid var(--a-line-2);cursor:pointer;color:var(--a-text);opacity:{{ nextOp }}"><sa-icon name="chevron-right" size="15"></sa-icon></button>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ adj }}" hint-placeholder-val="{{ false }}">
+    <div style="position:fixed;inset:0;z-index:90;background:var(--a-overlay);display:flex;align-items:center;justify-content:center;padding:16px">
+      <div role="dialog" aria-modal="true" aria-label="Корректировка остатка" style="width:500px;max-width:100%;max-height:calc(100vh - 32px);overflow:auto;background:var(--a-surface);border:2px solid var(--a-strong);box-shadow:var(--a-shadow-lg)">
+        <div style="padding:18px 22px 10px;border-bottom:1px solid var(--a-line)"><h2 style="margin:0 0 4px;font-size:16px;font-weight:700">Корректировка остатка</h2><div style="color:var(--a-muted);line-height:1.4">{{ ad.name }} · {{ ad.color }} · <b style="color:var(--a-text)">{{ ad.size }}</b><br><span style="font-family:ui-monospace,Menlo,monospace;font-size:12px">{{ ad.sku }}</span> · Основной склад</div></div>
+        <div style="padding:14px 22px;display:flex;flex-direction:column;gap:12px">
+          <div role="group" aria-label="Тип операции" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--a-line-2)"><sc-for list="{{ adModes }}" as="m" hint-placeholder-count="3"><button onClick="{{ m.pick }}" aria-pressed="{{ m.on }}" style="height:36px;padding:0 10px;border:0;border-right:1px solid var(--a-line);background:{{ m.bg }};color:{{ m.fg }};font-weight:650;cursor:pointer;text-align:left">{{ m.label }}</button></sc-for></div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:650;color:var(--a-muted)">{{ ad.qtyLabel }}<input ref="{{ adRef }}" type="number" min="0" value="{{ ad.qty }}" onInput="{{ setAdQty }}" style="width:120px;height:38px;padding:0 10px;border:1px solid {{ adQtyBorder }};background:var(--a-surface);color:var(--a-text);font-size:15px;font-weight:700"></label>
+            <label style="flex:1 1 200px;display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:650;color:var(--a-muted)">Причина *<select value="{{ ad.reason }}" onChange="{{ setAdReason }}" style="height:38px;padding:0 8px;border:1px solid {{ adReasonBorder }};background:var(--a-surface);color:var(--a-text);font-size:13px;font-weight:500"><option value="">Выберите причину…</option><sc-for list="{{ reasons }}" as="o" hint-placeholder-count="6"><option value="{{ o }}">{{ o }}</option></sc-for></select></label>
+          </div>
+          <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:650;color:var(--a-muted)">Комментарий<input value="{{ ad.comment }}" onInput="{{ setAdComment }}" placeholder="Номер документа, стеллаж, что случилось" style="height:36px;padding:0 10px;border:1px solid var(--a-line-2);background:var(--a-surface);color:var(--a-text);font-size:13px;font-weight:500"></label>
+          <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--a-line)">
+            <div style="padding:8px 10px;border-right:1px solid var(--a-line)"><div style="font-size:11px;color:var(--a-muted)">Было</div><b style="font-size:16px">{{ ad.onHand }}</b></div>
+            <div style="padding:8px 10px;border-right:1px solid var(--a-line)"><div style="font-size:11px;color:var(--a-muted)">Станет</div><b style="font-size:16px;color:{{ adAfterColor }}">{{ adAfter }}</b></div>
+            <div style="padding:8px 10px"><div style="font-size:11px;color:var(--a-muted)">В резерве</div><b style="font-size:16px">{{ ad.reserved }}</b></div>
+          </div>
+          <sc-if value="{{ ad.err }}" hint-placeholder-val="{{ false }}"><div role="alert" style="padding:8px 10px;background:var(--a-bad-bg);color:var(--a-bad);font-weight:600">{{ ad.err }}</div></sc-if>
+          <div style="font-size:11.5px;color:var(--a-muted)">Операция попадёт в историю движения и журнал действий с вашим именем.</div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;padding:12px 22px 18px;border-top:1px solid var(--a-line)"><button onClick="{{ closeAdj }}" style="height:36px;padding:0 14px;background:var(--a-surface);border:1px solid var(--a-line-2);cursor:pointer;font-weight:600;color:var(--a-text)">Отмена</button><button onClick="{{ applyAdj }}" style="height:36px;padding:0 14px;background:var(--a-primary);color:var(--a-on-primary);border:0;cursor:pointer;font-weight:650">Провести</button></div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ rcv }}" hint-placeholder-val="{{ false }}">
+    <div style="position:fixed;inset:0;z-index:70;display:flex;justify-content:flex-end">
+      <div onClick="{{ closeReceive }}" style="flex:1;background:var(--a-overlay)"></div>
+      <section role="dialog" aria-label="Приёмка поступления" style="width:540px;max-width:100vw;height:100%;display:flex;flex-direction:column;background:var(--a-bg);border-left:2px solid var(--a-strong);box-shadow:var(--a-shadow-lg)">
+        <div style="height:56px;flex:none;display:flex;align-items:center;gap:8px;padding:0 8px 0 20px;border-bottom:1px solid var(--a-line);background:var(--a-surface)"><h2 style="margin:0;flex:1;font-size:16px;font-weight:700">Приёмка поступления</h2><button onClick="{{ closeReceive }}" aria-label="Закрыть" style="width:40px;height:40px;display:flex;align-items:center;justify-content:center;background:transparent;border:0;cursor:pointer;color:var(--a-text)"><sa-icon name="x" size="18"></sa-icon></button></div>
+        <div style="flex:1;overflow-y:auto;padding:16px 20px;display:flex;flex-direction:column;gap:14px">
+          <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:650;color:var(--a-muted)">Документ поставки<input value="{{ rc.doc }}" onInput="{{ setRcDoc }}" placeholder="Например, накладная № 245" style="height:36px;padding:0 10px;border:1px solid var(--a-line-2);background:var(--a-surface);color:var(--a-text);font-size:13px;font-weight:500"></label>
+          <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:650;color:var(--a-muted)">Добавить вариант<input value="{{ rc.q }}" onInput="{{ onRcQ }}" placeholder="Название товара или SKU варианта" style="height:36px;padding:0 10px;border:1px solid var(--a-line-2);background:var(--a-surface);color:var(--a-text);font-size:13px;font-weight:500"></label>
+          <sc-for list="{{ rcRes }}" as="r" hint-placeholder-count="0"><button onClick="{{ r.pick }}" style="display:flex;justify-content:space-between;gap:8px;padding:8px 10px;margin-top:-10px;background:var(--a-surface);border:0;border-bottom:1px solid var(--a-line);cursor:pointer;text-align:left;color:var(--a-text)" style-hover="background:var(--a-hover)"><span style="min-width:0"><b>{{ r.name }}</b> · {{ r.label }}</span><span style="color:var(--a-muted);font-size:12px;white-space:nowrap">на складе {{ r.onHand }}</span></button></sc-for>
+          <div style="background:var(--a-surface);border:1px solid var(--a-line)">
+            <sc-for list="{{ rcLines }}" as="l" hint-placeholder-count="0">
+              <div style="display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--a-line)"><div style="flex:1;min-width:0;line-height:1.3"><div style="font-weight:600">{{ l.name }}</div><div style="font-size:12px;color:var(--a-muted)">{{ l.label }} · {{ l.sku }}</div></div><input type="number" min="1" value="{{ l.qty }}" onInput="{{ l.setQty }}" aria-label="Количество" style="width:72px;height:32px;padding:0 6px;border:1px solid var(--a-line-2);background:var(--a-surface);color:var(--a-text);font-weight:700;text-align:right"><button onClick="{{ l.remove }}" aria-label="Убрать" style="width:30px;height:30px;display:flex;align-items:center;justify-content:center;background:transparent;border:0;cursor:pointer;color:var(--a-muted)"><sa-icon name="x" size="14"></sa-icon></button></div>
+            </sc-for>
+            <sc-if value="{{ rcEmpty }}" hint-placeholder-val="{{ true }}"><div style="padding:16px 12px;color:var(--a-muted)">Позиции не добавлены. Найдите вариант по названию или SKU.</div></sc-if>
+          </div>
+          <sc-if value="{{ rc.err }}" hint-placeholder-val="{{ false }}"><div role="alert" style="padding:8px 10px;background:var(--a-bad-bg);color:var(--a-bad);font-weight:600">{{ rc.err }}</div></sc-if>
+        </div>
+        <div style="flex:none;display:flex;align-items:center;gap:10px;padding:12px 20px;border-top:2px solid var(--a-strong);background:var(--a-surface)"><span style="flex:1;color:var(--a-muted)">Итого: <b style="color:var(--a-text)">{{ rcTotal }}</b></span><button onClick="{{ closeReceive }}" style="height:38px;padding:0 14px;background:var(--a-surface);border:1px solid var(--a-line-2);cursor:pointer;font-weight:600;color:var(--a-text)">Отмена</button><button onClick="{{ submitReceive }}" style="height:38px;padding:0 16px;background:var(--a-primary);color:var(--a-on-primary);border:0;cursor:pointer;font-weight:650">Провести приёмку</button></div>
+      </section>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { L: null, M: null, qLocal: null, adj: null, rc: null, count: null };
+  componentDidMount() { const boot = () => { if (!window.SKA) return (this.t = setTimeout(boot, 30)); this.off = SKA.on('data', () => this.load()); this.load(); if (this.q().receive) this.openReceive(); }; boot(); }
+  componentWillUnmount() { this.__dead = true; clearTimeout(this.t); this.off && this.off(); SKA.setGuard(null); }
+  componentDidUpdate(p) { if (p.qs !== this.props.qs) { this.load(); if (this.q().receive && !this.state.rc) this.openReceive(); } }
+  q() { return this.props.query || {}; }
+  tab() { const f = this.q().filter; return f === 'attention' ? 'attention' : f === 'moves' ? 'moves' : 'all'; }
+  load() {
+    const q = this.q(), tab = this.tab();
+    SKA.load(this, 'L', () => SKA.api.inventory.list({ q: tab === 'moves' ? '' : q.q, cat: q.cat, filter: tab === 'attention' ? 'attention' : q.state || 'all', page: tab === 'moves' ? 1 : q.page, pageSize: tab === 'moves' ? 1 : 25 }));
+    if (tab === 'moves') SKA.load(this, 'M', () => SKA.api.inventory.movements({ q: q.q, type: q.type, page: q.page, pageSize: 25 }));
+  }
+  setQ(patch, keep) { const q = Object.assign({}, this.q(), patch); if (!keep) delete q.page; delete q.receive; SKA.go('/inventory' + SKA.qs(q), { replace: true }); }
+  openReceive() { if (!SKA.can('inventory.create')) return; this.setState({ rc: { doc: '', q: '', res: [], lines: [], err: '' } }); }
+  rc(p) { this.setState({ rc: Object.assign({}, this.state.rc, p) }); }
+  renderVals() {
+    if (!window.SKA) return { summary: [], tabs: [], rows: [], moves: [], catOpts: [], moveTypes: [], adModes: [], reasons: [], rcRes: [], rcLines: [], ad: {}, rc: {} };
+    const q = this.q(), tab = this.tab(), bp = this.props.bp || 'desktop';
+    const L = this.state.L || {}, d = L.data, M = this.state.M || {}, md = M.data, S = d ? d.summary : null;
+    const canEdit = SKA.can('inventory.edit'), canCreate = SKA.can('inventory.create');
+    const count = this.state.count, adj = this.state.adj, rc = this.state.rc;
+    const cur = tab === 'moves' ? M : L, cd = cur.data;
+    const page = cd ? cd.page : 1, pages = cd ? cd.pages : 1;
+    const sumCell = (label, value, hint, vc, route) => ({ label, value: S ? value : '…', hint, vc: vc || 'var(--a-text)', cursor: route ? 'pointer' : 'default', go: () => route && SKA.go(route) });
+    const adAfter = adj ? (adj.mode === 'add' ? adj.onHand + (+adj.qty || 0) : adj.mode === 'remove' ? adj.onHand - (+adj.qty || 0) : +adj.qty || 0) : 0;
+    const diffs = count ? Object.entries(count).filter(([id, v]) => { const r = (d ? d.items : []).find((x) => x.id === id); return v !== '' && r && +v !== r.onHand; }) : [];
+    const MT = { receipt: 'ok', add: 'ok', initial: 'ok', return: 'info', remove: 'bad', ship: 'neutral', set: 'warn' };
+    return {
+      whChange: (e) => { if (e.target.value === 'add') { e.target.value = 'main'; SKA.toast('Несколько складов — этап 2: остатки уже хранятся по складам, появится выбор и перемещение', { kind: 'info', ms: 6000 }); } },
+      noEdit: !canEdit, editOp: canEdit ? 1 : 0.5, noCreate: !canCreate, createOp: canCreate ? 1 : 0.5, openReceive: () => this.openReceive(),
+      sumCols: bp === 'mobile' ? 'repeat(2,minmax(0,1fr))' : bp === 'tablet' ? 'repeat(3,minmax(0,1fr))' : 'repeat(6,minmax(0,1fr))',
+      summary: [sumCell('На складе', S && SKA.num(S.onHand), 'единиц всего'), sumCell('В резерве', S && SKA.num(S.reserved), 'под открытые заказы', null, '/orders?status=new'), sumCell('Доступно', S && SKA.num(S.available), 'можно продать'), sumCell('На исходе', S && S.low, 'вариантов ≤ порога', S && S.low ? 'var(--a-warn)' : null, '/inventory?filter=attention'), sumCell('Нет в наличии', S && S.out, 'вариантов', S && S.out ? 'var(--a-bad)' : null, '/inventory?state=out'), sumCell('Стоимость', S && SKA.fmt(S.value), 'по себестоимости, демо')],
+      tabs: [['all', 'Все варианты', d && tab === 'all' ? d.total : null, 'neutral'], ['attention', 'Требуют пополнения', S ? S.low + S.out : null, 'warn'], ['moves', 'История движения', null]].map(([k, label, n, tn]) => { const on = tab === k, t = SKA.tone(tn || 'neutral'); return { label, on, hasCount: n != null, count: n, cbg: t.bg, cfg: t.fg, border: on ? 'var(--a-strong)' : 'transparent', fw: on ? 700 : 550, fg: on ? 'var(--a-text)' : 'var(--a-muted)', pick: () => { this.setState({ qLocal: null, count: null }); SKA.go('/inventory' + (k === 'all' ? '' : '?filter=' + (k === 'moves' ? 'moves' : 'attention')), { replace: true }); } }; }),
+      q: this.state.qLocal != null ? this.state.qLocal : q.q || '', qPh: tab === 'moves' ? 'Товар, SKU, причина или комментарий' : 'Название товара или SKU варианта',
+      onQ: (e) => { const v = e.target.value; this.setState({ qLocal: v }); clearTimeout(this.qt); this.qt = setTimeout(() => this.setQ({ q: v }), 300); },
+      isStock: tab !== 'moves', isAll: tab === 'all', isMoves: tab === 'moves', cat: q.cat || '', setCat: (e) => this.setQ({ cat: e.target.value }), stateF: q.state || '', setState: (e) => this.setQ({ state: e.target.value }),
+      catOpts: SKA.CATEGORIES.map((c) => ({ v: c.id, l: c.name })), moveType: q.type || '', setMoveType: (e) => this.setQ({ type: e.target.value }), moveTypes: Object.entries(SKA.MOVE_TYPES).map(([v, l]) => ({ v, l })),
+      isError: cur.status === 'error' || cur.status === 'denied', error: cur.error, reload: () => this.load(),
+      isEmpty: cur.status === 'empty', emptyTitle: tab === 'attention' ? 'Всё в порядке' : 'Ничего не найдено', emptyText: tab === 'attention' ? 'Нет активных вариантов на пороге или ниже.' : 'Измените поиск или фильтры.',
+      showStockTable: tab !== 'moves' && bp !== 'mobile' && cur.status !== 'empty' && cur.status !== 'error', showStockCards: tab !== 'moves' && bp === 'mobile' && cur.status !== 'empty' && cur.status !== 'error', showMoves: tab === 'moves' && cur.status !== 'empty' && cur.status !== 'error', dim: cur.status === 'loading' ? 0.5 : 1,
+      cols: 'minmax(200px,2fr) minmax(150px,1.2fr) 150px 84px 70px 84px 70px 130px 130px', lastCol: count ? 'Факт' : '',
+      counting: !!count, notCounting: !count, diffCount: diffs.length, noDiff: !diffs.length, diffOp: diffs.length ? 1 : 0.5,
+      startCount: () => { this.setState({ count: {} }); SKA.setGuard(() => (this.state.count && Object.values(this.state.count).some((v) => v !== '') ? 'Результаты инвентаризации не применены.' : null)); },
+      cancelCount: () => { SKA.setGuard(null); this.setState({ count: null }); },
+      applyCount: async () => { if (!(await SKA.confirm({ title: 'Применить ' + SKA.plural(diffs.length, ['расхождение', 'расхождения', 'расхождений']) + '?', body: 'Для каждого варианта остаток будет установлен по факту с причиной «Инвентаризация». Каждая операция попадёт в историю движения.', confirmLabel: 'Применить' }))) return; let ok = 0; const errs = []; for (const [id, v] of diffs) { try { await SKA.api.inventory.adjust({ variantId: id, mode: 'set', qty: +v, reason: 'Инвентаризация', comment: 'Пересчёт по факту' }); ok++; } catch (er) { errs.push(er.message); } } SKA.setGuard(null); this.setState({ count: null }); SKA.toast('Проведено: ' + ok + (errs.length ? ' · ошибок ' + errs.length + ': ' + errs[0] : ''), { kind: errs.length ? 'error' : 'ok', ms: errs.length ? 8000 : 4200 }); },
+      rows: (d && tab !== 'moves' ? d.items : []).map((r) => { const st = SKA.badge('stock', r.state), fact = count ? count[r.id] || '' : ''; return {
+        name: r.name, href: '#/products/' + r.pid, goProduct: (e) => { e.preventDefault(); SKA.go('/products/' + r.pid); }, photo: r.photo || '', noPhoto: !r.photo, sku: r.sku, hex: SKA.COLORS[r.color] ? SKA.COLORS[r.color][1] : '#ccc', color: SKA.COLORS[r.color] ? SKA.COLORS[r.color][0] : r.color, size: r.size,
+        onHand: r.onHand, reserved: r.reserved, rc: r.reserved ? 'var(--a-text)' : 'var(--a-faint)', available: r.available, ac: r.state === 'out' ? 'var(--a-bad)' : r.state === 'low' ? 'var(--a-warn)' : 'var(--a-text)', min: r.min, minLabel: 'Порог для ' + r.sku,
+        st, bg: fact !== '' && +fact !== r.onHand ? 'var(--a-warn-bg)' : 'transparent', op: r.active && r.productStatus !== 'archived' ? 1 : 0.55,
+        setMin: async (e) => { const v = e.target.value; try { await SKA.api.inventory.threshold({ variantId: r.id, min: v }); SKA.toast('Порог ' + r.sku + ': ' + v); } catch (er) { SKA.toast(er.message, { kind: 'error' }); } },
+        fact, factLabel: 'Факт для ' + r.sku, factBorder: fact !== '' && +fact !== r.onHand ? 'var(--a-warn)' : 'var(--a-line-2)', setFact: (e) => this.setState({ count: Object.assign({}, this.state.count, { [r.id]: e.target.value }) }),
+        adjust: () => { this.setState({ adj: Object.assign({}, r, { mode: 'add', qty: '', reason: '', comment: '', err: '' }) }); setTimeout(() => this.adEl && this.adEl.focus(), 50); } }; }),
+      moves: (md && tab === 'moves' ? md.items : []).map((m) => { const t = SKA.tone(MT[m.type] || 'neutral'); return { at: SKA.rel(m.at), name: m.name, sku: m.sku + (m.size ? '' : ''), type: SKA.MOVE_TYPES[m.type] || m.type, tbg: t.bg, tfg: t.fg, delta: (m.delta > 0 ? '+' : '') + m.delta, dc: m.delta > 0 ? 'var(--a-ok)' : m.delta < 0 ? 'var(--a-bad)' : 'var(--a-muted)', ba: m.before + ' → ' + m.after, reason: m.reason, comment: m.comment, actor: m.actorName }; }),
+      showPager: cur.status !== 'empty' && cur.status !== 'error', rangeText: cd ? (cd.total ? (page - 1) * cd.pageSize + 1 + '–' + Math.min(cd.total, page * cd.pageSize) + ' из ' + cd.total : '0') : '…', pageText: page + ' / ' + pages,
+      noPrev: page <= 1, noNext: page >= pages, prevOp: page <= 1 ? 0.4 : 1, nextOp: page >= pages ? 0.4 : 1, prev: () => this.setQ({ page: page - 1 }, true), next: () => this.setQ({ page: page + 1 }, true),
+      adj: !!adj, ad: adj ? Object.assign({}, adj, { color: SKA.COLORS[adj.color] ? SKA.COLORS[adj.color][0] : adj.color, qtyLabel: adj.mode === 'set' ? 'Фактический остаток' : adj.mode === 'add' ? 'Принять, шт.' : 'Списать, шт.' }) : {},
+      adRef: (el) => (this.adEl = el), closeAdj: () => this.setState({ adj: null }),
+      adModes: [['add', '+ Приход'], ['remove', '− Списание'], ['set', '= Установить']].map(([k, label]) => ({ label, on: adj && adj.mode === k, bg: adj && adj.mode === k ? 'var(--a-strong)' : 'transparent', fg: adj && adj.mode === k ? 'var(--a-bg)' : 'var(--a-text)', pick: () => this.setState({ adj: Object.assign({}, adj, { mode: k, reason: adj.reason || (k === 'set' ? 'Инвентаризация' : k === 'add' ? 'Приёмка поставки' : ''), err: '' }) }) })),
+      reasons: SKA.REASONS, setAdQty: (e) => this.setState({ adj: Object.assign({}, adj, { qty: e.target.value, err: '' }) }), setAdReason: (e) => this.setState({ adj: Object.assign({}, adj, { reason: e.target.value, err: '' }) }), setAdComment: (e) => this.setState({ adj: Object.assign({}, adj, { comment: e.target.value }) }),
+      adAfter: adj ? adAfter : 0, adAfterColor: adj && adAfter < adj.reserved ? 'var(--a-bad)' : 'var(--a-text)', adQtyBorder: adj && adj.err && /количеств|резерв/i.test(adj.err) ? 'var(--a-bad)' : 'var(--a-line-2)', adReasonBorder: adj && adj.err && /причин/i.test(adj.err) ? 'var(--a-bad)' : 'var(--a-line-2)',
+      applyAdj: async () => { try { const mv = await SKA.api.inventory.adjust({ variantId: adj.id, mode: adj.mode, qty: adj.qty, reason: adj.reason, comment: adj.comment }); this.setState({ adj: null }); SKA.toast(adj.sku + ': ' + mv.before + ' → ' + mv.after + ' · записано в историю'); } catch (er) { this.setState({ adj: Object.assign({}, adj, { err: er.message }) }); } },
+      rcv: !!rc, rc: rc || {}, closeReceive: async () => { if (rc.lines.length && !(await SKA.confirm({ title: 'Закрыть приёмку?', body: 'Добавленные позиции не будут проведены.', confirmLabel: 'Закрыть', danger: true }))) return; this.setState({ rc: null }); if (q.receive) this.setQ({}, true); },
+      setRcDoc: (e) => this.rc({ doc: e.target.value }),
+      onRcQ: (e) => { const v = e.target.value; this.rc({ q: v }); clearTimeout(this.rt); this.rt = setTimeout(async () => { if (v.trim().length < 2) return this.rc({ res: [] }); try { const r = await SKA.api.inventory.list({ q: v, pageSize: 6 }); this.state.rc && this.rc({ res: r.items }); } catch (er) { this.rc({ err: er.message }); } }, 200); },
+      rcRes: rc ? rc.res.map((r) => ({ name: r.name, label: (SKA.COLORS[r.color] || [r.color])[0] + ' · ' + r.size, onHand: r.onHand, pick: () => { const ex = rc.lines.find((l) => l.id === r.id); this.rc({ lines: ex ? rc.lines : rc.lines.concat([Object.assign({}, r, { qty: '1' })]), res: [], q: '' }); } })) : [],
+      rcLines: rc ? rc.lines.map((l) => ({ name: l.name, sku: l.sku, label: (SKA.COLORS[l.color] || [l.color])[0] + ' · ' + l.size, qty: l.qty, setQty: (e) => this.rc({ lines: rc.lines.map((x) => (x.id === l.id ? Object.assign({}, x, { qty: e.target.value }) : x)) }), remove: () => this.rc({ lines: rc.lines.filter((x) => x.id !== l.id) }) })) : [],
+      rcEmpty: !rc || !rc.lines.length, rcTotal: rc ? SKA.plural(rc.lines.reduce((a, l) => a + (+l.qty || 0), 0), ['единица', 'единицы', 'единиц']) + ' в ' + SKA.plural(rc.lines.length, ['позиции', 'позициях', 'позициях']) : '',
+      submitReceive: async () => { try { await SKA.api.inventory.receive({ doc: rc.doc, lines: rc.lines.map((l) => ({ variantId: l.id, qty: +l.qty })) }); this.setState({ rc: null }); SKA.toast('Приёмка проведена: ' + SKA.plural(rc.lines.length, ['позиция', 'позиции', 'позиций'])); if (q.receive) this.setQ({}, true); } catch (er) { this.rc({ err: er.message }); } }
+    };
+  }
+}
+</script>
+</body>
+</html>

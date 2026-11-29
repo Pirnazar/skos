@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap">
+<link rel="stylesheet" href="_ds/modernist-272e5b61-69e7-4222-8480-ed1036f9b7dd/styles.css">
+<link rel="stylesheet" href="skos-tokens.css">
+<link rel="stylesheet" href="skos-admin.css">
+<script src="_ds/modernist-272e5b61-69e7-4222-8480-ed1036f9b7dd/_ds_bundle.js"></script>
+<script src="skos-admin-icons.js"></script>
+<script src="skos-admin-api.js"></script>
+<script src="skos-admin-ext.js"></script>
+<script src="skos-admin-modules.js"></script>
+</helmet>
+<div data-screen-label="{{ screenLabel }}" style="display:flex;flex-direction:column;gap:16px;font-family:Manrope,system-ui,sans-serif;color:var(--a-text)">
+  <sc-if value="{{ notReady }}" hint-placeholder-val="{{ true }}"><div style="display:flex;flex-direction:column;gap:12px"><div style="height:30px;width:260px;background:var(--a-surface-2)"></div><div style="height:360px;background:var(--a-surface);border:1px solid var(--a-line)"></div></div></sc-if>
+
+  <sc-if value="{{ isAuth }}" hint-placeholder-val="{{ false }}">
+    <div data-screen-label="Auth · {{ au.screen }}" style="position:fixed;inset:0;z-index:98;overflow:auto;display:flex;background:var(--a-bg)">
+      <sc-if value="{{ au.wide }}" hint-placeholder-val="{{ true }}"><div style="flex:1 1 50%;display:flex;flex-direction:column;justify-content:space-between;padding:40px;background:#24392F;color:#F6F5F0"><span style="font-size:20px;font-weight:800;letter-spacing:.2em">SKOS</span><div style="max-width:420px"><div style="font-size:12px;font-weight:700;letter-spacing:.14em;color:#C9B99E;margin-bottom:12px">ADMIN</div><div style="font-size:30px;font-weight:700;line-height:1.15;letter-spacing:-.01em;text-wrap:pretty">Хороший стиль должен быть доступен каждому.</div></div><span style="font-size:12px;opacity:.75">Панель управления магазином · демо-режим</span></div></sc-if>
+      <div style="flex:1 1 50%;display:flex;align-items:center;justify-content:center;padding:32px 20px">
+        <div style="width:400px;max-width:100%;display:flex;flex-direction:column;gap:18px">
+          <sc-if value="{{ au.narrow }}" hint-placeholder-val="{{ false }}"><span style="font-size:18px;font-weight:800;letter-spacing:.2em">SKOS <span style="font-size:10px;letter-spacing:.14em;color:var(--a-muted)">ADMIN</span></span></sc-if>
+          <sc-if value="{{ au.icon }}" hint-placeholder-val="{{ false }}"><span style="width:48px;height:48px;display:flex;align-items:center;justify-content:center;background:{{ au.ibg }};color:{{ au.ifg }}"><sa-icon name="{{ au.icon }}" size="22"></sa-icon></span></sc-if>
+          <div><h1 style="margin:0 0 6px;font-size:24px;font-weight:700;letter-spacing:-.015em">{{ au.title }}</h1><p style="margin:0;color:var(--a-muted);line-height:1.55;text-wrap:pretty">{{ au.text }}</p></div>
+          <sc-if value="{{ au.err }}" hint-placeholder-val="{{ false }}"><div role="alert" style="display:flex;gap:8px;padding:10px 12px;background:var(--a-bad-bg);color:var(--a-bad);font-weight:600"><sa-icon name="alert" size="15"></sa-icon><span>{{ au.err }}</span></div></sc-if>
+          <sc-if value="{{ au.hasFields }}" hint-placeholder-val="{{ true }}"><dc-import name="AdminFields" fields="{{ au.fields }}" min-col="100%" hint-size="100%,140px"></dc-import></sc-if>
+          <sc-if value="{{ au.hasBtn }}" hint-placeholder-val="{{ true }}"><button onClick="{{ au.submit }}" disabled="{{ au.busy }}" style="height:44px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;background:var(--a-primary);color:var(--a-on-primary);border:0;cursor:pointer;font-weight:700;font-size:14px;text-align:left"><span>{{ au.btn }}</span><sa-icon name="arrow-right" size="16"></sa-icon></button></sc-if>
+          <div style="display:flex;flex-wrap:wrap;gap:6px 16px"><sc-for list="{{ au.links }}" as="l" hint-placeholder-count="2"><a href="{{ l.href }}" onClick="{{ l.go }}" style="font-weight:600;color:var(--a-primary)">{{ l.label }}</a></sc-for></div>
+          <div style="padding-top:14px;border-top:1px solid var(--a-line);font-size:11.5px;color:var(--a-muted);line-height:1.6">{{ au.hint }}<div style="display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:6px"><sc-for list="{{ au.screens }}" as="s" hint-placeholder-count="7"><a href="{{ s.href }}" onClick="{{ s.go }}" style="color:{{ s.fg }};font-weight:{{ s.fw }}">{{ s.label }}</a></sc-for></div></div>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ showHeader }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;padding-bottom:16px;border-bottom:2px solid var(--a-strong)">
+      <div style="min-width:0;max-width:720px"><div style="font-size:12px;color:var(--a-muted);margin-bottom:4px">{{ group }}</div><h1 style="margin:0;font-size:24px;font-weight:700;letter-spacing:-.015em">{{ title }}</h1><div style="margin-top:4px;font-size:12.5px;color:var(--a-muted);text-wrap:pretty">{{ subtitle }}</div></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <sc-for list="{{ hdr }}" as="h" hint-placeholder-count="0"><button onClick="{{ h.run }}" disabled="{{ h.dis }}" title="{{ h.title }}" style="height:36px;padding:0 12px;display:flex;align-items:center;gap:8px;background:{{ h.bg }};color:{{ h.fg }};border:{{ h.bd }};cursor:pointer;font-weight:{{ h.fw }};opacity:{{ h.op }}"><sa-icon name="{{ h.icon }}" size="15"></sa-icon><span>{{ h.label }}</span></button></sc-for>
+      </div>
+    </div>
+  </sc-if>
+  <sc-if value="{{ hasInfo }}" hint-placeholder-val="{{ false }}"><div style="display:flex;gap:10px;align-items:flex-start;padding:10px 14px;background:{{ info.bg }};color:{{ info.fg }};font-weight:600;line-height:1.5"><sa-icon name="{{ info.icon }}" size="15"></sa-icon><span>{{ info.text }}</span></div></sc-if>
+  <sc-if value="{{ hasViews }}" hint-placeholder-val="{{ false }}"><div role="group" aria-label="Справочник" style="display:flex;flex-wrap:wrap;border:1px solid var(--a-line-2);align-self:flex-start;background:var(--a-surface)"><sc-for list="{{ views }}" as="v" hint-placeholder-count="3"><button onClick="{{ v.pick }}" aria-pressed="{{ v.on }}" style="height:34px;padding:0 14px;border:0;border-right:1px solid var(--a-line);background:{{ v.bg }};color:{{ v.fg }};font-weight:650;cursor:pointer">{{ v.label }}</button></sc-for></div></sc-if>
+
+  <sc-if value="{{ isList }}" hint-placeholder-val="{{ false }}">
+    <sc-if value="{{ hasTabs }}" hint-placeholder-val="{{ false }}">
+      <div role="tablist" style="display:flex;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--a-line);margin-top:-4px">
+        <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="4"><button role="tab" aria-selected="{{ t.on }}" onClick="{{ t.pick }}" style="flex:none;display:flex;align-items:center;gap:6px;height:40px;padding:0 12px;background:transparent;border:0;border-bottom:2px solid {{ t.border }};margin-bottom:-1px;cursor:pointer;font-weight:{{ t.fw }};color:{{ t.fg }};white-space:nowrap">{{ t.label }}<sc-if value="{{ t.hasCount }}" hint-placeholder-val="{{ false }}"><span style="font-size:11px;font-weight:700;padding:1px 6px;background:var(--a-surface-2);color:var(--a-muted)">{{ t.count }}</span></sc-if></button></sc-for>
+      </div>
+    </sc-if>
+    <sc-if value="{{ hasToolbar }}" hint-placeholder-val="{{ true }}">
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+        <sc-if value="{{ hasSearch }}" hint-placeholder-val="{{ true }}"><label style="flex:1 1 260px;min-width:0;display:flex;align-items:center;gap:8px;height:36px;padding:0 10px;background:var(--a-surface);border:1px solid var(--a-line-2)"><sa-icon name="search" size="15"></sa-icon><input value="{{ q }}" onInput="{{ onQ }}" placeholder="{{ searchPh }}" aria-label="Поиск" style="flex:1;min-width:0;height:34px;border:0;outline:0;background:transparent;color:var(--a-text)"></label></sc-if>
+        <sc-for list="{{ filters }}" as="s" hint-placeholder-count="0"><select aria-label="{{ s.label }}" value="{{ s.value }}" onChange="{{ s.change }}" style="height:36px;padding:0 28px 0 10px;background:var(--a-surface);border:1px solid {{ s.border }};color:var(--a-text);cursor:pointer;max-width:220px;font-weight:{{ s.fw }}"><sc-for list="{{ s.options }}" as="o" hint-placeholder-count="3"><option value="{{ o.v }}">{{ o.l }}</option></sc-for></select></sc-for>
+        <sc-if value="{{ hasFilters }}" hint-placeholder-val="{{ false }}"><button onClick="{{ resetFilters }}" style="height:36px;padding:0 8px;background:transparent;border:0;cursor:pointer;font-weight:600;color:var(--a-primary)">Сбросить</button></sc-if>
+      </div>
+    </sc-if>
+    <sc-if value="{{ hasSummary }}" hint-placeholder-val="{{ false }}"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1px;background:var(--a-line);border:1px solid var(--a-line)"><sc-for list="{{ summary }}" as="s" hint-placeholder-count="4"><div style="padding:12px 16px;background:var(--a-surface)"><div style="font-size:12px;color:var(--a-muted);font-weight:600">{{ s.label }}</div><div style="font-size:20px;font-weight:700;font-variant-numeric:tabular-nums">{{ s.value }}</div></div></sc-for></div></sc-if>
+    <sc-if value="{{ hasSel }}" hint-placeholder-val="{{ false }}">
+      <div role="toolbar" aria-label="Массовые действия" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px;background:var(--a-strong);color:var(--a-bg)"><span style="font-weight:700;margin-right:8px">Выбрано: {{ selCount }}</span><sc-for list="{{ bulk }}" as="b" hint-placeholder-count="1"><button onClick="{{ b.run }}" disabled="{{ b.dis }}" style="height:32px;padding:0 10px;background:var(--a-bg);color:var(--a-text);border:0;cursor:pointer;font-weight:600;opacity:{{ b.op }}">{{ b.label }}</button></sc-for><div style="flex:1"></div><button onClick="{{ clearSel }}" style="height:32px;padding:0 10px;background:transparent;border:0;color:inherit;cursor:pointer;font-weight:600">Снять выделение</button></div>
+    </sc-if>
+    <sc-if value="{{ isError }}" hint-placeholder-val="{{ false }}"><div role="alert" style="display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:40px 24px;background:var(--a-surface);border:1px solid var(--a-line)"><span style="color:var(--a-bad)"><sa-icon name="{{ errIcon }}" size="22"></sa-icon></span><div style="font-weight:700;font-size:15px">{{ errTitle }}</div><div style="color:var(--a-muted)">{{ error }}</div><button onClick="{{ reload }}" style="height:34px;padding:0 12px;display:flex;align-items:center;gap:6px;background:var(--a-surface);border:1px solid var(--a-line-2);cursor:pointer;font-weight:600;color:var(--a-text)"><sa-icon name="refresh" size="14"></sa-icon>Повторить</button></div></sc-if>
+    <sc-if value="{{ isEmpty }}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:40px 24px;background:var(--a-surface);border:1px solid var(--a-line)"><span style="color:var(--a-faint)"><sa-icon name="{{ emptyIcon }}" size="22"></sa-icon></span><div style="font-weight:700;font-size:15px">{{ emptyTitle }}</div><div style="color:var(--a-muted)">{{ emptyText }}</div><sc-if value="{{ hasFilters }}" hint-placeholder-val="{{ false }}"><button onClick="{{ resetFilters }}" style="height:34px;padding:0 12px;background:var(--a-surface);border:1px solid var(--a-line-2);cursor:pointer;font-weight:600;color:var(--a-text)">Сбросить фильтры</button></sc-if></div></sc-if>
+    <sc-if value="{{ showTable }}" hint-placeholder-val="{{ true }}">
+      <div style="background:var(--a-surface);border:1px solid var(--a-line);overflow-x:auto;opacity:{{ dim }};transition:opacity .15s">
+        <div role="table" aria-label="{{ title }}" style="min-width:{{ minW }}">
+          <div role="row" style="display:grid;grid-template-columns:{{ grid }};align-items:center;height:38px;background:var(--a-surface-2);border-bottom:1px solid var(--a-line-2);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--a-muted)">
+            <sc-if value="{{ hasBulk }}" hint-placeholder-val="{{ false }}"><div style="padding-left:14px"><input type="checkbox" aria-label="Выбрать все" checked="{{ allSel }}" onChange="{{ toggleAll }}" style="width:15px;height:15px;accent-color:var(--a-primary)"></div></sc-if>
+            <sc-for list="{{ head }}" as="h" hint-placeholder-count="5"><div style="padding:0 10px;text-align:{{ h.align }};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ h.label }}</div></sc-for>
+            <sc-if value="{{ hasRowActions }}" hint-placeholder-val="{{ false }}"><div></div></sc-if>
+          </div>
+          <sc-for list="{{ rows }}" as="r" hint-placeholder-count="8">
+            <div role="row" onClick="{{ r.open }}" style="display:grid;grid-template-columns:{{ grid }};align-items:center;min-height:52px;border-bottom:1px solid var(--a-line);background:{{ r.bg }};cursor:{{ r.cursor }}" style-hover="background:var(--a-hover)">
+              <sc-if value="{{ hasBulk }}" hint-placeholder-val="{{ false }}"><div onClick="{{ stop }}" style="padding-left:14px;height:100%;display:flex;align-items:center"><input type="checkbox" aria-label="Выбрать" checked="{{ r.sel }}" onChange="{{ r.toggle }}" style="width:15px;height:15px;accent-color:var(--a-primary)"></div></sc-if>
+              <sc-for list="{{ r.cells }}" as="c" hint-placeholder-count="5">
+                <div style="padding:6px 10px;min-width:0;text-align:{{ c.align }}">
+                  <sc-if value="{{ c.isT }}" hint-placeholder-val="{{ true }}"><div style="display:flex;align-items:center;gap:8px;min-width:0;justify-content:{{ c.jc }}"><sc-if value="{{ c.avatar }}" hint-placeholder-val="{{ false }}"><span style="flex:none;width:28px;height:28px;display:flex;align-items:center;justify-content:center;background:var(--a-surface-2);font-size:11px;font-weight:700;color:var(--a-muted)">{{ c.avatar }}</span></sc-if><span style="min-width:0;line-height:1.3"><span style="display:block;font-weight:{{ c.fw }};color:{{ c.fg }};font-family:{{ c.ff }};font-size:{{ c.fs }};font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ c.t }}</span><sc-if value="{{ c.s }}" hint-placeholder-val="{{ false }}"><span style="display:block;font-size:11.5px;color:var(--a-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ c.s }}</span></sc-if></span></div></sc-if>
+                  <sc-if value="{{ c.isB }}" hint-placeholder-val="{{ false }}"><span style="display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px;background:{{ c.bg }};color:{{ c.fg }};font-size:11.5px;font-weight:650;white-space:nowrap"><span style="width:6px;height:6px;background:currentColor"></span>{{ c.t }}</span></sc-if>
+                  <sc-if value="{{ c.isImg }}" hint-placeholder-val="{{ false }}"><span style="display:flex;align-items:center;justify-content:center;width:{{ c.w }};height:{{ c.h }};background-color:var(--a-surface-2);background-image:{{ c.bgi }};background-size:cover;background-position:center;color:var(--a-faint)"><sc-if value="{{ c.noImg }}" hint-placeholder-val="{{ false }}"><sa-icon name="image" size="14"></sa-icon></sc-if></span></sc-if>
+                  <sc-if value="{{ c.isSw }}" hint-placeholder-val="{{ false }}"><span style="display:flex;align-items:center;gap:8px"><span style="flex:none;width:22px;height:22px;background:{{ c.hex }};border:1px solid var(--a-line-2)"></span><span style="line-height:1.3"><span style="display:block;font-weight:650">{{ c.t }}</span><span style="display:block;font-size:11.5px;color:var(--a-muted);font-family:ui-monospace,Menlo,monospace">{{ c.s }}</span></span></span></sc-if>
+                </div>
+              </sc-for>
+              <sc-if value="{{ hasRowActions }}" hint-placeholder-val="{{ false }}"><div onClick="{{ stop }}" style="display:flex;justify-content:flex-end;gap:2px;padding-right:8px"><sc-for list="{{ r.acts }}" as="a" hint-placeholder-count="2"><button onClick="{{ a.run }}" title="{{ a.label }}" aria-label="{{ a.label }}" disabled="{{ a.dis }}" style="width:30px;height:30px;display:flex;align-items:center;justify-content:center;background:transparent;border:1px solid transparent;cursor:pointer;color:var(--a-text);opacity:{{ a.op }}" style-hover="border-color:var(--a-line-2)"><sa-icon name="{{ a.icon }}" size="14"></sa-icon></button></sc-for></div></sc-if>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </sc-if>
+    <sc-if value="{{ showMobile }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;flex-direction:column;gap:8px;opacity:{{ dim }}">
+        <sc-for list="{{ rows }}" as="r" hint-placeholder-count="5">
+          <div onClick="{{ r.open }}" style="display:flex;flex-direction:column;gap:6px;padding:12px 14px;background:var(--a-surface);border:1px solid var(--a-line);cursor:{{ r.cursor }}">
+            <sc-for list="{{ r.mcells }}" as="c" hint-placeholder-count="3">
+              <div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline;min-width:0"><span style="font-size:11.5px;color:var(--a-muted);flex:none">{{ c.label }}</span><span style="min-width:0;text-align:right;font-weight:{{ c.fw }};color:{{ c.fg }};overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ c.t }}</span></div>
+            </sc-for>
+          </div>
+        </sc-for>
+      </div>
+    </sc-if>
+    <sc-if value="{{ showCards }}" hint-placeholder-val="{{ false }}">
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax({{ cardMin }},1fr));gap:12px;opacity:{{ dim }}">
+        <sc-for list="{{ cards }}" as="k" hint-placeholder-count="6">
+          <button onClick="{{ k.open }}" style="display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0;background:var(--a-surface);border:1px solid {{ k.border }};cursor:pointer;text-align:left;color:var(--a-text)" style-hover="border-color:var(--a-text)">
+            <sc-if value="{{ k.hasImg }}" hint-placeholder-val="{{ false }}"><span style="display:block;aspect-ratio:4 / 5;background-color:var(--a-surface-2);background-image:{{ k.bgi }};background-size:cover;background-position:center"></span></sc-if>
+            <span style="display:flex;flex-direction:column;gap:6px;padding:12px 14px">
+              <span style="display:flex;align-items:flex-start;gap:10px"><sc-if value="{{ k.icon }}" hint-placeholder-val="{{ false }}"><span style="flex:none;width:32px;height:32px;display:flex;align-items:center;justify-content:center;background:var(--a-surface-2);color:var(--a-muted)"><sa-icon name="{{ k.icon }}" size="16"></sa-icon></span></sc-if><span style="flex:1;min-width:0;font-weight:700;line-height:1.3;overflow:hidden;text-overflow:ellipsis">{{ k.title }}</span></span>
+              <span style="font-size:12px;color:var(--a-muted);line-height:1.45">{{ k.sub }}</span>
+              <sc-for list="{{ k.lines }}" as="l" hint-placeholder-count="0"><span style="font-size:11.5px;color:var(--a-faint);line-height:1.4">{{ l }}</span></sc-for>
+              <span><span style="display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px;background:{{ k.badge.bg }};color:{{ k.badge.fg }};font-size:11.5px;font-weight:650">{{ k.badge.label }}</span></span>
+            </span>
+          </button>
+        </sc-for>
+      </div>
+    </sc-if>
+    <sc-if value="{{ showPager }}" hint-placeholder-val="{{ true }}">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px"><div style="color:var(--a-muted);font-variant-numeric:tabular-nums">{{ rangeText }}</div><div style="display:flex;align-items:center;gap:8px"><button onClick="{{ prev }}" disabled="{{ noPrev }}" aria-label="Предыдущая страница" style="width:34px;height:34px;display:flex;align-items:center;justify-content:center;background:var(--a-surface);border:1px solid var(--a-line-2);cursor:pointer;color:var(--a-text);opacity:{{ prevOp }}"><sa-icon name="chevron-left" size="15"></sa-icon></button><span style="min-width:60px;text-align:center;font-weight:600">{{ pageText }}</span><button onClick="{{ next }}" disabled="{{ noNext }}" aria-label="Следующая страница" style="width:34px;height:34px;display:flex;align-items:center;justify-content:center;background:var(--a-surface);border:1px solid var(--a-line-2);cursor:pointer;color:var(--a-text);opacity:{{ nextOp }}"><sa-icon name="chevron-right" size="15"></sa-icon></button></div></div>
+    </sc-if>
+    <input type="file" accept="image/*" multiple="{{ true }}" ref="{{ upRef }}" onChange="{{ onUpload }}" style="display:none">
+  </sc-if>
+
+  <sc-if value="{{ isSettings }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start">
+      <nav aria-label="Разделы настроек" style="flex:0 1 220px;min-width:0;display:flex;flex-direction:{{ stDir }};overflow-x:auto;scrollbar-width:none;background:var(--a-surface);border:1px solid var(--a-line);width:{{ stNavW }}">
+        <sc-for list="{{ stTabs }}" as="t" hint-placeholder-count="6"><button onClick="{{ t.pick }}" aria-current="{{ t.cur }}" style="flex:none;display:flex;align-items:center;gap:8px;height:40px;padding:0 14px;background:{{ t.bg }};border:0;border-left:{{ t.bl }};cursor:pointer;font-weight:{{ t.fw }};color:{{ t.fg }};text-align:left;white-space:nowrap">{{ t.label }}</button></sc-for>
+      </nav>
+      <div style="flex:999 1 480px;min-width:0;display:flex;flex-direction:column;gap:16px">
+        <sc-if value="{{ stLoading }}" hint-placeholder-val="{{ false }}"><div style="height:280px;background:var(--a-surface);border:1px solid var(--a-line)"></div></sc-if>
+        <sc-if value="{{ stHasFields }}" hint-placeholder-val="{{ false }}">
+          <section style="background:var(--a-surface);border:1px solid var(--a-line)">
+            <div style="padding:12px 18px;border-bottom:1px solid var(--a-line);display:flex;justify-content:space-between;gap:8px"><h2 style="margin:0;font-size:13.5px;font-weight:700">{{ stTitle }}</h2><sc-if value="{{ stRO }}" hint-placeholder-val="{{ false }}"><span style="display:flex;gap:6px;align-items:center;font-size:11.5px;color:var(--a-muted)"><sa-icon name="lock" size="12"></sa-icon>только просмотр</span></sc-if></div>
+            <div style="padding:16px 18px"><dc-import name="AdminFields" fields="{{ stFields }}" hint-size="100%,240px"></dc-import></div>
+            <sc-if value="{{ stErr }}" hint-placeholder-val="{{ false }}"><div role="alert" style="margin:0 18px 14px;padding:8px 10px;background:var(--a-bad-bg);color:var(--a-bad);font-weight:600">{{ stErr }}</div></sc-if>
+            <div style="display:flex;gap:8px;justify-content:flex-end;padding:12px 18px;border-top:1px solid var(--a-line)"><button onClick="{{ stCancel }}" disabled="{{ stClean }}" style="height:36px;padding:0 14px;background:var(--a-surface);border:1px solid var(--a-line-2);cursor:pointer;font-weight:600;color:var(--a-text);opacity:{{ stCleanOp }}">Отменить</button><button onClick="{{ stSave }}" disabled="{{ stNoSave }}" style="height:36px;padding:0 16px;background:var(--a-primary);color:var(--a-on-primary);border:0;cursor:pointer;font-weight:650;opacity:{{ stSaveOp }}">{{ stSaveLabel }}</button></div>
+          </section>
+        </sc-if>
+        <sc-if value="{{ stHasSections }}" hint-placeholder-val="{{ false }}"><dc-import name="AdminSections" sections="{{ stSections }}" hint-size="100%,160px"></dc-import></sc-if>
+        <sc-if value="{{ stHasActions }}" hint-placeholder-val="{{ false }}"><div style="display:flex;gap:8px;flex-wrap:wrap"><sc-for list="{{ stActions }}" as="a" hint-placeholder-count="1"><button onClick="{{ a.run }}" disabled="{{ a.dis }}" style="height:36px;padding:0 12px;display:flex;align-items:center;gap:8px;background:var(--a-surface);border:1px solid {{ a.bd }};cursor:pointer;font-weight:600;color:{{ a.fg }};opacity:{{ a.op }}"><sa-icon name="{{ a.icon }}" size="14"></sa-icon>{{ a.label }}</button></sc-for></div></sc-if>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isReport }}" hint-placeholder-val="{{ false }}">
+    <sc-if value="{{ rpHasTabs }}" hint-placeholder-val="{{ false }}"><div role="tablist" style="display:flex;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--a-line);margin-top:-4px"><sc-for list="{{ rpTabs }}" as="t" hint-placeholder-count="6"><button role="tab" aria-selected="{{ t.on }}" onClick="{{ t.pick }}" style="flex:none;height:40px;padding:0 12px;background:transparent;border:0;border-bottom:2px solid {{ t.border }};margin-bottom:-1px;cursor:pointer;font-weight:{{ t.fw }};color:{{ t.fg }};white-space:nowrap">{{ t.label }}</button></sc-for></div></sc-if>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+      <div role="group" aria-label="Период" style="display:flex;max-width:100%;overflow-x:auto;border:1px solid var(--a-line-2);background:var(--a-surface)"><sc-for list="{{ rpPeriods }}" as="p" hint-placeholder-count="5"><button onClick="{{ p.pick }}" aria-pressed="{{ p.on }}" style="flex:none;height:34px;padding:0 12px;border:0;border-right:1px solid var(--a-line);background:{{ p.bg }};color:{{ p.fg }};font-weight:600;cursor:pointer;white-space:nowrap">{{ p.label }}</button></sc-for></div>
+      <sc-if value="{{ rpCustom }}" hint-placeholder-val="{{ false }}"><input type="date" value="{{ rpFrom }}" onChange="{{ rpSetFrom }}" aria-label="С даты" style="height:36px;padding:0 8px;border:1px solid var(--a-line-2);background:var(--a-surface);color:var(--a-text)"><input type="date" value="{{ rpTo }}" onChange="{{ rpSetTo }}" aria-label="По дату" style="height:36px;padding:0 8px;border:1px solid var(--a-line-2);background:var(--a-surface);color:var(--a-text)"></sc-if>
+      <label style="display:flex;align-items:center;gap:8px;height:36px;padding:0 10px;border:1px solid var(--a-line-2);background:var(--a-surface);cursor:pointer;font-weight:600"><input type="checkbox" checked="{{ rpCmp }}" onChange="{{ rpToggleCmp }}" style="width:15px;height:15px;accent-color:var(--a-primary)">Сравнить с прошлым периодом</label>
+      <div style="flex:1"></div>
+      <button onClick="{{ rpExport }}" disabled="{{ rpNoExport }}" style="height:36px;padding:0 12px;display:flex;align-items:center;gap:8px;background:var(--a-surface);border:1px solid var(--a-line-2);cursor:pointer;font-weight:600;color:var(--a-text);opacity:{{ rpExportOp }}"><sa-icon name="download" size="15"></sa-icon>CSV</button>
+      <button disabled="{{ true }}" title="Формирует сервер" style="height:36px;padding:0 12px;display:flex;align-items:center;gap:8px;background:var(--a-surface);border:1px solid var(--a-line-2);font-weight:600;color:var(--a-text);opacity:.45"><sa-icon name="download" size="15"></sa-icon>Excel</button>
+    </div>
+    <sc-if value="{{ rpError }}" hint-placeholder-val="{{ false }}"><div role="alert" style="display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:32px 24px;background:var(--a-surface);border:1px solid var(--a-line)"><span style="color:var(--a-bad)"><sa-icon name="alert" size="22"></sa-icon></span><div style="font-weight:700">Отчёт не загрузился</div><div style="color:var(--a-muted)">{{ rpErrText }}</div><button onClick="{{ reload }}" style="height:34px;padding:0 12px;background:var(--a-surface);border:1px solid var(--a-line-2);cursor:pointer;font-weight:600;color:var(--a-text)">Повторить</button></div></sc-if>
+    <sc-if value="{{ rpReady }}" hint-placeholder-val="{{ false }}">
+      <section aria-label="Показатели" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:1px;background:var(--a-line);border:1px solid var(--a-line);opacity:{{ rpDim }}">
+        <sc-for list="{{ rpKpis }}" as="k" hint-placeholder-count="4"><div style="display:flex;flex-direction:column;gap:4px;padding:14px 16px;background:var(--a-surface)"><span style="font-size:12px;color:var(--a-muted);font-weight:600">{{ k.label }}</span><span style="font-size:{{ k.fs }};font-weight:700;font-variant-numeric:tabular-nums;color:{{ k.vc }};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ k.value }}</span><span style="font-size:11.5px;font-weight:600;color:{{ k.dc }}">{{ k.delta }}</span></div></sc-for>
+      </section>
+      <sc-if value="{{ rpHasChart }}" hint-placeholder-val="{{ false }}">
+        <section aria-label="Динамика" style="background:var(--a-surface);border:1px solid var(--a-line);padding:14px 18px 12px">
+          <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px"><b>{{ rpChartTitle }}</b><span style="display:flex;gap:14px;font-size:11.5px;color:var(--a-muted)"><span style="display:flex;align-items:center;gap:6px"><span style="width:10px;height:10px;background:var(--a-c1)"></span>Текущий период</span><sc-if value="{{ rpCmp }}" hint-placeholder-val="{{ false }}"><span style="display:flex;align-items:center;gap:6px"><span style="width:10px;height:10px;border:1px dashed var(--a-muted)"></span>Прошлый период</span></sc-if></span></div>
+          <div style="position:relative;height:200px;margin-left:56px;display:flex;align-items:flex-end;gap:{{ rpGap }};border-bottom:1px solid var(--a-line-2)">
+            <sc-for list="{{ rpGrid }}" as="g" hint-placeholder-count="4"><div style="position:absolute;left:0;right:0;bottom:{{ g.pos }};border-top:1px dashed var(--a-line);pointer-events:none"><span style="position:absolute;right:calc(100% + 8px);top:-8px;white-space:nowrap;font-size:10.5px;color:var(--a-faint)">{{ g.label }}</span></div></sc-for>
+            <sc-for list="{{ rpBars }}" as="b" hint-placeholder-count="10"><div title="{{ b.tip }}" style="position:relative;flex:1;min-width:0;height:100%;display:flex;align-items:flex-end" style-hover="background:var(--a-hover)"><sc-if value="{{ rpCmp }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;left:0;right:0;bottom:0;height:{{ b.ph }};border:1px dashed var(--a-muted);border-bottom:0"></span></sc-if><span style="position:relative;display:block;width:{{ b.w }};margin:0 auto;height:{{ b.h }};background:var(--a-c1)"></span></div></sc-for>
+          </div>
+          <div style="margin-left:56px;display:flex;gap:{{ rpGap }};padding-top:6px"><sc-for list="{{ rpBars }}" as="b" hint-placeholder-count="10"><div style="flex:1;min-width:0;font-size:10.5px;color:var(--a-faint);white-space:nowrap;overflow:visible">{{ b.xl }}</div></sc-for></div>
+        </section>
+      </sc-if>
+      <sc-if value="{{ rpNote }}" hint-placeholder-val="{{ false }}"><div style="display:flex;gap:8px;align-items:flex-start;padding:10px 14px;background:var(--a-surface-2);color:var(--a-muted);font-weight:600;line-height:1.5"><sa-icon name="info" size="15"></sa-icon><span>{{ rpNote }}</span></div></sc-if>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;align-items:start"><sc-for list="{{ rpTables }}" as="t" hint-placeholder-count="2"><dc-import name="AdminSections" sections="{{ t }}" hint-size="100%,200px"></dc-import></sc-for></div>
+    </sc-if>
+  </sc-if>
+
+  <sc-if value="{{ isMatrix }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start">
+      <section aria-label="Роли" style="flex:1 1 260px;min-width:0;max-width:{{ mxListMax }};background:var(--a-surface);border:1px solid var(--a-line)">
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--a-line)"><h2 style="margin:0;font-size:13.5px;font-weight:700">Роли</h2><button onClick="{{ mxCreate }}" disabled="{{ mxNoEdit }}" style="height:30px;padding:0 10px;display:flex;align-items:center;gap:6px;background:transparent;border:1px solid var(--a-line-2);cursor:pointer;font-weight:600;color:var(--a-text);opacity:{{ mxEditOp }}"><sa-icon name="plus" size="13"></sa-icon>Новая роль</button></div>
+        <sc-for list="{{ mxRoles }}" as="r" hint-placeholder-count="7"><button onClick="{{ r.pick }}" aria-current="{{ r.cur }}" style="width:100%;display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 16px;background:{{ r.bg }};border:0;border-bottom:1px solid var(--a-line);cursor:pointer;text-align:left;color:var(--a-text)" style-hover="background:var(--a-hover)"><span style="flex:1;min-width:0;line-height:1.3"><span style="display:block;font-weight:650">{{ r.name }}</span><span style="display:block;font-size:11.5px;color:var(--a-muted)">{{ r.sub }}</span></span><sc-if value="{{ r.locked }}" hint-placeholder-val="{{ false }}"><sa-icon name="lock" size="13"></sa-icon></sc-if></button></sc-for>
+      </section>
+      <section aria-label="Матрица прав" style="flex:999 1 560px;min-width:0;background:var(--a-surface);border:1px solid var(--a-line)">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--a-line)"><div><h2 style="margin:0;font-size:15px;font-weight:700">{{ mx.name }}</h2><div style="font-size:12px;color:var(--a-muted)">{{ mx.sub }}</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><sc-if value="{{ mx.canDelete }}" hint-placeholder-val="{{ false }}"><button onClick="{{ mxDelete }}" style="height:32px;padding:0 10px;background:transparent;border:1px solid var(--a-line-2);cursor:pointer;font-weight:600;color:var(--a-bad)">Удалить роль</button></sc-if><button onClick="{{ mxReset }}" disabled="{{ mxClean }}" style="height:32px;padding:0 10px;background:var(--a-surface);border:1px solid var(--a-line-2);cursor:pointer;font-weight:600;color:var(--a-text);opacity:{{ mxCleanOp }}">Отменить</button><button onClick="{{ mxSave }}" disabled="{{ mxNoSave }}" style="height:32px;padding:0 12px;background:var(--a-primary);color:var(--a-on-primary);border:0;cursor:pointer;font-weight:650;opacity:{{ mxSaveOp }}">Сохранить права</button></div></div>
+        <sc-if value="{{ mx.locked }}" hint-placeholder-val="{{ false }}"><div style="display:flex;gap:8px;align-items:center;padding:10px 16px;background:var(--a-surface-2);color:var(--a-muted);font-weight:600;border-bottom:1px solid var(--a-line)"><sa-icon name="lock" size="14"></sa-icon>Владелец всегда имеет полный доступ — роль не редактируется.</div></sc-if>
+        <div style="overflow-x:auto"><div style="min-width:720px">
+          <div style="display:grid;grid-template-columns:minmax(200px,1fr) repeat(6,78px);align-items:center;height:44px;padding:0 16px;background:var(--a-surface-2);border-bottom:1px solid var(--a-line-2);font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--a-muted)"><span>Ресурс</span><sc-for list="{{ mxActs }}" as="a" hint-placeholder-count="6"><span style="text-align:center;line-height:1.2">{{ a }}</span></sc-for></div>
+          <sc-for list="{{ mxRows }}" as="r" hint-placeholder-count="10"><div style="display:grid;grid-template-columns:minmax(200px,1fr) repeat(6,78px);align-items:center;min-height:40px;padding:0 16px;border-bottom:1px solid var(--a-line)" style-hover="background:var(--a-hover)"><span style="font-weight:600">{{ r.label }}</span><sc-for list="{{ r.cells }}" as="c" hint-placeholder-count="6"><span style="display:flex;justify-content:center"><input type="checkbox" checked="{{ c.on }}" onChange="{{ c.toggle }}" disabled="{{ c.dis }}" aria-label="{{ c.label }}" style="width:16px;height:16px;accent-color:var(--a-primary)"></span></sc-for></div></sc-for>
+        </div></div>
+        <div style="padding:14px 16px;border-top:1px solid var(--a-line)"><div style="font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--a-faint);margin-bottom:8px">Особые права</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:8px"><sc-for list="{{ mxSpecial }}" as="s" hint-placeholder-count="6"><label style="display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--a-line);cursor:pointer;opacity:{{ s.op }}"><input type="checkbox" checked="{{ s.on }}" onChange="{{ s.toggle }}" disabled="{{ s.dis }}" style="margin-top:2px;width:15px;height:15px;accent-color:var(--a-primary)"><span style="line-height:1.35"><span style="display:block;font-weight:650">{{ s.label }}</span><span style="display:block;font-size:11.5px;color:var(--a-muted)">{{ s.sub }}</span></span></label></sc-for></div></div>
+        <div style="display:flex;gap:8px;align-items:flex-start;padding:10px 16px;background:var(--a-warn-bg);color:var(--a-warn);font-weight:600;line-height:1.45"><sa-icon name="shield" size="15"></sa-icon><span>Интерфейс прячет и блокирует недоступные действия, но это подсказка: каждое действие сервер проверяет сам. Так работает и Mock API прототипа (ответ 403).</span></div>
+      </section>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isHome }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 14px;background:{{ hb.barBg }};color:{{ hb.barFg }};font-weight:600"><sa-icon name="{{ hb.barIcon }}" size="15"></sa-icon><span style="flex:1;min-width:200px">{{ hb.barText }}</span><button onClick="{{ hbPublish }}" disabled="{{ hb.noPublish }}" title="{{ hb.pubTitle }}" style="height:32px;padding:0 12px;background:var(--a-primary);color:var(--a-on-primary);border:0;cursor:pointer;font-weight:650;opacity:{{ hb.pubOp }}">Опубликовать</button></div>
+    <div style="display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start">
+      <div style="flex:1 1 340px;min-width:0;display:flex;flex-direction:column;gap:16px">
+        <section aria-label="Блоки" style="background:var(--a-surface);border:1px solid var(--a-line)">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--a-line)"><h2 style="margin:0;font-size:13.5px;font-weight:700">Блоки страницы</h2><select aria-label="Добавить блок" value="" onChange="{{ hbAdd }}" disabled="{{ hb.noEdit }}" style="height:30px;padding:0 8px;border:1px solid var(--a-line-2);background:var(--a-surface);color:var(--a-text);font-weight:600"><option value="">+ Добавить блок</option><sc-for list="{{ hbTypes }}" as="o" hint-placeholder-count="6"><option value="{{ o.v }}">{{ o.l }}</option></sc-for></select></div>
+          <sc-for list="{{ hbBlocks }}" as="b" hint-placeholder-count="7">
+            <div onClick="{{ b.pick }}" style="display:flex;align-items:center;gap:8px;min-height:50px;padding:4px 8px 4px 14px;border-bottom:1px solid var(--a-line);background:{{ b.bg }};cursor:pointer;opacity:{{ b.op }}" style-hover="background:var(--a-hover)">
+              <span style="font-size:11px;font-weight:700;color:var(--a-faint);width:18px;font-variant-numeric:tabular-nums">{{ b.n }}</span>
+              <span style="flex:1;min-width:0;line-height:1.3"><span style="display:block;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ b.title }}</span><span style="display:block;font-size:11.5px;color:var(--a-muted)">{{ b.type }}</span></span>
+              <span onClick="{{ stop }}" style="display:flex;gap:2px"><sc-for list="{{ b.acts }}" as="a" hint-placeholder-count="4"><button onClick="{{ a.run }}" title="{{ a.label }}" aria-label="{{ a.label }}" disabled="{{ a.dis }}" style="width:28px;height:28px;display:flex;align-items:center;justify-content:center;background:transparent;border:1px solid transparent;cursor:pointer;color:{{ a.fg }};opacity:{{ a.op }}" style-hover="border-color:var(--a-line-2)"><sa-icon name="{{ a.icon }}" size="13"></sa-icon></button></sc-for></span>
+            </div>
+          </sc-for>
+        </section>
+        <sc-if value="{{ hb.hasSel }}" hint-placeholder-val="{{ false }}">
+          <section aria-label="Настройки блока" style="background:var(--a-surface);border:1px solid var(--a-line)">
+            <div style="padding:10px 14px;border-bottom:1px solid var(--a-line)"><h2 style="margin:0;font-size:13.5px;font-weight:700">{{ hb.selTitle }}</h2></div>
+            <div style="padding:14px"><dc-import name="AdminFields" fields="{{ hbFields }}" min-col="200px" hint-size="100%,200px"></dc-import></div>
+            <div style="display:flex;justify-content:flex-end;gap:8px;padding:10px 14px;border-top:1px solid var(--a-line)"><button onClick="{{ hbCancel }}" disabled="{{ hb.clean }}" style="height:34px;padding:0 12px;background:var(--a-surface);border:1px solid var(--a-line-2);cursor:pointer;font-weight:600;color:var(--a-text);opacity:{{ hb.cleanOp }}">Отменить</button><button onClick="{{ hbSave }}" disabled="{{ hb.clean }}" style="height:34px;padding:0 14px;background:var(--a-primary);color:var(--a-on-primary);border:0;cursor:pointer;font-weight:650;opacity:{{ hb.cleanOp }}">Сохранить блок</button></div>
+          </section>
+        </sc-if>
+      </div>
+      <section aria-label="Предпросмотр" style="flex:1.4 1 420px;min-width:0;background:var(--a-surface);border:1px solid var(--a-line)">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--a-line)"><h2 style="margin:0;font-size:13.5px;font-weight:700">Предпросмотр</h2><div role="group" aria-label="Устройство" style="display:flex;border:1px solid var(--a-line-2)"><sc-for list="{{ hbDevices }}" as="d" hint-placeholder-count="2"><button onClick="{{ d.pick }}" aria-pressed="{{ d.on }}" style="height:28px;padding:0 10px;display:flex;align-items:center;gap:6px;border:0;background:{{ d.bg }};color:{{ d.fg }};cursor:pointer;font-weight:600;font-size:12px"><sa-icon name="{{ d.icon }}" size="13"></sa-icon>{{ d.label }}</button></sc-for></div></div>
+        <div style="padding:16px;background:#E3E1DB;display:flex;justify-content:center;max-height:820px;overflow:auto">
+          <div style="width:{{ hbPvW }};max-width:100%;background:#F6F5F0;color:#202522;font-family:Manrope,system-ui,sans-serif">
+            <div style="height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;border-bottom:1px solid rgba(32,37,34,.14)"><span style="font-weight:800;letter-spacing:.2em;font-size:13px">SKOS</span><span style="display:flex;gap:10px;color:#5E635D"><sa-icon name="search" size="14"></sa-icon><sa-icon name="cart" size="14"></sa-icon></span></div>
+            <sc-for list="{{ hbPreview }}" as="p" hint-placeholder-count="5">
+              <div onClick="{{ p.pick }}" style="position:relative;cursor:pointer;outline:{{ p.outline }};outline-offset:-2px">
+                <sc-if value="{{ p.isHero }}" hint-placeholder-val="{{ false }}"><div style="position:relative;aspect-ratio:{{ p.ratio }};background-color:#DDD8CC;background-image:{{ p.bgi }};background-size:cover;background-position:center;display:flex;align-items:flex-end"><div style="padding:16px;background:linear-gradient(transparent,rgba(20,24,22,.55));width:100%;color:#F6F5F0"><div style="font-size:{{ p.fs }};font-weight:700;line-height:1.15;max-width:420px">{{ p.title }}</div><div style="font-size:12px;margin-top:4px">{{ p.text }}</div><sc-if value="{{ p.cta }}" hint-placeholder-val="{{ false }}"><span style="display:inline-flex;height:32px;align-items:center;padding:0 12px;margin-top:10px;background:#F6F5F0;color:#202522;font-weight:650;font-size:12px">{{ p.cta }}</span></sc-if></div></div></sc-if>
+                <sc-if value="{{ p.isGrid }}" hint-placeholder-val="{{ false }}"><div style="padding:16px"><div style="font-weight:700;font-size:15px;margin-bottom:10px">{{ p.title }}</div><div style="display:grid;grid-template-columns:{{ p.cols }};gap:8px"><sc-for list="{{ p.items }}" as="i" hint-placeholder-count="4"><div style="display:flex;flex-direction:column;gap:4px"><span style="display:block;aspect-ratio:3 / 4;background-color:#E6E2D8;background-image:{{ i.bgi }};background-size:cover;background-position:center"></span><span style="font-size:11px;font-weight:600;line-height:1.25">{{ i.name }}</span><sc-if value="{{ i.price }}" hint-placeholder-val="{{ false }}"><span style="font-size:11px">{{ i.price }}</span></sc-if></div></sc-for></div><sc-if value="{{ p.empty }}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;color:#858A84">{{ p.empty }}</div></sc-if></div></sc-if>
+                <sc-if value="{{ p.isSplit }}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-wrap:wrap;background:{{ p.bg }};color:{{ p.fg }}"><span style="flex:1 1 200px;min-height:160px;background-color:#DDD8CC;background-image:{{ p.bgi }};background-size:cover;background-position:center"></span><div style="flex:1 1 200px;padding:18px;display:flex;flex-direction:column;justify-content:center;gap:6px"><div style="font-weight:700;font-size:16px;line-height:1.2">{{ p.title }}</div><div style="font-size:12px;line-height:1.5">{{ p.text }}</div><sc-if value="{{ p.cta }}" hint-placeholder-val="{{ false }}"><span style="align-self:flex-start;display:inline-flex;height:30px;align-items:center;padding:0 10px;border:1px solid currentColor;font-weight:650;font-size:12px">{{ p.cta }}</span></sc-if></div></div></sc-if>
+              </div>
+            </sc-for>
+            <div style="padding:14px 16px;border-top:1px solid rgba(32,37,34,.14);font-size:11px;color:#5E635D">Подвал сайта · меню из раздела «Меню сайта»</div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isStates }}" hint-placeholder-val="{{ false }}">
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:16px">
+      <sc-for list="{{ states }}" as="s" hint-placeholder-count="11">
+        <section aria-label="{{ s.name }}" style="display:flex;flex-direction:column;background:var(--a-surface);border:1px solid var(--a-line)">
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 14px;border-bottom:1px solid var(--a-line)"><span style="font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--a-faint)">{{ s.name }}</span><sc-if value="{{ s.demo }}" hint-placeholder-val="{{ false }}"><button onClick="{{ s.demo }}" style="height:26px;padding:0 8px;background:transparent;border:1px solid var(--a-line-2);cursor:pointer;font-weight:600;font-size:11.5px;color:var(--a-text)">{{ s.demoLabel }}</button></sc-if></div>
+          <div style="flex:1;padding:20px 18px;display:flex;flex-direction:column;align-items:flex-start;gap:10px;min-height:190px;background:{{ s.bg }}">
+            <sc-if value="{{ s.skeleton }}" hint-placeholder-val="{{ false }}"><div style="width:100%;display:flex;flex-direction:column;gap:10px"><div style="height:14px;width:40%;background:var(--a-surface-2)"></div><div style="height:38px;background:var(--a-surface-2)"></div><div style="height:38px;background:var(--a-surface-2)"></div><div style="height:38px;width:80%;background:var(--a-surface-2)"></div></div></sc-if>
+            <sc-if value="{{ s.icon }}" hint-placeholder-val="{{ true }}"><span style="width:40px;height:40px;display:flex;align-items:center;justify-content:center;background:{{ s.ibg }};color:{{ s.ifg }}"><sa-icon name="{{ s.icon }}" size="20"></sa-icon></span></sc-if>
+            <sc-if value="{{ s.code }}" hint-placeholder-val="{{ false }}"><span style="font-size:44px;font-weight:800;letter-spacing:-.02em;line-height:1">{{ s.code }}</span></sc-if>
+            <sc-if value="{{ s.title }}" hint-placeholder-val="{{ true }}"><div style="font-weight:700;font-size:15px">{{ s.title }}</div></sc-if>
+            <sc-if value="{{ s.text }}" hint-placeholder-val="{{ true }}"><div style="color:var(--a-muted);line-height:1.5;font-size:12.5px;text-wrap:pretty">{{ s.text }}</div></sc-if>
+            <sc-if value="{{ s.input }}" hint-placeholder-val="{{ false }}"><input value="" placeholder="{{ s.input }}" aria-label="Подтверждение" style="width:100%;height:34px;padding:0 10px;border:1px solid var(--a-line-2);background:var(--a-surface);color:var(--a-text)"></sc-if>
+            <sc-if value="{{ s.toast }}" hint-placeholder-val="{{ false }}"><div style="display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:8px 14px;background:var(--a-strong);color:var(--a-bg)"><span style="display:flex;color:{{ s.tc }}"><sa-icon name="{{ s.ticon }}" size="16"></sa-icon></span><span style="flex:1;font-weight:550">{{ s.toast }}</span><sa-icon name="x" size="14"></sa-icon></div></sc-if>
+            <sc-if value="{{ s.btns }}" hint-placeholder-val="{{ false }}"><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:auto"><sc-for list="{{ s.btns }}" as="b" hint-placeholder-count="2"><span style="height:32px;padding:0 12px;display:inline-flex;align-items:center;background:{{ b.bg }};color:{{ b.fg }};border:1px solid {{ b.bd }};font-weight:650;font-size:12.5px">{{ b.l }}</span></sc-for></div></sc-if>
+          </div>
+        </section>
+      </sc-for>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ drOpen }}" hint-placeholder-val="{{ false }}">
+    <div style="position:fixed;inset:0;z-index:70;display:flex;justify-content:flex-end">
+      <div onClick="{{ drClose }}" style="flex:1;background:var(--a-overlay)"></div>
+      <section role="dialog" aria-label="{{ dr.title }}" style="width:{{ drW }};max-width:100vw;height:100%;display:flex;flex-direction:column;background:var(--a-bg);border-left:2px solid var(--a-strong);box-shadow:var(--a-shadow-lg)">
+        <div style="flex:none;display:flex;align-items:flex-start;gap:10px;padding:14px 8px 12px 20px;border-bottom:1px solid var(--a-line);background:var(--a-surface)">
+          <div style="flex:1;min-width:0"><h2 style="margin:0;font-size:16px;font-weight:700;line-height:1.3">{{ dr.title }}</h2><sc-if value="{{ dr.sub }}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;color:var(--a-muted);margin-top:2px">{{ dr.sub }}</div></sc-if><sc-if value="{{ dr.hasBadges }}" hint-placeholder-val="{{ false }}"><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><sc-for list="{{ dr.badges }}" as="b" hint-placeholder-count="1"><span style="display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px;background:{{ b.bg }};color:{{ b.fg }};font-size:11.5px;font-weight:650"><span style="width:6px;height:6px;background:currentColor"></span>{{ b.label }}</span></sc-for></div></sc-if></div>
+          <button onClick="{{ drClose }}" aria-label="Закрыть" style="width:40px;height:40px;display:flex;align-items:center;justify-content:center;background:transparent;border:0;cursor:pointer;color:var(--a-text)"><sa-icon name="x" size="18"></sa-icon></button>
+        </div>
+        <div style="flex:1;overflow-y:auto;padding:16px 20px;display:flex;flex-direction:column;gap:14px">
+          <sc-if value="{{ dr.loading }}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-direction:column;gap:10px"><div style="height:120px;background:var(--a-surface);border:1px solid var(--a-line)"></div><div style="height:160px;background:var(--a-surface);border:1px solid var(--a-line)"></div></div></sc-if>
+          <sc-if value="{{ dr.loadErr }}" hint-placeholder-val="{{ false }}"><div role="alert" style="padding:12px;background:var(--a-bad-bg);color:var(--a-bad);font-weight:600">{{ dr.loadErr }}</div></sc-if>
+          <sc-if value="{{ dr.isDetail }}" hint-placeholder-val="{{ false }}"><dc-import name="AdminSections" sections="{{ dr.sections }}" hint-size="100%,320px"></dc-import></sc-if>
+          <sc-if value="{{ dr.isForm }}" hint-placeholder-val="{{ false }}"><div style="background:var(--a-surface);border:1px solid var(--a-line);padding:16px"><dc-import name="AdminFields" fields="{{ dr.fields }}" min-col="200px" hint-size="100%,300px"></dc-import></div><sc-if value="{{ dr.err }}" hint-placeholder-val="{{ false }}"><div role="alert" style="padding:10px 12px;background:var(--a-bad-bg);color:var(--a-bad);font-weight:600">{{ dr.err }}</div></sc-if></sc-if>
+        </div>
+        <div style="flex:none;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 20px;border-top:2px solid var(--a-strong);background:var(--a-surface)">
+          <sc-for list="{{ dr.acts }}" as="a" hint-placeholder-count="2"><button onClick="{{ a.run }}" disabled="{{ a.dis }}" title="{{ a.title }}" style="height:36px;padding:0 12px;display:flex;align-items:center;gap:6px;background:{{ a.bg }};color:{{ a.fg }};border:{{ a.bd }};cursor:pointer;font-weight:650;opacity:{{ a.op }}"><sa-icon name="{{ a.icon }}" size="14"></sa-icon>{{ a.label }}<sc-if value="{{ a.lock }}" hint-placeholder-val="{{ false }}"><sa-icon name="lock" size="12"></sa-icon></sc-if></button></sc-for>
+          <div style="flex:1"></div>
+          <sc-if value="{{ dr.isForm }}" hint-placeholder-val="{{ false }}"><button onClick="{{ drClose }}" style="height:36px;padding:0 14px;background:var(--a-surface);border:1px solid var(--a-line-2);cursor:pointer;font-weight:600;color:var(--a-text)">Отмена</button><button onClick="{{ drSaveMore }}" disabled="{{ dr.noSave }}" style="height:36px;padding:0 12px;background:var(--a-surface);border:1px solid var(--a-line-2);cursor:pointer;font-weight:600;color:var(--a-text);opacity:{{ dr.saveOp }}">{{ dr.moreLabel }}</button><button onClick="{{ drSave }}" disabled="{{ dr.noSave }}" style="height:36px;padding:0 16px;background:var(--a-primary);color:var(--a-on-primary);border:0;cursor:pointer;font-weight:650;opacity:{{ dr.saveOp }}">{{ dr.saveLabel }}</button></sc-if>
+        </div>
+      </section>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ prOpen }}" hint-placeholder-val="{{ false }}">
+    <div style="position:fixed;inset:0;z-index:92;background:var(--a-overlay);display:flex;align-items:center;justify-content:center;padding:16px">
+      <div role="dialog" aria-modal="true" aria-label="{{ pr.title }}" style="width:460px;max-width:100%;background:var(--a-surface);border:2px solid var(--a-strong);box-shadow:var(--a-shadow-lg)">
+        <div style="padding:18px 22px 6px"><h2 style="margin:0;font-size:16px;font-weight:700">{{ pr.title }}</h2></div>
+        <div style="padding:10px 22px"><dc-import name="AdminFields" fields="{{ pr.fields }}" min-col="100%" hint-size="100%,80px"></dc-import></div>
+        <sc-if value="{{ pr.err }}" hint-placeholder-val="{{ false }}"><div role="alert" style="margin:0 22px;padding:8px 10px;background:var(--a-bad-bg);color:var(--a-bad);font-weight:600">{{ pr.err }}</div></sc-if>
+        <div style="display:flex;justify-content:flex-end;gap:8px;padding:14px 22px 20px"><button onClick="{{ prCancel }}" style="height:36px;padding:0 14px;background:var(--a-surface);border:1px solid var(--a-line-2);cursor:pointer;font-weight:600;color:var(--a-text)">Отмена</button><button onClick="{{ prOk }}" disabled="{{ pr.busy }}" style="height:36px;padding:0 14px;background:{{ pr.bg }};color:{{ pr.fg }};border:0;cursor:pointer;font-weight:650">{{ pr.btn }}</button></div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const MX_RES = [['dashboard', 'Главная'], ['analytics', 'Аналитика и отчёты'], ['orders', 'Заказы'], ['returns', 'Возвраты и обмены'], ['customers', 'Клиенты'], ['products', 'Каталог и товары'], ['inventory', 'Остатки и склады'], ['marketing', 'Маркетинг'], ['content', 'Контент сайта'], ['finance', 'Финансы'], ['logistics', 'Логистика'], ['staff', 'Сотрудники и роли'], ['settings', 'Настройки и интеграции'], ['audit', 'История действий']];
+const MX_ACT = [['v', 'Просмотр'], ['c', 'Создание'], ['e', 'Изменение'], ['d', 'Удаление'], ['x', 'Экспорт'], ['a', 'Подтверж&shy;дение']];
+const MX_SP = [['staff', 'Управление сотрудниками', 'Приглашение, блокировка, роли'], ['refunds', 'Финансовые возвраты', 'Возврат денег клиенту'], ['prices', 'Изменение цен', 'Базовая цена, акции, массовые изменения'], ['publish', 'Публикация сайта', 'Товары, баннеры, страницы, главная'], ['pii', 'Персональные данные', 'Телефоны, email, адреса без маски'], ['integrations', 'Настройка интеграций', 'Платежи, доставка, сервисы']];
+const HB_TYPES = { hero: 'Hero-баннер', categories: 'Категории', products: 'Подборка товаров', collection: 'Коллекция', promo: 'Промоблок', story: 'История бренда' };
+const gp = (o, k) => k.split('.').reduce((a, p) => (a == null ? a : a[p]), o);
+const sp = (o, k, v) => { const ps = k.split('.'), c = Object.assign({}, o); let cur = c; ps.slice(0, -1).forEach((p) => { cur[p] = Object.assign({}, cur[p]); cur = cur[p]; }); cur[ps[ps.length - 1]] = v; return c; };
+const iso = (t) => { if (!t) return ''; if (typeof t === 'string') return t; const x = new Date(t); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
+const ms = (s) => (s ? new Date(s + 'T00:00:00').getTime() : null);
+class Component extends DCLogic {
+  state = { L: null, sel: [], qLocal: null, dr: null, pr: null, cache: {}, pick: {}, S: null, sTab: null, sfv: null, sbase: '', serr: {}, smsg: '', ssaving: false, RP: null, MX: null, mxId: null, mxDraft: null, HB: null, hbId: null, hbDraft: null, hbDev: 'desktop', hbState: null, au: { fv: { email: '', password: '', remember: true, code: '', next: '', repeat: '' }, errs: {}, err: '', busy: false, done: false } };
+  componentDidMount() { const boot = () => { if (!window.SKA || !window.SKA_MODULES) return (this.t = setTimeout(boot, 30)); this.off = SKA.on('data', () => { this.load(true); }); this.offUi = SKA.on('ui', () => this.forceUpdate()); this.load(); }; boot(); }
+  componentWillUnmount() { this.__dead = true; clearTimeout(this.t); clearTimeout(this.qt); this.off && this.off(); this.offUi && this.offUi(); SKA.setGuard(null); }
+  componentDidUpdate(p) { if (p.section !== this.props.section || (p.query || {}).view !== this.q().view) { SKA.setGuard(null); this.setState({ L: null, dr: null, sel: [], qLocal: null, S: null, sTab: null, sfv: null, RP: null, MX: null, mxDraft: null, HB: null, hbDraft: null, cache: {} }, () => this.load()); } else if (p.qs !== this.props.qs || p.param !== this.props.param) { this.setState({ sel: [] }); this.load(); } }
+  q() { return this.props.query || {}; }
+  base() { return (window.SKA_MODULES || {})[this.props.section]; }
+  cfg() { const b = this.base(); if (!b) return null; if (b.views) { const v = b.views.find((x) => x[0] === this.q().view) || b.views[0]; return Object.assign({ perm: b.perm }, v[2], { _view: v[0] }); } return b; }
+  kind() { const b = this.base(); return b ? b.kind || (this.cfg().kind) || 'table' : null; }
+  setQ(patch, keep) { const q = Object.assign({}, this.q(), patch); if (!keep) delete q.page; delete q.open; SKA.go('/' + this.props.section + (this.props.param ? '/' + this.props.param : '') + SKA.qs(q), { replace: true }); }
+  ctx() { const self = this, c = this.cfg(); return { cfg: c, cache: this.state.cache, rows: (this.state.L && this.state.L.data && this.state.L.data.items) || [], reload: () => self.load(true), go: (r) => { self.setState({ dr: null }); SKA.setGuard(null); SKA.go(r); }, toast: (t) => { self._toasted = true; SKA.toast(t); }, close: () => { SKA.setGuard(null); self.setState({ dr: null }); }, edit: (it) => self.openForm(it), open: (r) => self.openRow(r) }; }
+  async preload(c) { const need = (c && c.preload) || []; const cache = Object.assign({}, this.state.cache); for (const n of need) { if (cache[n]) continue; try { cache[n] = n === 'products' ? (await SKA.api.products.list({ pageSize: 1000 })).items : (await SKA.api.r(n).list({ pageSize: 500 })).items; } catch (e) { cache[n] = []; } } this.setState({ cache }); return cache; }
+  async load(soft) {
+    const k = this.kind(), c = this.cfg(); if (!c) return;
+    if (k === 'auth' || k === 'states') return this.forceUpdate();
+    if (k === 'settings') { const data = await SKA.load(this, 'S', () => c.load()); if (data && !soft) this.pickTab(this.q().tab, data); else if (data && soft && this.state.sTab && !this.sDirty()) this.pickTab(this.state.sTab, data); return; }
+    if (k === 'report') { const q = this.q(), rk = q.report || c.reports[0][0]; return SKA.load(this, 'RP', () => SKA.api.report(rk, { period: q.period || '30d', from: q.from, to: q.to })); }
+    if (k === 'matrix') { const d = await SKA.load(this, 'MX', () => SKA.api.r('roles').list({ pageSize: 100, defSort: 'name:asc' })); if (d && (!this.state.mxId || !d.items.some((r) => r.id === this.state.mxId))) this.pickRole(d.items[0], true); else if (d && !this.mxDirty()) this.pickRole(d.items.find((r) => r.id === this.state.mxId), true); return; }
+    if (k === 'home') { await this.preload({ preload: ['categories', 'products'] }); const d = await SKA.load(this, 'HB', () => SKA.api.r('home').list({ pageSize: 100, defSort: 'order:asc' })); try { this.setState({ hbState: await SKA.api.home.state() }); } catch (e) {} if (d && !this.state.hbId && d.items[0]) this.pickBlock(d.items[0]); else if (d && this.state.hbId && !this.hbDirty()) { const b = d.items.find((x) => x.id === this.state.hbId); b ? this.pickBlock(b) : this.setState({ hbId: null, hbDraft: null }); } return; }
+    const q = Object.assign({}, this.q()); delete q.view; delete q.open; delete q.tab; Object.assign(q, c.fixed || {}); if (!q.pageSize) q.pageSize = 25;
+    const query = c.query ? c.query(q) : q;
+    await this.preload(c);
+    const key = this.props.section + '|' + (this.q().view || ''); const d = await SKA.load(this, 'L', async () => { const r = await c.load(query); if (c.post) r.items = c.post(r.items); r._key = key; return r; });
+    const dr = this.state.dr;
+    if (dr && dr.row && soft && dr.mode === 'detail') this.openRow(dr.row, true);
+    if (d && this.q().open && !dr) { const row = d.items.find((x) => x.id === this.q().open) || { id: this.q().open }; this.openRow(row); }
+  }
+  // ── list / drawer ─────────────────────────────────────────
+  async openRow(r, silent) {
+    const c = this.cfg(), ctx = this.ctx();
+    if (c.rowRoute) return SKA.go(c.rowRoute(r));
+    if (c.rowOpenFn) return c.rowOpenFn(r, ctx);
+    if (!c.detail && !c.form) return;
+    if (!silent) this.setState({ dr: { mode: c.detail ? 'detail' : 'form', row: r, loading: true } });
+    try { const it = c.loadDetail ? await c.loadDetail(r) : r; if (this.__dead) return; if (c.detail) this.setState({ dr: { mode: 'detail', row: r, item: it } }); else this.openForm(it, r); }
+    catch (e) { this.setState({ dr: { mode: 'detail', row: r, loadErr: e.message } }); }
+  }
+  dateKeys(it) { const c = this.cfg(); const defs = c.form ? c.form.fields(it || {}, this.ctx()) : []; return defs.filter((f) => f.t === 'date' && f.k).map((f) => f.k); }
+  openForm(it, row) {
+    const c = this.cfg(), ctx = this.ctx();
+    let fv = it ? (c.fromItem ? c.fromItem(it, ctx) : JSON.parse(JSON.stringify(it))) : c.create && c.create.init ? c.create.init(this.q()) : {};
+    this.dateKeys(fv).forEach((k) => (fv = sp(fv, k, iso(gp(fv, k)))));
+    this.setState({ dr: { mode: 'form', item: it || null, row: row || it, fv, base: JSON.stringify(fv), errs: {}, err: '', touched: {}, saving: false } });
+    SKA.setGuard(() => (this.state.dr && this.state.dr.mode === 'form' && JSON.stringify(this.state.dr.fv) !== this.state.dr.base ? 'Изменения не сохранены и будут потеряны.' : null));
+  }
+  async closeDrawer() { const dr = this.state.dr; if (dr && dr.mode === 'form' && JSON.stringify(dr.fv) !== dr.base && !(await SKA.confirm({ title: 'Закрыть без сохранения?', body: 'Введённые изменения будут потеряны.', confirmLabel: 'Закрыть', danger: true }))) return; SKA.setGuard(null); this.setState({ dr: null }); if (this.q().open) this.setQ({}, true); }
+  async save(more) {
+    const c = this.cfg(), dr = this.state.dr, defs = c.form.fields(dr.fv, this.ctx()).filter((f) => !f.when || f.when(dr.fv));
+    const errs = {}; defs.filter((f) => f.k).forEach((f) => { const v = gp(dr.fv, f.k); if (f.req && (v == null || String(v).trim() === '' || (Array.isArray(v) && !v.length))) errs[f.k] = 'Обязательное поле'; });
+    if (Object.keys(errs).length) return this.setState({ dr: Object.assign({}, dr, { errs, err: 'Заполните обязательные поля' }) });
+    let body = JSON.parse(JSON.stringify(dr.fv)); this.dateKeys(body).forEach((k) => (body = sp(body, k, ms(gp(body, k)))));
+    if (c.toBody) body = c.toBody(body); delete body._note;
+    this.setState({ dr: Object.assign({}, dr, { saving: true, err: '' }) });
+    try {
+      const saved = await c.save(body, dr.item); if (c.after) await c.after(saved, dr.fv);
+      SKA.setGuard(null); SKA.toast(dr.item ? 'Сохранено' : 'Создано');
+      if (more && !dr.item) this.openForm(null); else if (more) this.openForm(saved); else this.setState({ dr: null });
+      if (c.preload) this.setState({ cache: {} }, () => this.load(true));
+    } catch (e) { this.setState({ dr: Object.assign({}, this.state.dr, { saving: false, err: e.message, errs: e.fields || {} }) }); }
+  }
+  async runAction(a, extraCtx) {
+    if (a.perm && !SKA.can(a.perm)) return SKA.toast('Недостаточно прав для действия «' + a.label + '»', { kind: 'error' });
+    let val;
+    if (a.input) { val = await new Promise((resolve) => this.setState({ pr: { a, v: a.input.value != null ? a.input.value : '', err: '', resolve } })); if (val === null) return; }
+    if (a.confirm && !(await SKA.confirm(Object.assign({ confirmLabel: a.label }, a.confirm)))) return;
+    this._toasted = false;
+    try { await a.run(val, extraCtx || this.ctx()); if (!this._toasted && !a.silent) SKA.toast(a.toast || 'Готово'); }
+    catch (e) { SKA.toast(e.message || 'Ошибка', { kind: 'error', ms: 7000 }); }
+  }
+  // ── fields ────────────────────────────────────────────────
+  prep(defs, fv, errs, set, ro) {
+    const lib = window.SKA_LIB || [], self = this;
+    const optsOf = (f) => (typeof f.opts === 'function' ? f.opts() : f.opts || []);
+    return defs.filter((f) => !f.when || f.when(fv)).map((f) => {
+      const t = f.t || 'text', v = f.k ? gp(fv, f.k) : undefined, dis = !!ro || !!(f.dis && f.dis(fv));
+      const b = { label: f.l || '', hasLabel: !!f.l && t !== 'toggle' && t !== 'heading', isHeading: t === 'heading', req: !!f.req, hint: f.hint || '', err: (errs || {})[f.k] || '', span: f.span === 'full' || t === 'heading' || t === 'picker' ? '1 / -1' : 'auto', dis, op: dis ? 0.6 : 1, border: (errs || {})[f.k] ? 'var(--a-bad)' : 'var(--a-line-2)', ph: f.ph || '', ff: f.mono ? 'ui-monospace,Menlo,monospace' : 'inherit' };
+      const onInput = (e) => { let val = e.target.value; if (f.upper) val = val.toUpperCase(); set(f.k, val, f); };
+      if (t === 'heading') return b;
+      if (t === 'text' || t === 'number' || t === 'date') return Object.assign(b, { isText: true, inputType: t === 'text' ? f.type || 'text' : t, value: v == null ? '' : v, onInput });
+      if (t === 'area') return Object.assign(b, { isArea: true, value: v || '', rows: f.rows || 3, onInput });
+      if (t === 'select') return Object.assign(b, { isSelect: true, value: v == null ? '' : String(v), opts: optsOf(f).map(([ov, l]) => ({ v: ov, l })), onInput });
+      if (t === 'seg') return Object.assign(b, { isSeg: true, opts: optsOf(f).map(([ov, l]) => ({ l, on: v === ov, sbg: v === ov ? 'var(--a-strong)' : 'transparent', sfg: v === ov ? 'var(--a-bg)' : 'var(--a-text)', pick: () => !dis && set(f.k, ov, f) })) });
+      if (t === 'chips') { const arr = Array.isArray(v) ? v : []; return Object.assign(b, { isChips: true, opts: optsOf(f).map(([ov, l, hex]) => { const on = arr.includes(ov); return { l, on, hasHex: !!hex, hex, border: on ? 'var(--a-strong)' : 'var(--a-line-2)', bg: on ? 'var(--a-tint)' : 'var(--a-surface)', toggle: () => !dis && set(f.k, on ? arr.filter((x) => x !== ov) : arr.concat([ov]), f) }; }) }); }
+      if (t === 'picker') { const arr = Array.isArray(v) ? v : [], pq = (self.state.pick[f.k] || '').toLowerCase(); const src = (self.state.cache[f.src || 'products'] || []).filter((p) => !pq || (p.name + ' ' + p.sku).toLowerCase().includes(pq)); const sorted = src.slice().sort((a, b2) => (arr.includes(b2.id) ? 1 : 0) - (arr.includes(a.id) ? 1 : 0)).slice(0, 80); return Object.assign(b, { isPicker: true, pq: self.state.pick[f.k] || '', onPq: (e) => self.setState({ pick: Object.assign({}, self.state.pick, { [f.k]: e.target.value }) }), selText: 'выбрано ' + arr.length, opts: sorted.map((p) => { const on = arr.includes(p.id); return { l: p.name, sub: p.sku, on, bg: on ? 'var(--a-tint)' : 'transparent', toggle: () => !dis && set(f.k, on ? arr.filter((x) => x !== p.id) : arr.concat([p.id]), f) }; }) }); }
+      if (t === 'toggle') { const on = f.on != null && dis ? f.on : !!v; return Object.assign(b, { isToggle: true, on, text: f.text || f.l, sub: f.sub || '', toggle: () => !dis && set(f.k, !v, f) }); }
+      if (t === 'color') return Object.assign(b, { isColor: true, value: v || '#000000', onInput });
+      if (t === 'image') { const libOpts = lib.slice(); if (v && !libOpts.some((o) => o[0] === v)) libOpts.unshift([v, v.startsWith('data:') ? 'Загруженный файл' : v]); return Object.assign(b, { isImage: true, value: v || '', hasImg: !!v, noImg: !v, imgW: f.w || '96px', imgH: f.h || '96px', lib: libOpts.map(([ov, l]) => ({ v: ov, l })), onInput, onFile: async (e) => { const file = e.target.files && e.target.files[0]; if (!file) return; try { set(f.k, await SKA.readImage(file, 1200), f); } catch (er) { SKA.toast('Не удалось прочитать файл', { kind: 'error' }); } e.target.value = ''; } }); }
+      return b;
+    });
+  }
+  prepSec(list) {
+    return (list || []).filter(Boolean).map((s) => {
+      const o = { title: s.title || '', aside: s.aside || '', isKv: s.t === 'kv', isTable: s.t === 'table', isTimeline: s.t === 'timeline', isText: s.t === 'text', isNote: s.t === 'note', isImages: s.t === 'images' };
+      if (o.isKv) o.rows = s.rows.map(([k, v, tn]) => ({ k, v: v == null || v === '' ? '—' : String(v), fw: 600, fg: tn ? SKA.tone(tn).fg : 'var(--a-text)' }));
+      if (o.isTable) { o.cols = s.cols.map(([l, w, al]) => ({ l, align: al || 'left' })); o.grid = s.cols.map((c) => c[1] || '1fr').join(' '); o.minW = s.minW || Math.max(320, s.cols.length * 110) + 'px'; o.trows = s.rows.map((r, i) => ({ cells: r.map((v, j) => ({ v: v == null || v === '' ? '—' : String(v), align: (s.cols[j] || [])[2] || 'left', fw: j === 0 ? 600 : 500 })), open: s.onRow ? () => s.onRow(i) : undefined, cursor: s.onRow ? 'pointer' : 'default' })); o.empty = s.rows.length ? '' : s.empty || 'Нет данных за период'; }
+      if (o.isTimeline) o.items = (s.items || []).map(([text, sub]) => ({ text, sub }));
+      if (o.isText) o.text = s.text;
+      if (o.isNote) { const t = SKA.tone(s.tone || 'info'); Object.assign(o, { text: s.text, bg: t.bg, fg: t.fg, icon: s.tone === 'bad' || s.tone === 'warn' ? 'alert' : 'info' }); }
+      if (o.isImages) Object.assign(o, { images: s.images || [], empty: (s.images || []).length ? '' : s.empty || '', imgW: s.w || '96px', ratio: s.ratio || '1 / 1' });
+      return o;
+    });
+  }
+  btn(a, kind) { const dis = !!(a.perm && !SKA.can(a.perm)); const prim = a.tone === 'primary', dang = a.tone === 'danger'; return { label: a.label, icon: a.icon || 'arrow-right', dis, lock: dis, op: dis ? 0.5 : 1, title: dis ? 'Недостаточно прав' : '', bg: prim ? 'var(--a-primary)' : 'var(--a-surface)', fg: prim ? 'var(--a-on-primary)' : dang ? 'var(--a-bad)' : 'var(--a-text)', bd: prim ? '0' : '1px solid var(--a-line-2)', fw: prim ? 650 : 600, run: () => this.runAction(a) }; }
+  // ── settings ─────────────────────────────────────────────
+  pickTab(id, data) { const c = this.cfg(), D = data || (this.state.S || {}).data; if (!D) return; const tab = c.tabs.find((t) => t[0] === id) || c.tabs[0]; const fv = JSON.parse(JSON.stringify(D[tab[0]] || {})); this.setState({ sTab: tab[0], sfv: fv, sbase: JSON.stringify(fv), serr: {}, smsg: '' }); SKA.setGuard(() => (this.sDirty() ? 'Настройки не сохранены.' : null)); }
+  sDirty() { return this.state.sfv && JSON.stringify(this.state.sfv) !== this.state.sbase; }
+  // ── matrix ───────────────────────────────────────────────
+  pickRole(r, force) { if (!r) return; const g = {}; MX_RES.forEach(([k]) => (g[k] = r.grants[k] != null ? r.grants[k] : r.grants['*'] || '')); this.setState({ mxId: r.id, mxDraft: { grants: g, special: r.special.slice() }, mxBase: JSON.stringify({ grants: g, special: r.special }) }); }
+  mxDirty() { return this.state.mxDraft && JSON.stringify(this.state.mxDraft) !== this.state.mxBase; }
+  // ── home ─────────────────────────────────────────────────
+  pickBlock(b) { this.setState({ hbId: b.id, hbDraft: JSON.parse(JSON.stringify(b)), hbBase: JSON.stringify(b) }); }
+  hbDirty() { return this.state.hbDraft && JSON.stringify(this.state.hbDraft) !== this.state.hbBase; }
+  hbFieldDefs(b) { const common = [{ k: 'title', l: 'Заголовок', span: 'full' }]; const link = [{ k: 'cta', l: 'Текст кнопки' }, { k: 'link', l: 'Ссылка', mono: 1 }]; const img = [{ k: 'image', l: 'Изображение', t: 'image', span: 'full', w: '120px', h: '72px' }]; const vis = [{ k: 'visible', t: 'toggle', text: 'Показывать блок' }];
+    if (b.type === 'hero' || b.type === 'collection' || b.type === 'promo') return common.concat([{ k: 'text', l: 'Подзаголовок', span: 'full' }], link, img, vis);
+    if (b.type === 'story') return common.concat([{ k: 'text', l: 'Текст', t: 'area', rows: 4, span: 'full' }], link, img, vis);
+    if (b.type === 'categories') return common.concat([{ k: 'ids', l: 'Категории', t: 'chips', span: 'full', opts: (this.state.cache.categories || []).map((c) => [c.id, c.name]) }], vis);
+    if (b.type === 'products') return common.concat([{ k: 'source', l: 'Источник', t: 'select', opts: [['new', 'Коллекция New'], ['best', 'Bestsellers'], ['ess', 'Essentials'], ['autumn', 'Autumn'], ['featured', 'Рекомендуемые товары']] }, { k: 'limit', l: 'Сколько товаров', t: 'number' }], vis);
+    return common.concat(vis); }
+  // ── auth ─────────────────────────────────────────────────
+  async authSubmit(screen) {
+    const a = this.state.au, fv = a.fv, set = (p) => this.setState({ au: Object.assign({}, this.state.au, p) });
+    set({ busy: true, err: '', errs: {} });
+    try {
+      if (screen === 'login') { const r = await SKA.api.auth.login({ email: fv.email, password: fv.password }); set({ busy: false }); if (r.twoFA) SKA.go('/auth/verify', { force: true }); else { SKA.toast('Вход выполнен (демо)'); SKA.go('/dashboard', { force: true }); } }
+      else if (screen === 'verify') { await SKA.api.auth.verify({ code: fv.code }); set({ busy: false }); SKA.toast('Код подтверждён (демо)'); SKA.go('/dashboard', { force: true }); }
+      else if (screen === 'forgot') { await SKA.api.auth.forgot({ email: fv.email }); set({ busy: false, done: true }); }
+      else if (screen === 'reset') { await SKA.api.auth.reset({ next: fv.next, repeat: fv.repeat }); set({ busy: false, done: true }); }
+    } catch (e) { set({ busy: false, err: e.message, errs: e.fields || {} }); }
+  }
+  renderVals() {
+    const base = { notReady: true, states: [], hdr: [], tabs: [], filters: [], summary: [], bulk: [], head: [], rows: [], cards: [], views: [], info: {}, dr: { fields: [], sections: [], acts: [], badges: [] }, pr: { fields: [] }, stTabs: [], stFields: [], stSections: [], stActions: [], rpTabs: [], rpPeriods: [], rpKpis: [], rpBars: [], rpGrid: [], rpTables: [], mxRoles: [], mxRows: [], mxActs: [], mxSpecial: [], mx: {}, hbBlocks: [], hbTypes: [], hbFields: [], hbPreview: [], hbDevices: [], hb: {}, au: { fields: [], links: [], screens: [] } };
+    const c = window.SKA && window.SKA_MODULES ? this.cfg() : null; if (!c) return base;
+    const b0 = this.base(), k = this.kind(), q = this.q(), bp = this.props.bp || 'desktop', nav = SKA.NAV_BY[this.props.section] || {};
+    const title = b0.title || nav.label || this.props.section, group = b0.group || nav.group || '';
+    const out = Object.assign(base, { notReady: false, title, group, screenLabel: title, stop: (e) => e.stopPropagation(), reload: () => this.load() });
+    const nv = (r) => (e) => { e && e.preventDefault && e.preventDefault(); SKA.go(r); };
+    // drawer + prompt (shared)
+    const dr = this.state.dr;
+    if (dr) {
+      const ctx = this.ctx();
+      if (dr.mode === 'detail' && dr.item && c.detail) { const D = c.detail(dr.item, ctx); Object.assign(out.dr, { title: D.title, sub: D.sub || '', badges: D.badges || [], hasBadges: !!(D.badges || []).length, isDetail: true, sections: this.prepSec(D.sections), acts: (D.actions || []).map((a) => this.btn(a)) }); }
+      else if (dr.mode === 'form' && c.form) { const fv = dr.fv, defs = c.form.fields(fv, ctx), dirty = JSON.stringify(fv) !== dr.base; const set = (key, v, f) => { let nf = sp(this.state.dr.fv, key, v); const touched = Object.assign({}, this.state.dr.touched, { [key]: true }); if (f && f.auto) Object.entries(f.auto).forEach(([tk, fn]) => { if (!touched[tk] && !(this.state.dr.item && gp(this.state.dr.item, tk))) nf = sp(nf, tk, fn(v)); }); const errs = Object.assign({}, this.state.dr.errs); delete errs[key]; this.setState({ dr: Object.assign({}, this.state.dr, { fv: nf, touched, errs }) }); };
+        Object.assign(out.dr, { title: c.form.title(dr.item, fv), sub: dr.item ? (dirty ? 'есть несохранённые изменения' : 'сохранено') : 'новая запись', isForm: true, fields: this.prep(defs, fv, dr.errs, set, false), err: dr.err, noSave: dr.saving || (!!dr.item && !dirty), saveOp: dr.saving || (!!dr.item && !dirty) ? 0.5 : 1, saveLabel: dr.saving ? 'Сохраняем…' : dr.item ? 'Сохранить' : 'Создать', moreLabel: dr.item ? 'Сохранить и продолжить' : 'Создать и добавить ещё', acts: (c.formActions ? c.formActions(dr.item, ctx) : []).map((a) => this.btn(a)) }); }
+      Object.assign(out.dr, { loading: !!dr.loading, loadErr: dr.loadErr || '' }); if (!out.dr.title) out.dr.title = dr.row ? dr.row.name || dr.row.title || dr.row.id : '…';
+    }
+    Object.assign(out, { drOpen: !!dr, drW: dr && dr.mode === 'form' ? '640px' : '580px', drClose: () => this.closeDrawer(), drSave: () => this.save(false), drSaveMore: () => this.save(true) });
+    const pr = this.state.pr;
+    if (pr) { const a = pr.a, inp = Object.assign({ k: 'v' }, a.input, { l: a.input.l }); const set = (key, v) => this.setState({ pr: Object.assign({}, this.state.pr, { v, err: '' }) }); Object.assign(out.pr, { title: a.label, fields: this.prep([inp], { v: pr.v }, {}, set), err: pr.err, btn: a.label, bg: a.tone === 'danger' ? 'var(--a-bad)' : 'var(--a-primary)', fg: a.tone === 'danger' ? '#fff' : 'var(--a-on-primary)' }); }
+    Object.assign(out, { prOpen: !!pr, prCancel: () => { pr && pr.resolve(null); this.setState({ pr: null }); }, prOk: () => { if (pr.a.input.req && !String(pr.v || '').trim()) return this.setState({ pr: Object.assign({}, pr, { err: 'Заполните поле' }) }); pr.resolve(pr.v); this.setState({ pr: null }); } });
+    // header
+    const hdr = [];
+    if (c.exportCSV) { const ex = c.exportCSV, can = !ex.perm || SKA.can(ex.perm); hdr.push({ label: 'Экспорт CSV', icon: 'download', dis: !can, op: can ? 1 : 0.5, title: can ? '' : 'Нет права на экспорт', bg: 'var(--a-surface)', fg: 'var(--a-text)', bd: '1px solid var(--a-line-2)', fw: 600, run: async () => { try { const qq = Object.assign({}, q, c.fixed || {}, { page: 1, pageSize: 1000 }); const r = await c.load(c.query ? c.query(qq) : qq); SKA.downloadCSV(ex.name, ex.head, r.items.map(ex.row)); SKA.toast('Экспортировано: ' + r.items.length); } catch (e) { SKA.toast(e.message, { kind: 'error' }); } } }); }
+    (b0.hdr || c.hdr || []).forEach((h) => hdr.push({ label: h.label, icon: h.icon, dis: false, op: 1, title: '', bg: 'var(--a-surface)', fg: 'var(--a-text)', bd: '1px solid var(--a-line-2)', fw: 600, run: () => this.runAction({ label: h.label, run: () => h.run(this.ctx()), silent: true }) }));
+    if (c.create && (k === 'table' || k === 'cards')) { const can = !c.create.perm || SKA.can(c.create.perm); hdr.push({ label: c.create.label, icon: c.create.upload ? 'upload' : 'plus', dis: !can, op: can ? 1 : 0.5, title: can ? '' : 'Недостаточно прав', bg: 'var(--a-primary)', fg: 'var(--a-on-primary)', bd: '0', fw: 650, run: () => (c.create.upload ? this.upEl && this.upEl.click() : this.openForm(null)) }); }
+    Object.assign(out, { showHeader: k !== 'auth', hdr, subtitle: c.lead || b0.lead || '', hasInfo: !!(c.info || b0.info) && k !== 'auth', info: (() => { const i = c.info || b0.info; if (!i) return {}; const t = SKA.tone(i[0]); return { text: i[1], bg: t.bg, fg: t.fg, icon: i[0] === 'warn' || i[0] === 'bad' ? 'alert' : 'info' }; })() });
+    out.hasViews = !!b0.views; out.views = (b0.views || []).map(([id, label]) => { const on = (q.view || b0.views[0][0]) === id; return { label, on, bg: on ? 'var(--a-strong)' : 'transparent', fg: on ? 'var(--a-bg)' : 'var(--a-text)', pick: () => SKA.go('/' + this.props.section + (id === b0.views[0][0] ? '' : '?view=' + id), { replace: true }) }; });
+    // ── list ──
+    if (k === 'table' || k === 'cards') {
+      const L0 = this.state.L || {}, okKey = L0.data && L0.data._key === this.props.section + '|' + (q.view || ''), L = okKey ? L0 : { status: 'loading' }, d = L.data, items = d ? d.items : [], sel = this.state.sel, ctx = this.ctx(), facets = (d && d.facets) || {};
+      const T = c.tabs; const tabKey = T && T.key, curTab = T ? (q[tabKey] != null ? q[tabKey] : T.def || '') : '';
+      out.hasTabs = !!T; out.tabs = T ? T.items.map(([v, label]) => { const on = curTab === v; const n = v === '' ? facets.all : facets[v]; return { label, on, hasCount: n != null, count: n || 0, border: on ? 'var(--a-strong)' : 'transparent', fw: on ? 700 : 550, fg: on ? 'var(--a-text)' : 'var(--a-muted)', pick: () => this.setQ({ [tabKey]: v }) }; }) : [];
+      out.filters = (c.filters || []).map(([key, label, opts]) => { const o = typeof opts === 'function' ? opts() : opts; return { label, value: q[key] || '', border: q[key] ? 'var(--a-text)' : 'var(--a-line-2)', fw: q[key] ? 650 : 500, options: [{ v: '', l: label + ': все' }].concat(o.map(([v, l]) => ({ v, l }))), change: (e) => this.setQ({ [key]: e.target.value }) }; });
+      out.hasSearch = !!c.search; out.searchPh = c.search || ''; out.hasToolbar = !!c.search || out.filters.length > 0;
+      out.q = this.state.qLocal != null ? this.state.qLocal : q.q || ''; out.onQ = (e) => { const v = e.target.value; this.setState({ qLocal: v }); clearTimeout(this.qt); this.qt = setTimeout(() => this.setQ({ q: v }), 300); };
+      out.hasFilters = ['q'].concat((c.filters || []).map((f) => f[0])).some((key) => q[key]); out.resetFilters = () => { this.setState({ qLocal: '' }); const keep = {}; if (tabKey && q[tabKey]) keep[tabKey] = q[tabKey]; if (q.view) keep.view = q.view; SKA.go('/' + this.props.section + SKA.qs(keep), { replace: true }); };
+      const sm = c.summary && d ? c.summary(d) : []; out.hasSummary = sm.length > 0; out.summary = sm.map(([label, value]) => ({ label, value }));
+      const bulk = c.bulk || []; out.hasBulk = bulk.length > 0 && bp !== 'mobile' && k === 'table'; out.hasSel = out.hasBulk && sel.length > 0; out.selCount = sel.length; out.clearSel = () => this.setState({ sel: [] });
+      out.bulk = bulk.map((b) => { const dis = b.perm && !SKA.can(b.perm); return { label: b.label, dis, op: dis ? 0.5 : 1, run: () => this.runAction({ label: b.label, perm: b.perm, run: async () => { await b.run(sel, ctx); this.setState({ sel: [] }); }, toast: b.label + ': ' + sel.length }) }; });
+      out.allSel = items.length > 0 && items.every((r) => sel.includes(r.id)); out.toggleAll = () => this.setState({ sel: out.allSel ? [] : items.map((r) => r.id) });
+      const cols = c.cols || [], ra = !!c.rowActions;
+      out.head = cols.map(([label, w, fn]) => ({ label, align: 'left' })); out.hasRowActions = ra;
+      out.grid = (out.hasBulk ? '40px ' : '') + cols.map((x) => x[1]).join(' ') + (ra ? ' 110px' : ''); out.minW = Math.max(720, cols.reduce((a, x) => a + (parseInt(String(x[1]).replace(/^minmax\(/, ''), 10) || 120), 0) + (out.hasBulk ? 40 : 0) + (ra ? 110 : 0)) + 'px';
+      const clickable = !!(c.rowRoute || c.rowOpenFn || c.detail || c.form);
+      const cellOf = (cell, label) => { const x = cell || { k: 't', t: '—' }; if (x.k === 'b') return { isB: true, t: x.t, fg: x.fg, bg: x.bg, align: 'left', label }; if (x.k === 'img') return { isImg: true, w: (x.w || 40) + 'px', h: (x.h || 40) + 'px', bgi: x.src ? 'url(' + x.src + ')' : 'none', noImg: !x.src, align: 'left', label }; if (x.k === 'sw') return { isSw: true, hex: x.hex, t: x.t, s: x.s, align: 'left', label }; return { isT: true, t: x.t, s: x.s || '', fw: x.fw || 500, fg: x.fg || 'var(--a-text)', ff: x.mono ? 'ui-monospace,Menlo,monospace' : 'inherit', fs: x.mono ? '12px' : '13px', avatar: x.avatar || '', align: x.align || 'left', jc: x.align === 'right' ? 'flex-end' : 'flex-start', label }; };
+      out.rows = items.map((r) => { const on = sel.includes(r.id); const cells = cols.map(([label, w, fn]) => cellOf(fn(r, ctx), label)); return { cells, mcells: cells.filter((x) => !x.isImg).slice(0, 5).map((x) => ({ label: x.label || '', t: x.t, fw: x.isB ? 650 : x.fw, fg: x.isB ? x.fg : x.fg || 'var(--a-text)' })), sel: on, bg: on ? 'var(--a-sel)' : 'transparent', cursor: clickable ? 'pointer' : 'default', toggle: () => this.setState({ sel: on ? sel.filter((x) => x !== r.id) : sel.concat([r.id]) }), open: () => clickable && this.openRow(r), acts: ra ? c.rowActions(r, ctx).map((a) => { const dis = a.perm && !SKA.can(a.perm); return { icon: a.icon, label: a.label, dis, op: dis ? 0.4 : 1, run: () => this.runAction(Object.assign({ silent: true }, a)) }; }) : [] }; });
+      if (k === 'cards') out.cards = items.map((r) => { const x = c.card(r, ctx); return { title: x.title, sub: x.sub || '', lines: x.lines || [], badge: x.badge || {}, icon: x.icon || '', hasImg: !!x.img, bgi: x.img ? 'url(' + x.img + ')' : 'none', border: x.warn ? 'var(--a-warn)' : 'var(--a-line)', open: () => this.openRow(r) }; });
+      const st = L.status;
+      Object.assign(out, { isList: true, isError: st === 'error' || st === 'denied', errTitle: st === 'denied' ? 'Нет доступа' : 'Не удалось загрузить данные', errIcon: st === 'denied' ? 'lock' : 'alert', error: L.error, isEmpty: st === 'empty', emptyIcon: out.hasFilters ? 'search' : 'list', emptyTitle: out.hasFilters ? 'Ничего не найдено' : (c.empty || ['Пока пусто'])[0], emptyText: out.hasFilters ? 'Измените запрос или сбросьте фильтры.' : (c.empty || [0, c.create ? 'Создайте первую запись кнопкой «' + c.create.label + '».' : 'Данные появятся здесь.'])[1], showTable: k === 'table' && bp !== 'mobile' && st !== 'empty' && st !== 'error' && st !== 'denied', showMobile: k === 'table' && bp === 'mobile' && st !== 'empty' && st !== 'error', showCards: k === 'cards' && st !== 'empty' && st !== 'error', cardMin: c.card && items[0] && c.card(items[0], ctx).img ? '170px' : '280px', dim: st === 'loading' ? 0.5 : 1 });
+      const page = d ? d.page : 1, pages = d ? d.pages : 1; Object.assign(out, { showPager: !!d && st !== 'empty' && st !== 'error' && pages > 1 || (!!d && d.total > 10), rangeText: d ? (d.total ? (page - 1) * d.pageSize + 1 + '–' + Math.min(d.total, page * d.pageSize) + ' из ' + d.total : '0') : '…', pageText: page + ' / ' + pages, noPrev: page <= 1, noNext: page >= pages, prevOp: page <= 1 ? 0.4 : 1, nextOp: page >= pages ? 0.4 : 1, prev: () => this.setQ({ page: page - 1 }, true), next: () => this.setQ({ page: page + 1 }, true) });
+      out.upRef = (el) => (this.upEl = el); out.onUpload = async (e) => { const files = Array.from(e.target.files || []).slice(0, 6); e.target.value = ''; for (const f of files) { try { const src = await SKA.readImage(f, 1200); await c.save({ src, name: f.name, alt: '', size: Math.round((src.length * 0.75) / 1024), uploadedAt: Date.now(), demo: false }, null); } catch (er) { SKA.toast(er.message || 'Не удалось загрузить', { kind: 'error' }); } } if (files.length) SKA.toast('Загружено файлов: ' + files.length); };
+    }
+    // ── settings ──
+    if (k === 'settings') {
+      const S = this.state.S || {}, tab = c.tabs.find((t) => t[0] === this.state.sTab) || null, fv = this.state.sfv, opt = (tab && tab[3]) || {};
+      const ro = c.perm ? !SKA.can(c.perm + '.edit') : false, dirty = this.sDirty();
+      const set = (key, v) => { const serr = Object.assign({}, this.state.serr); delete serr[key]; this.setState({ sfv: sp(this.state.sfv, key, v), serr }); };
+      Object.assign(out, { isSettings: true, stLoading: !S.data, stDir: bp === 'mobile' ? 'row' : 'column', stNavW: bp === 'mobile' ? '100%' : 'auto', stTitle: tab ? tab[1] : '', stRO: ro,
+        stTabs: c.tabs.map(([id, label]) => { const on = this.state.sTab === id; return { label, cur: on ? 'page' : 'false', bg: on ? 'var(--a-sel)' : 'transparent', bl: bp === 'mobile' ? '0' : on ? '2px solid var(--a-strong)' : '2px solid transparent', fw: on ? 700 : 550, fg: on ? 'var(--a-text)' : 'var(--a-muted)', pick: async () => { if (on) return; if (this.sDirty() && !(await SKA.confirm({ title: 'Перейти без сохранения?', body: 'Изменения на вкладке «' + tab[1] + '» будут потеряны.', confirmLabel: 'Перейти', danger: true }))) return; this.pickTab(id); this.setQ({ tab: id }, true); } }; }),
+        stHasFields: !!(tab && tab[2] && fv), stFields: tab && tab[2] && fv ? this.prep(tab[2](fv), fv, this.state.serr, set, ro) : [], stErr: this.state.smsg, stClean: !dirty, stCleanOp: dirty ? 1 : 0.5, stNoSave: ro || !dirty || this.state.ssaving, stSaveOp: ro || !dirty ? 0.5 : 1, stSaveLabel: this.state.ssaving ? 'Сохраняем…' : opt.saveLabel || 'Сохранить',
+        stCancel: () => this.pickTab(this.state.sTab),
+        stSave: async () => { this.setState({ ssaving: true, smsg: '' }); try { const defs = tab[2](fv).filter((f) => !f.when || f.when(fv)); const errs = {}; defs.filter((f) => f.k).forEach((f) => { if (f.req && !String(gp(fv, f.k) || '').trim()) errs[f.k] = 'Обязательное поле'; }); if (Object.keys(errs).length) throw Object.assign(new Error('Заполните обязательные поля'), { fields: errs }); await c.save(tab[0], fv); this.setState({ ssaving: false }); SKA.toast(opt.saveLabel ? 'Готово' : 'Настройки сохранены'); if (opt.resetAfter) { const blank = {}; Object.keys(fv).forEach((x) => (blank[x] = '')); this.setState({ sfv: blank, sbase: JSON.stringify(blank) }); } else this.setState({ sbase: JSON.stringify(fv) }); } catch (e) { this.setState({ ssaving: false, smsg: e.message, serr: e.fields || {} }); } },
+        stHasSections: !!(opt.sections && S.data), stSections: opt.sections && S.data ? this.prepSec(opt.sections(S.data)) : [], stHasActions: !!opt.actions, stActions: (opt.actions || []).map((a) => Object.assign(this.btn(a), { bd: a.tone === 'danger' ? 'var(--a-bad)' : 'var(--a-line-2)' })) });
+    }
+    // ── report ──
+    if (k === 'report') {
+      const RP = this.state.RP || {}, d = RP.data, rk = q.report || c.reports[0][0], period = q.period || '30d', cmp = q.cmp === '1';
+      const fmtV = (v, f) => (v == null ? 'Нет данных' : f === 'money' ? SKA.fmt(v) : f === 'pct' ? Math.round(v * 100) + '%' : f === 'dec' ? (Math.round(v * 10) / 10).toString().replace('.', ',') : SKA.num(v));
+      const ser = d ? d.series : [], mx = Math.max(1, ...ser.map((s) => Math.max(s.value, cmp ? s.prev : 0))), nice = (() => { const p = Math.pow(10, Math.floor(Math.log10(mx))); return ([1, 2, 2.5, 5, 10].find((m) => m * p >= mx) || 10) * p; })();
+      const unit = d ? d.range.unit : 'day', every = Math.max(1, Math.ceil(ser.length / (bp === 'mobile' ? 4 : 8))), pad = (n) => String(n).padStart(2, '0'), lab = (t) => { const x = new Date(t); return unit === 'hour' ? pad(x.getHours()) : pad(x.getDate()) + '.' + pad(x.getMonth() + 1); };
+      const canEx = SKA.can((c.perm || 'analytics') + '.export');
+      Object.assign(out, { isReport: true, rpHasTabs: c.reports.length > 1, rpTabs: c.reports.map(([id, label]) => { const on = rk === id; return { label, on, border: on ? 'var(--a-strong)' : 'transparent', fw: on ? 700 : 550, fg: on ? 'var(--a-text)' : 'var(--a-muted)', pick: () => this.setQ({ report: id }) }; }),
+        rpPeriods: [['7d', '7 дней'], ['30d', '30 дней'], ['90d', '90 дней'], ['custom', 'Период…']].map(([v, l]) => ({ label: l, on: period === v, bg: period === v ? 'var(--a-strong)' : 'transparent', fg: period === v ? 'var(--a-bg)' : 'var(--a-text)', pick: () => this.setQ(v === 'custom' ? { period: v, from: q.from || iso(Date.now() - 13 * 864e5), to: q.to || iso(Date.now()) } : { period: v, from: '', to: '' }) })),
+        rpCustom: period === 'custom', rpFrom: q.from || '', rpTo: q.to || '', rpSetFrom: (e) => this.setQ({ from: e.target.value }), rpSetTo: (e) => this.setQ({ to: e.target.value }), rpCmp: cmp, rpToggleCmp: () => this.setQ({ cmp: cmp ? '' : '1' }),
+        rpError: RP.status === 'error' || RP.status === 'denied', rpErrText: RP.error, rpReady: !!d, rpDim: RP.status === 'loading' ? 0.5 : 1,
+        rpKpis: d ? d.kpis.map((x) => { const good = x.delta == null ? null : x.inverse ? x.delta <= 0 : x.delta >= 0; return { label: x.label, value: fmtV(x.value, x.fmt), fs: x.value == null ? '16px' : '22px', vc: x.value == null ? 'var(--a-faint)' : 'var(--a-text)', delta: x.value == null ? 'источник не подключён' : x.delta == null ? (x.prev == null ? 'на текущий момент' : 'нет сравнения') : (x.delta > 0 ? '+' : '') + Math.round(x.delta * 100) + '% · было ' + fmtV(x.prev, x.fmt), dc: x.delta == null ? 'var(--a-faint)' : x.delta === 0 ? 'var(--a-muted)' : good ? 'var(--a-ok)' : 'var(--a-bad)' }; }) : [],
+        rpHasChart: !!d && ser.length > 0, rpChartTitle: d ? { money: 'Сумма', num: 'Количество' }[d.seriesFmt] + ' по ' + (unit === 'hour' ? 'часам' : unit === 'week' ? 'неделям' : 'дням') : '', rpGap: ser.length > 40 ? '1px' : ser.length > 14 ? '3px' : '8px',
+        rpBars: ser.map((s, i) => ({ h: (Math.max(0, s.value) / nice) * 100 + '%', ph: (Math.max(0, s.prev) / nice) * 100 + '%', w: cmp ? '70%' : '100%', xl: i % every === 0 ? lab(s.at) : '', tip: lab(s.at) + ': ' + fmtV(s.value, d.seriesFmt) + (cmp ? ' · прошлый: ' + fmtV(s.prev, d.seriesFmt) : '') })),
+        rpGrid: [0.25, 0.5, 0.75, 1].map((f) => ({ pos: f * 100 + '%', label: d && d.seriesFmt === 'money' ? (nice * f >= 1e4 ? Math.round((nice * f) / 1e3) + ' тыс.' : SKA.num(nice * f)) : String(Math.round(nice * f * 10) / 10).replace('.', ',') })),
+        rpNote: d ? d.note || '' : '', rpTables: d ? d.tables.map((t) => this.prepSec([{ t: 'table', title: t.title, cols: t.cols.map((cl, i) => [cl, i === 0 ? 'minmax(140px,1.6fr)' : '1fr', i === 0 ? 'left' : 'right']), rows: t.rows, minW: '300px', empty: 'Нет данных за период' }])) : [],
+        rpNoExport: !canEx || !d, rpExportOp: canEx && d ? 1 : 0.5, rpExport: () => { const rows = d.kpis.map((x) => [x.label, x.value == null ? '' : Math.round(x.value * 100) / 100, x.prev == null ? '' : Math.round(x.prev * 100) / 100]); d.tables.forEach((t) => { rows.push([]); rows.push([t.title]); rows.push(t.cols); t.rows.forEach((r) => rows.push(r)); }); SKA.downloadCSV('skos-report-' + rk + '-demo.csv', ['Показатель', 'Текущий период', 'Прошлый период'], rows); SKA.toast('Отчёт выгружен (CSV)'); } });
+    }
+    // ── matrix ──
+    if (k === 'matrix') {
+      const MX = this.state.MX || {}, roles = MX.data ? MX.data.items : [], cur = roles.find((r) => r.id === this.state.mxId), dr0 = this.state.mxDraft, canE = SKA.can('staff');
+      const locked = !cur || cur.locked || !canE, dirty = this.mxDirty();
+      const setG = (res, letters) => this.setState({ mxDraft: Object.assign({}, this.state.mxDraft, { grants: Object.assign({}, this.state.mxDraft.grants, { [res]: letters }) }) });
+      Object.assign(out, { isMatrix: true, mxListMax: bp === 'desktop' ? '320px' : '100%', mxNoEdit: !canE, mxEditOp: canE ? 1 : 0.5,
+        mxRoles: roles.map((r) => ({ name: r.name, sub: (r.en || '') + ' · ' + SKA.plural(r.members, ['сотрудник', 'сотрудника', 'сотрудников']) + (r.builtIn ? '' : ' · своя'), locked: r.locked, cur: r.id === this.state.mxId ? 'true' : 'false', bg: r.id === this.state.mxId ? 'var(--a-sel)' : 'transparent', pick: async () => { if (this.mxDirty() && !(await SKA.confirm({ title: 'Сменить роль без сохранения?', body: 'Изменения прав будут потеряны.', confirmLabel: 'Сменить', danger: true }))) return; this.pickRole(r); } })),
+        mx: cur ? { name: cur.name + (cur.en ? ' · ' + cur.en : ''), sub: (cur.builtIn ? 'Встроенная роль' : 'Своя роль') + ' · ' + SKA.plural(cur.members, ['сотрудник', 'сотрудника', 'сотрудников']), locked: cur.locked, canDelete: !cur.builtIn && canE } : {},
+        mxActs: MX_ACT.map((a) => a[1].replace('&shy;', '')),
+        mxRows: dr0 ? MX_RES.map(([res, label]) => ({ label, cells: MX_ACT.map(([l, al]) => { const g = dr0.grants[res] || '', on = g.includes(l); return { on, dis: locked, label: label + ': ' + al.replace('&shy;', ''), toggle: () => { let n = on ? g.replace(l, '') : g + l; if (on && l === 'v') n = ''; if (!on && l !== 'v' && !n.includes('v')) n = 'v' + n; setG(res, MX_ACT.map((x) => x[0]).filter((x) => n.includes(x)).join('')); } }; }) })) : [],
+        mxSpecial: dr0 ? MX_SP.map(([id, label, sub]) => { const on = dr0.special.includes(id); return { label, sub, on, dis: locked, op: locked ? 0.7 : 1, toggle: () => this.setState({ mxDraft: Object.assign({}, dr0, { special: on ? dr0.special.filter((x) => x !== id) : dr0.special.concat([id]) }) }) }; }) : [],
+        mxClean: !dirty, mxCleanOp: dirty ? 1 : 0.5, mxNoSave: !dirty || locked, mxSaveOp: dirty && !locked ? 1 : 0.5, mxReset: () => this.pickRole(cur),
+        mxSave: () => this.runAction({ label: 'Сохранить права', perm: 'staff', confirm: { title: 'Сохранить права роли «' + cur.name + '»?', body: 'Изменения вступят в силу для ' + SKA.plural(cur.members, ['сотрудника', 'сотрудников', 'сотрудников']) + ' при следующем запросе к серверу.' }, run: async () => { await SKA.api.r('roles').update(cur.id, { grants: dr0.grants, special: dr0.special }); this.setState({ mxBase: JSON.stringify(dr0) }); }, toast: 'Права сохранены' }),
+        mxCreate: () => this.runAction({ label: 'Создать роль', perm: 'staff', input: { t: 'text', l: 'Название роли', req: true, ph: 'Например, Поддержка выходного дня' }, run: async (name) => { const r = await SKA.api.r('roles').create({ name, en: 'Custom', builtIn: false, locked: false, grants: { dashboard: 'v' }, special: [] }); this.setState({ mxId: r.id }); }, toast: 'Роль создана — настройте права' }),
+        mxDelete: () => this.runAction({ label: 'Удалить роль', tone: 'danger', perm: 'staff', confirm: { title: 'Удалить роль «' + cur.name + '»?', body: 'Удалить можно только роль без сотрудников.', danger: true }, run: async () => { await SKA.api.r('roles').remove(cur.id); this.setState({ mxId: null }); }, toast: 'Роль удалена' }) });
+    }
+    // ── home editor ──
+    if (k === 'home') {
+      const HB = this.state.HB || {}, blocks = HB.data ? HB.data.items.slice().sort((a, b) => a.order - b.order) : [], selId = this.state.hbId, draft = this.state.hbDraft, canE = SKA.can('content.edit'), hs = this.state.hbState || {};
+      const view = blocks.map((b) => (b.id === selId && draft ? draft : b)), cache = this.state.cache, dev = this.state.hbDev;
+      const prods = (src, n) => (cache.products || []).filter((p) => p.status === 'active' && (src === 'featured' ? p.featured : (p.collections || []).includes(src))).slice(0, Math.min(+n || 4, dev === 'mobile' ? 4 : 8));
+      const R = SKA.api.r('home'), act = (b, label, icon, fn, extra) => Object.assign({ label, icon, fg: 'var(--a-text)', dis: !canE, op: canE ? 1 : 0.4, run: () => this.runAction({ label, perm: 'content.edit', silent: true, run: fn }) }, extra || {});
+      Object.assign(out, { isHome: true,
+        hb: { barBg: hs.dirty ? 'var(--a-warn-bg)' : 'var(--a-ok-bg)', barFg: hs.dirty ? 'var(--a-warn)' : 'var(--a-ok)', barIcon: hs.dirty ? 'alert' : 'check-circle', barText: hs.dirty ? 'Есть неопубликованные изменения — покупатели видят прежнюю версию' + (hs.publishedAt ? ' от ' + SKA.rel(hs.publishedAt) : '') + '.' : 'Опубликовано' + (hs.publishedAt ? ' ' + SKA.rel(hs.publishedAt) : '') + ' · черновик совпадает с сайтом.', noPublish: !hs.dirty || !SKA.can('publish') || this.hbDirty(), pubOp: hs.dirty && SKA.can('publish') && !this.hbDirty() ? 1 : 0.5, pubTitle: !SKA.can('publish') ? 'Нужно право «Публикация сайта»' : this.hbDirty() ? 'Сначала сохраните блок' : '', noEdit: !canE, hasSel: !!draft, selTitle: draft ? (HB_TYPES[draft.type] || draft.type) + ' · настройки' : '', clean: !this.hbDirty(), cleanOp: this.hbDirty() ? 1 : 0.5 },
+        hbPublish: () => this.runAction({ label: 'Опубликовать главную', perm: 'publish', confirm: { title: 'Опубликовать главную страницу?', body: 'Текущий черновик (' + SKA.plural(blocks.filter((b) => b.visible).length, ['видимый блок', 'видимых блока', 'видимых блоков']) + ') станет доступен покупателям.' }, run: () => SKA.api.home.publish(), toast: 'Главная опубликована (демо)' }),
+        hbTypes: Object.entries(HB_TYPES).map(([v, l]) => ({ v, l })), hbAdd: (e) => { const t = e.target.value; e.target.value = ''; if (!t) return; this.runAction({ label: 'Добавить блок', perm: 'content.create', silent: true, run: async () => { const b = await R.create({ type: t, title: HB_TYPES[t], text: '', cta: '', link: '', image: '', ids: [], source: 'new', limit: 4, visible: true }); this.pickBlock(b); } }); },
+        hbBlocks: view.map((b, i) => ({ n: String(i + 1).padStart(2, '0'), title: b.title || HB_TYPES[b.type], type: HB_TYPES[b.type] + (b.visible ? '' : ' · скрыт'), bg: b.id === selId ? 'var(--a-sel)' : 'transparent', op: b.visible ? 1 : 0.55, pick: async () => { if (b.id === selId) return; if (this.hbDirty() && !(await SKA.confirm({ title: 'Переключить блок?', body: 'Несохранённые изменения блока будут потеряны.', confirmLabel: 'Переключить', danger: true }))) return; this.pickBlock(blocks.find((x) => x.id === b.id)); },
+          acts: [act(b, 'Выше', 'arrow-up', () => R.act(b.id, 'move', { dir: 'up' }), { dis: !canE || i === 0, op: canE && i > 0 ? 1 : 0.3 }), act(b, 'Ниже', 'arrow-down', () => R.act(b.id, 'move', { dir: 'down' }), { dis: !canE || i === view.length - 1, op: canE && i < view.length - 1 ? 1 : 0.3 }), act(b, b.visible ? 'Скрыть' : 'Показать', b.visible ? 'eye' : 'eye-off', () => R.act(b.id, 'visible')), act(b, 'Дублировать', 'copy', () => R.act(b.id, 'duplicate')), act(b, 'Удалить', 'trash', async () => { if (await SKA.confirm({ title: 'Удалить блок «' + (b.title || HB_TYPES[b.type]) + '»?', body: 'Блок пропадёт из черновика. На сайте он останется до публикации.', confirmLabel: 'Удалить', danger: true })) { await R.remove(b.id); if (selId === b.id) this.setState({ hbId: null, hbDraft: null }); } }, { fg: 'var(--a-bad)' })] })),
+        hbFields: draft ? this.prep(this.hbFieldDefs(draft), draft, {}, (key, v) => this.setState({ hbDraft: sp(this.state.hbDraft, key, v) }), !canE) : [],
+        hbCancel: () => this.pickBlock(blocks.find((x) => x.id === selId)), hbSave: () => this.runAction({ label: 'Сохранить блок', perm: 'content.edit', run: async () => { const b = this.state.hbDraft; await R.update(b.id, Object.assign({}, b, { limit: +b.limit || 4 })); this.setState({ hbBase: JSON.stringify(b) }); }, toast: 'Блок сохранён в черновик' }),
+        hbDevices: [['desktop', 'Desktop', 'monitor'], ['mobile', 'Mobile', 'phone2']].map(([id, label, icon]) => ({ label, icon, on: dev === id, bg: dev === id ? 'var(--a-strong)' : 'transparent', fg: dev === id ? 'var(--a-bg)' : 'var(--a-text)', pick: () => this.setState({ hbDev: id }) })), hbPvW: dev === 'mobile' ? '360px' : '100%',
+        hbPreview: view.filter((b) => b.visible).map((b) => { const pick = () => { const x = blocks.find((y) => y.id === b.id); x && x.id !== selId && !this.hbDirty() && this.pickBlock(x); }; const o = { pick, outline: b.id === selId ? '2px solid #C9B99E' : 'none', title: b.title, text: b.text, cta: b.cta, bgi: b.image ? 'url(' + b.image + ')' : 'none' };
+          if (b.type === 'hero') return Object.assign(o, { isHero: true, ratio: dev === 'mobile' ? '3 / 4' : '16 / 7', fs: dev === 'mobile' ? '20px' : '26px' });
+          if (b.type === 'categories') { const cats = (cache.categories || []).filter((x) => (b.ids || []).includes(x.id)); return Object.assign(o, { isGrid: true, cols: dev === 'mobile' ? 'repeat(2,minmax(0,1fr))' : 'repeat(4,minmax(0,1fr))', items: cats.map((x) => ({ name: x.name, bgi: x.image ? 'url(' + x.image + ')' : 'none', price: '' })), empty: cats.length ? '' : 'Выберите категории в настройках блока' }); }
+          if (b.type === 'products') { const ps = prods(b.source, b.limit); return Object.assign(o, { isGrid: true, cols: dev === 'mobile' ? 'repeat(2,minmax(0,1fr))' : 'repeat(4,minmax(0,1fr))', items: ps.map((p) => ({ name: p.name, bgi: p.photo ? 'url(' + p.photo + ')' : 'none', price: SKA.fmt(p.salePrice || p.price) })), empty: ps.length ? '' : 'В источнике нет активных товаров' }); }
+          return Object.assign(o, { isSplit: true, bg: b.type === 'promo' ? '#24392F' : b.type === 'story' ? '#ECE8DF' : '#F6F5F0', fg: b.type === 'promo' ? '#F6F5F0' : '#202522' }); }) });
+    }
+    // ── system states ──
+    if (k === 'states') {
+      const pb = { bg: 'var(--a-primary)', fg: 'var(--a-on-primary)', bd: 'var(--a-primary)' }, sb = { bg: 'var(--a-surface)', fg: 'var(--a-text)', bd: 'var(--a-line-2)' }, db = { bg: 'var(--a-bad)', fg: '#fff', bd: 'var(--a-bad)' };
+      const S = (name, o) => Object.assign({ name, bg: 'var(--a-surface)', ibg: 'var(--a-surface-2)', ifg: 'var(--a-muted)', icon: '', code: '', title: '', text: '', input: '', toast: '', btns: null, skeleton: false, demo: null, demoLabel: 'Показать' }, o);
+      const t = (n) => SKA.tone(n);
+      out.isStates = true; out.states = [
+        S('Пустой список', { icon: 'list', title: 'Промокодов пока нет', text: 'Создайте первый промокод — он появится в списке.', btns: [Object.assign({ l: 'Создать промокод' }, pb)] }),
+        S('Загрузка · скелетон', { skeleton: true, text: 'Серые блоки повторяют будущую разметку; данные подставляются без скачков.' }),
+        S('Ошибка загрузки', { icon: 'alert', ibg: t('bad').bg, ifg: t('bad').fg, title: 'Не удалось загрузить заказы', text: 'Сервер недоступен. Повторите попытку — фильтры сохранятся.', btns: [Object.assign({ l: 'Повторить' }, sb)], demo: () => { SKA.setUI({ failApi: true }); SKA.go('/orders'); }, demoLabel: 'Включить' }),
+        S('Нет результатов поиска', { icon: 'search', title: 'Ничего не найдено по «футболка xl»', text: 'Проверьте написание или сбросьте фильтры.', btns: [Object.assign({ l: 'Сбросить фильтры' }, sb)] }),
+        S('Нет прав', { icon: 'lock', title: 'Нет доступа к разделу', text: 'Роль «Менеджер склада» не включает этот раздел. Сервер тоже отклонит запрос (403).', btns: [Object.assign({ l: 'На главную' }, pb)], demo: () => SKA.go('/auth/403'), demoLabel: 'Открыть' }),
+        S('404', { code: '404', title: 'Страница не найдена', text: 'Адрес изменился или был удалён.', btns: [Object.assign({ l: 'На главную' }, pb)], demo: () => SKA.go('/missing-page'), demoLabel: 'Открыть' }),
+        S('500', { code: '500', title: 'Ошибка сервера', text: 'Мы уже знаем о проблеме. Код запроса: demo-7f3a.', btns: [Object.assign({ l: 'Обновить страницу' }, sb)] }),
+        S('Подтверждение', { title: 'Изменить статус 3 заказов?', text: 'Новый статус: «Подтверждён». Недопустимые переходы будут пропущены.', btns: [Object.assign({ l: 'Отмена' }, sb), Object.assign({ l: 'Применить' }, pb)], demo: () => SKA.confirm({ title: 'Изменить статус 3 заказов?', body: 'Демонстрация диалога подтверждения.', confirmLabel: 'Применить' }) }),
+        S('Удаление', { icon: 'trash', ibg: t('bad').bg, ifg: t('bad').fg, title: 'Удалить категорию «Жилеты»?', text: 'Введите название, чтобы подтвердить. Действие нельзя отменить.', input: 'Жилеты', btns: [Object.assign({ l: 'Отмена' }, sb), Object.assign({ l: 'Удалить' }, db)], demo: () => SKA.confirm({ title: 'Удалить категорию «Жилеты»?', body: 'Демонстрация опасного действия.', confirmLabel: 'Удалить', danger: true }) }),
+        S('Toast · успех', { toast: 'Товар сохранён', tc: 'var(--a-ok-bg)', ticon: 'check-circle', text: 'Появляется внизу справа на 4 секунды, может содержать действие «Отменить».', demo: () => SKA.toast('Товар сохранён', { action: { label: 'Отменить', run: () => SKA.toast('Отменено', { kind: 'info' }) } }) }),
+        S('Toast · ошибка', { toast: 'Недостаточно остатка: Поло пике · M', tc: '#F2B8AE', ticon: 'alert', text: 'Ошибки API показываются текстом сервера и держатся дольше.', demo: () => SKA.toast('Недостаточно остатка: Поло пике · M', { kind: 'error' }) }),
+        S('Несохранённые изменения', { icon: 'alert', ibg: t('warn').bg, ifg: t('warn').fg, title: 'Уйти без сохранения?', text: 'Появляется при переходе из формы с изменениями: товар, настройки, роли, главная.', btns: [Object.assign({ l: 'Остаться' }, sb), Object.assign({ l: 'Уйти без сохранения' }, db)] }),
+        S('Сессия истекла', { icon: 'clock', title: 'Сессия истекла', text: 'Войдите снова — несохранённые данные формы сохранятся в черновике.', demo: () => SKA.go('/auth/session'), demoLabel: 'Открыть' })
+      ];
+    }
+    // ── auth ──
+    if (k === 'auth') {
+      const scr = this.props.param || 'login', a = this.state.au, fv = a.fv, wide = bp === 'desktop';
+      const set = (key, v) => { const errs = Object.assign({}, this.state.au.errs); delete errs[key]; this.setState({ au: Object.assign({}, this.state.au, { fv: sp(this.state.au.fv, key, v), errs, err: '' }) }); };
+      const L = (label, r) => ({ label, href: '#' + r, go: (e) => { e.preventDefault(); this.setState({ au: Object.assign({}, this.state.au, { err: '', errs: {}, done: false }) }); SKA.go(r, { force: true }); } });
+      const t = (n) => SKA.tone(n);
+      const S = {
+        login: { title: 'Вход в SKOS Admin', text: 'Используйте рабочий email.', fields: [{ k: 'email', l: 'Email', type: 'email', ph: 'name@skos.example' }, { k: 'password', l: 'Пароль', type: 'password' }, { k: 'remember', t: 'toggle', text: 'Запомнить устройство на 30 дней' }], btn: 'Войти', links: [L('Забыли пароль?', '/auth/forgot')] },
+        verify: { title: 'Подтвердите вход', text: 'Введите 6 цифр из приложения-аутентификатора.', icon: 'shield', ibg: t('tint').bg, ifg: t('tint').fg, fields: [{ k: 'code', l: 'Код', ph: '123456', mono: 1 }], btn: 'Подтвердить', links: [L('Другой способ входа', '/auth/login')] },
+        forgot: a.done ? { title: 'Проверьте почту', text: 'Если адрес ' + (fv.email || '') + ' зарегистрирован, мы отправили ссылку для сброса. Она действует 30 минут.', icon: 'mail', ibg: t('ok').bg, ifg: t('ok').fg, fields: [], links: [L('Вернуться ко входу', '/auth/login'), L('Открыть ссылку из письма (демо)', '/auth/reset')] } : { title: 'Восстановление пароля', text: 'Отправим ссылку для сброса на рабочий email.', fields: [{ k: 'email', l: 'Email', type: 'email' }], btn: 'Отправить ссылку', links: [L('Вспомнили пароль?', '/auth/login')] },
+        reset: a.done ? { title: 'Пароль изменён', text: 'Все другие сессии завершены. Войдите с новым паролем.', icon: 'check-circle', ibg: t('ok').bg, ifg: t('ok').fg, fields: [], btn: 'Войти', submitTo: '/auth/login', links: [] } : { title: 'Новый пароль', text: 'Минимум 10 символов, заглавная буква и цифра.', fields: [{ k: 'next', l: 'Новый пароль', type: 'password' }, { k: 'repeat', l: 'Повторите пароль', type: 'password' }], btn: 'Сохранить пароль', links: [] },
+        expired: { title: 'Ссылка устарела', text: 'Ссылка для сброса пароля действует 30 минут и только один раз. Запросите новую.', icon: 'clock', ibg: t('warn').bg, ifg: t('warn').fg, fields: [], btn: 'Запросить новую ссылку', submitTo: '/auth/forgot', links: [L('Ко входу', '/auth/login')] },
+        session: { title: 'Сессия истекла', text: 'Вы не работали больше 12 часов или вошли на другом устройстве. Войдите снова.', icon: 'logout', ibg: t('info').bg, ifg: t('info').fg, fields: [], btn: 'Войти снова', submitTo: '/auth/login', links: [] },
+        403: { title: 'Доступ запрещён', text: 'У вашей роли нет прав на это действие. Если доступ нужен для работы — обратитесь к владельцу магазина.', icon: 'lock', ibg: t('bad').bg, ifg: t('bad').fg, fields: [], btn: 'На главную', submitTo: '/dashboard', links: [L('Войти под другим аккаунтом', '/auth/login')] }
+      }[scr] || { title: 'Страница не найдена', text: '', fields: [], links: [L('Ко входу', '/auth/login')] };
+      Object.assign(out, { isAuth: true, showHeader: false, screenLabel: 'Auth' });
+      out.au = { screen: scr, wide, narrow: !wide, title: S.title, text: S.text, icon: S.icon || '', ibg: S.ibg, ifg: S.ifg, err: a.err, hasFields: S.fields.length > 0, fields: this.prep(S.fields, fv, a.errs, set), hasBtn: !!S.btn, btn: a.busy ? 'Подождите…' : S.btn, busy: a.busy, submit: () => (S.submitTo ? (this.setState({ au: Object.assign({}, a, { done: false, err: '' }) }), SKA.go(S.submitTo, { force: true })) : this.authSubmit(scr)), links: S.links,
+        hint: 'Демо: любой email и пароль. Пароль «wrong» — ошибка входа; email с «owner» или «admin» — запрос кода 2FA; код «000000» — неверный.',
+        screens: [['login', 'Вход'], ['verify', '2FA'], ['forgot', 'Восстановление'], ['reset', 'Новый пароль'], ['expired', 'Ссылка устарела'], ['session', 'Сессия истекла'], ['403', '403']].map(([id, label]) => ({ label, href: '#/auth/' + id, fg: id === scr ? 'var(--a-text)' : 'var(--a-primary)', fw: id === scr ? 700 : 600, go: (e) => { e.preventDefault(); this.setState({ au: Object.assign({}, this.state.au, { done: false, err: '', errs: {} }) }); SKA.go('/auth/' + id, { force: true }); } })).concat([{ label: '← В админ-панель', href: '#/dashboard', fg: 'var(--a-muted)', fw: 600, go: (e) => { e.preventDefault(); SKA.go('/dashboard', { force: true }); } }]) };
+    }
+    return out;
+  }
+}
+</script>
+</body>
+</html>

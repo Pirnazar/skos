@@ -1,0 +1,159 @@
+# SKOS on the shared yatlama.com VPS (1 vCPU / 2 GB RAM, host nginx + certbot).
+# Lives in /opt/skos on the server next to yatlama and yyldyrym-cargo; see README.md in this directory.
+#
+#   docker compose --env-file .env up -d
+#
+# Images are built on the workstation and shipped with `docker save | ssh … docker load` (the VPS is too small
+# to build Next.js). Only loopback ports are published; the host nginx terminates TLS for skos.store.
+# Media: single-node MinIO instead of an external S3 (no S3 provider yet), served by nginx under /skos-media/.
+name: skos
+
+x-backend: &backend
+  image: skos-backend:${SKOS_VERSION:?set SKOS_VERSION}
+  restart: unless-stopped
+  env_file: .env
+  environment: &backend-env
+    APP_ENV: production
+    DEFAULT_MARKET: RU
+    ENABLED_MARKETS: RU
+    DATABASE_URL: postgresql+asyncpg://skos:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@postgres:5432/skos
+    DATABASE_POOL_SIZE: "5"
+    REDIS_URL: redis://:${REDIS_PASSWORD:?set REDIS_PASSWORD}@redis:6379/0
+    STORAGE_BACKEND: s3
+    S3_ENDPOINT_URL: http://minio:9000
+    S3_ACCESS_KEY: ${MINIO_ROOT_USER:?set MINIO_ROOT_USER}
+    S3_SECRET_KEY: ${MINIO_ROOT_PASSWORD:?set MINIO_ROOT_PASSWORD}
+    S3_BUCKET: skos-media
+    # Try-on photos/results (virtual wardrobe): no anonymous read; nginx exposes only /skos-media/.
+    S3_PRIVATE_BUCKET: skos-private
+    PAYMENT_MOCK_ENABLED: "false"
+  networks: [internal, edge]
+  logging: &logging
+    driver: json-file
+    options: { max-size: "20m", max-file: "5" }
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: skos
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: skos
+    command: ["postgres", "-c", "shared_buffers=64MB", "-c", "max_connections=40", "-c", "work_mem=4MB"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks: [internal]
+    mem_limit: 256m
+    logging: *logging
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U skos -d skos"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "48mb", "--requirepass", "${REDIS_PASSWORD}"]
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+    volumes:
+      - redisdata:/data
+    networks: [internal]
+    mem_limit: 96m
+    logging: *logging
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$$REDIS_PASSWORD\" --no-auth-warning ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+
+  minio:
+    image: bitnamilegacy/minio:2025.4.22
+    restart: unless-stopped
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+      # skos-media: anonymous read for product images; skos-private: no policy (customer try-on photos)
+      MINIO_DEFAULT_BUCKETS: skos-media:download,skos-private
+      MINIO_BROWSER: "off"
+    volumes:
+      - miniodata:/bitnami/minio/data
+    ports:
+      - "127.0.0.1:9200:9000"   # nginx → /skos-media/ (GET only)
+    networks: [internal, edge]
+    mem_limit: 384m
+    logging: *logging
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:9000/minio/health/live"]
+      interval: 15s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    <<: *backend
+    command: ["sh", "-c", "alembic upgrade head && python -m scripts.create_admin --from-env --if-missing"]
+    restart: "no"
+    networks: [internal]
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  api:
+    <<: *backend
+    environment:
+      <<: *backend-env
+      WEB_CONCURRENCY: "1"
+      # The host nginx reaches the container through the docker-proxy on the bridge gateway.
+      FORWARDED_ALLOW_IPS: 172.31.77.1
+    ports:
+      - "127.0.0.1:8200:8000"
+    mem_limit: 384m
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+      minio: { condition: service_healthy }
+
+  # Celery worker with embedded beat (-B): one process pair instead of separate worker + scheduler to fit the
+  # small VPS. Keep exactly ONE replica of this service.
+  worker:
+    <<: *backend
+    command: ["celery", "-A", "app.workers.celery_app", "worker", "-B", "--loglevel=INFO", "--concurrency=1",
+              "--schedule=/tmp/celerybeat-schedule"]
+    mem_limit: 320m
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+    healthcheck:
+      disable: true
+
+  web:
+    image: skos-web:${SKOS_VERSION}
+    restart: unless-stopped
+    environment:
+      DATA_SOURCE: api
+      BACKEND_API_BASE_URL: http://api:8000/api/v1
+      BACKEND_API_TIMEOUT_MS: "8000"
+      BACKEND_API_KEY: ${STOREFRONT_API_KEY:?set STOREFRONT_API_KEY}
+      NODE_OPTIONS: --max-old-space-size=256
+    ports:
+      - "127.0.0.1:3200:3000"
+    networks: [edge]
+    mem_limit: 384m
+    logging: *logging
+    depends_on:
+      api: { condition: service_healthy }
+
+networks:
+  internal:
+    internal: true          # postgres/redis have no route to the internet
+  edge:
+    ipam:
+      config:
+        - subnet: 172.31.77.0/24
+          gateway: 172.31.77.1
+
+volumes:
+  pgdata:
+  redisdata:
+  miniodata:

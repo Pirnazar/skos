@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { connection } from "next/server";
 import { LOCALES, LOCALE_TAGS, localePath } from "@/i18n/config";
 import { getRepositories } from "@/infrastructure/container";
 import { publicEnv } from "@/config/public-env";
@@ -8,11 +9,10 @@ import { MAX_PAGE_SIZE } from "@/infrastructure/pagination";
 import { absoluteUrl } from "@/lib/seo";
 import type { CatalogQuery } from "@/domain/models/catalog";
 
-/** Пересборка раз в час: в API-режиме карта сайта отражает актуальный каталог. */
-export const revalidate = 3600;
-
 /** Карта сайта: главная, каталог, категории, товары и утверждённые страницы — для каждого языка с hreflang. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  // Read the deployed catalog at request time so the Docker build needs no store credentials.
+  await connection();
   const repos = getRepositories();
   const ctx = { locale: "ru" as const, market: publicEnv.defaultMarket };
   const query: CatalogQuery = {

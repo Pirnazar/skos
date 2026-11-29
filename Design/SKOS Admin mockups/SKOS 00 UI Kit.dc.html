@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300..800&display=swap">
+<link rel="stylesheet" href="_ds/modernist-272e5b61-69e7-4222-8480-ed1036f9b7dd/styles.css">
+<link rel="stylesheet" href="skos-tokens.css">
+<script src="_ds/modernist-272e5b61-69e7-4222-8480-ed1036f9b7dd/_ds_bundle.js"></script>
+<script src="skos-core.js"></script>
+<script src="skos-i18n.js"></script>
+<script src="skos-icons.js"></script>
+<script src="image-slot.js"></script>
+<style>:root{--color-bg:#F6F5F0;--color-surface:#FFFFFF;--color-text:#202522;--color-accent:#24392F;--color-accent-2:#C9B99E;--color-divider:color-mix(in srgb,#202522 40%,transparent);--color-accent-100:#ECF0ED;--color-accent-600:#1C2E25;--color-accent-700:#15231C;--font-heading:"Manrope",system-ui,sans-serif;--font-body:"Manrope",system-ui,sans-serif;--font-heading-weight:600;--sk-sand:#C9B99E;--sk-muted:#858A84;--sk-grey:#5E635D;--sk-line:color-mix(in srgb,#202522 14%,transparent);--sk-tint:#ECE8DF;--sk-sand-deep:#76674C;--sk-error:#9A3B2E;--shadow-sm:0 1px 2px rgba(32,37,34,.10);--shadow-md:0 4px 14px rgba(32,37,34,.10);--shadow-lg:0 16px 40px rgba(32,37,34,.16)}
+body{margin:0;background:#E3E1DB;font-family:var(--font-body);color:var(--color-text);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}a:hover{color:var(--color-accent)}button{font-family:inherit}
+@keyframes sk-rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes sk-pulse{0%,100%{opacity:1}50%{opacity:.5}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}</style>
+</helmet>
+<dc-import name="BoardBar" current="00" title="UI Kit и дизайн-токены" hint-size="100%,90px"></dc-import>
+<section id="foundations" data-screen-label="UI Kit · Основы" style="padding:40px 64px 48px;font-family:var(--font-body)">
+  <div style="width:1440px;background:var(--color-bg);padding:64px 48px 80px;display:flex;flex-direction:column;gap:88px;box-shadow:0 1px 3px rgba(0,0,0,.08)">
+    <div style="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px;align-items:end">
+      <div style="grid-column:1 / span 7;display:flex;flex-direction:column;gap:20px">
+        <span style="font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--color-accent)">SKOS Modern · Design System v0.1</span>
+        <h1 style="margin:0;font-size:72px;line-height:.98;font-weight:500;letter-spacing:-.045em">Affordable Style,<br>Premium Experience.</h1>
+      </div>
+      <p style="grid-column:9 / -1;margin:0;font-size:15px;line-height:1.65;color:var(--sk-grey)">Основа — Modernist: модульная сетка, сильные 2px-линейки, нулевой радиус, подписи и кнопки выровнены по левому краю. Палитра и шрифт — SKOS: Forest Green на Warm Ivory, Manrope с кириллицей и туркменской латиницей.</p>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:28px">
+      <div style="display:flex;align-items:baseline;gap:16px;padding-bottom:14px;border-bottom:2px solid var(--color-divider)"><span style="font-size:13px;font-weight:700;color:var(--color-accent)">01</span><span style="font-size:28px;font-weight:500;letter-spacing:-.02em">Цвет</span></div>
+      <div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:24px">
+        <sc-for list="{{ colors }}" as="c" hint-placeholder-count="6">
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div style="height:160px;background:{{ c.hex }};box-shadow:inset 0 0 0 1px rgba(32,37,34,.12);display:flex;align-items:flex-end;padding:14px;color:{{ c.on }};font-size:12px;font-weight:700">{{ c.ratio }}</div>
+            <div style="display:flex;flex-direction:column;gap:3px"><span style="font-size:15px;font-weight:600">{{ c.name }}</span><span style="font-size:12px;font-family:ui-monospace,Menlo,monospace;color:var(--sk-grey)">{{ c.hex }} · {{ c.token }}</span><span style="font-size:12px;line-height:1.45;color:var(--sk-grey)">{{ c.use }}</span></div>
+          </div>
+        </sc-for>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px">
+        <div style="grid-column:1 / span 6;display:flex;flex-direction:column;gap:10px">
+          <span style="font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--sk-grey)">Forest Green — тональная шкала</span>
+          <div style="display:flex"><sc-for list="{{ greens }}" as="g" hint-placeholder-count="9"><div style="flex:1;height:56px;background:{{ g.hex }};display:flex;align-items:flex-end;padding:6px;font-size:10px;font-weight:700;color:{{ g.fg }}">{{ g.k }}</div></sc-for></div>
+        </div>
+        <div style="grid-column:7 / -1;display:flex;flex-direction:column;gap:10px">
+          <span style="font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--sk-grey)">Служебные</span>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">
+            <div style="display:flex;flex-direction:column;gap:6px"><span style="height:56px;background:#ECE8DF"></span><span style="font-size:11px;color:var(--sk-grey)">Tint · #ECE8DF — чипы, фон фото</span></div>
+            <div style="display:flex;flex-direction:column;gap:6px"><span style="height:56px;background:#5E635D"></span><span style="font-size:11px;color:var(--sk-grey)">Grey 700 · #5E635D — мелкий вторичный текст</span></div>
+            <div style="display:flex;flex-direction:column;gap:6px"><span style="height:56px;background:#76674C"></span><span style="font-size:11px;color:var(--sk-grey)">Sand Deep · #76674C — «мало в наличии»</span></div>
+            <div style="display:flex;flex-direction:column;gap:6px"><span style="height:56px;background:#9A3B2E"></span><span style="font-size:11px;color:var(--sk-grey)">Error · #9A3B2E — только ошибки</span></div>
+          </div>
+        </div>
+      </div>
+      <p style="margin:0;max-width:880px;font-size:13px;line-height:1.6;color:var(--sk-grey)">Muted Grey #858A84 даёт 3.2:1 на Ivory — используется для текста ≥ 18 px, иконок и неактивных состояний. Для мелкого вторичного текста — Grey 700 (#5E635D, 5.6:1). Зелёный — кнопки, акценты и тёмные секции; не более 10–15% площади экрана.</p>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:28px">
+      <div style="display:flex;align-items:baseline;gap:16px;padding-bottom:14px;border-bottom:2px solid var(--color-divider)"><span style="font-size:13px;font-weight:700;color:var(--color-accent)">02</span><span style="font-size:28px;font-weight:500;letter-spacing:-.02em">Типографика · Manrope</span></div>
+      <div style="display:flex;flex-direction:column">
+        <sc-for list="{{ type }}" as="t" hint-placeholder-count="10">
+          <div style="display:grid;grid-template-columns:200px 1fr 260px;gap:24px;align-items:baseline;padding:18px 0;border-bottom:1px solid var(--sk-line)">
+            <span style="font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--sk-grey)">{{ t.name }}</span>
+            <span style="font-size:{{ t.size }};line-height:{{ t.lh }};font-weight:{{ t.w }};letter-spacing:{{ t.ls }};text-transform:{{ t.tt }}">{{ t.sample }}</span>
+            <span style="font-size:12px;font-family:ui-monospace,Menlo,monospace;color:var(--sk-grey)">{{ t.spec }}</span>
+          </div>
+        </sc-for>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px">
+        <div style="padding:24px;background:var(--color-surface);display:flex;flex-direction:column;gap:8px"><span style="font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--sk-grey)">RU</span><span style="font-size:28px;font-weight:500;letter-spacing:-.02em">Хороший стиль должен быть доступен каждому.</span></div>
+        <div style="padding:24px;background:var(--color-surface);display:flex;flex-direction:column;gap:8px"><span style="font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--sk-grey)">TM · ä ç ž ň ö ş ü ý</span><span style="font-size:28px;font-weight:500;letter-spacing:-.02em">Gowy stil hemmeler üçin elýeterli bolmaly.</span></div>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:28px">
+      <div style="display:flex;align-items:baseline;gap:16px;padding-bottom:14px;border-bottom:2px solid var(--color-divider)"><span style="font-size:13px;font-weight:700;color:var(--color-accent)">03</span><span style="font-size:28px;font-weight:500;letter-spacing:-.02em">Отступы, радиус, сетка, тени</span></div>
+      <div style="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px;row-gap:40px">
+        <div style="grid-column:1 / span 5;display:flex;flex-direction:column;gap:10px">
+          <sc-for list="{{ spaces }}" as="s" hint-placeholder-count="10">
+            <div style="display:grid;grid-template-columns:72px 1fr 60px;align-items:center;gap:16px"><span style="font-size:12px;font-family:ui-monospace,Menlo,monospace;color:var(--sk-grey)">{{ s.k }}</span><span style="height:12px;width:{{ s.px }};background:var(--color-accent)"></span><span style="font-size:12px;font-weight:600;text-align:right">{{ s.px }}</span></div>
+          </sc-for>
+        </div>
+        <div style="grid-column:7 / -1;display:flex;flex-direction:column;gap:20px">
+          <sc-for list="{{ grids }}" as="g" hint-placeholder-count="3">
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <div style="display:flex;justify-content:space-between;font-size:13px"><b>{{ g.name }}</b><span style="color:var(--sk-grey)">{{ g.spec }}</span></div>
+              <div style="display:grid;grid-template-columns:repeat({{ g.n }},1fr);gap:{{ g.gap }};padding:0 {{ g.m }};height:48px;background:var(--color-surface)"><sc-for list="{{ g.cols }}" as="x" hint-placeholder-count="4"><span style="background:rgba(36,57,47,.12)"></span></sc-for></div>
+            </div>
+          </sc-for>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:8px">
+            <div style="height:80px;background:var(--color-surface);display:flex;align-items:flex-end;padding:10px;font-size:11px;font-weight:600">Radius 0 — везде</div>
+            <div style="height:80px;background:var(--color-surface);box-shadow:var(--shadow-sm);display:flex;align-items:flex-end;padding:10px;font-size:11px;font-weight:600">shadow-sm</div>
+            <div style="height:80px;background:var(--color-surface);box-shadow:var(--shadow-md);display:flex;align-items:flex-end;padding:10px;font-size:11px;font-weight:600">shadow-md · dropdown</div>
+            <div style="height:80px;background:var(--color-surface);box-shadow:var(--shadow-lg);display:flex;align-items:flex-end;padding:10px;font-size:11px;font-weight:600">shadow-lg · drawer, modal</div>
+          </div>
+          <span style="font-size:12px;line-height:1.55;color:var(--sk-grey)">Линейки: 2px · charcoal 40% — шов между секциями; 1px · charcoal 14% — строки внутри компонентов. Анимации: 200–450 мс, cubic-bezier(.2,.7,.2,1); при prefers-reduced-motion — мгновенно.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="components" data-screen-label="UI Kit · Компоненты" style="padding:0 64px 96px;font-family:var(--font-body)">
+  <div style="width:1440px;position:relative;background:var(--color-bg);padding:64px 48px 80px;display:flex;flex-direction:column;gap:88px;box-shadow:0 1px 3px rgba(0,0,0,.08)">
+    <div style="display:flex;flex-direction:column;gap:28px">
+      <div style="display:flex;align-items:baseline;gap:16px;padding-bottom:14px;border-bottom:2px solid var(--color-divider)"><span style="font-size:13px;font-weight:700;color:var(--color-accent)">04</span><span style="font-size:28px;font-weight:500;letter-spacing:-.02em">Кнопки</span><span style="font-size:13px;color:var(--sk-grey)">Подпись — по левому краю, иконка — справа. Высота 56 / 52 / 44 / 40.</span></div>
+      <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px">
+        <div style="display:flex;flex-direction:column;gap:10px"><span style="font-size:12px;color:var(--sk-grey)">Primary</span><button class="btn btn-primary" style="height:52px;padding:0 20px;justify-content:space-between;font-size:14px">Добавить в корзину<sk-icon name="bag" size="18"></sk-icon></button><button class="btn btn-primary" style="height:52px;padding:0 20px;justify-content:space-between;font-size:14px;background:var(--color-accent-600)">Hover / pressed<sk-icon name="bag" size="18"></sk-icon></button><button class="btn btn-primary" disabled="{{ true }}" style="height:52px;padding:0 20px;justify-content:space-between;font-size:14px">Disabled<sk-icon name="bag" size="18"></sk-icon></button></div>
+        <div style="display:flex;flex-direction:column;gap:10px"><span style="font-size:12px;color:var(--sk-grey)">Secondary</span><button class="btn btn-secondary" style="height:52px;padding:0 20px;justify-content:space-between;font-size:14px">Купить сейчас<sk-icon name="arrow-right" size="18"></sk-icon></button><button class="btn btn-secondary" style="height:52px;padding:0 20px;justify-content:flex-start;font-size:14px;background:rgba(32,37,34,.07)">Hover</button><button class="btn btn-secondary" disabled="{{ true }}" style="height:52px;padding:0 20px;justify-content:flex-start;font-size:14px">Disabled</button></div>
+        <div style="display:flex;flex-direction:column;gap:10px;padding:16px;background:var(--color-accent)"><span style="font-size:12px;color:rgba(246,245,240,.8)">On green</span><button class="btn" style="height:52px;padding:0 20px;justify-content:space-between;border:1px solid var(--color-bg);color:var(--color-bg);font-size:14px" style-hover="background:var(--color-bg);color:var(--color-accent)">Открыть коллекцию<sk-icon name="arrow-right" size="18"></sk-icon></button><button class="btn" style="height:52px;padding:0 20px;justify-content:space-between;background:var(--color-bg);color:var(--color-accent);font-size:14px">Hover<sk-icon name="arrow-right" size="18"></sk-icon></button></div>
+        <div style="display:flex;flex-direction:column;gap:14px"><span style="font-size:12px;color:var(--sk-grey)">Link · Icon · Loading</span><a href="#" style="align-self:flex-start;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;padding:8px 0;border-bottom:2px solid var(--color-text)">Смотреть все<sk-icon name="arrow-right" size="16"></sk-icon></a><div style="display:flex;gap:8px"><button class="btn btn-secondary btn-icon" aria-label="Назад" style="width:48px;height:48px"><sk-icon name="arrow-left" size="18"></sk-icon></button><button class="btn btn-secondary btn-icon" aria-label="Вперёд" style="width:48px;height:48px"><sk-icon name="arrow-right" size="18"></sk-icon></button><button class="btn btn-secondary btn-icon" aria-label="Избранное" style="width:48px;height:48px;color:var(--color-accent)"><sk-icon name="heart" size="20" fill="currentColor"></sk-icon></button></div><button class="btn btn-primary" style="height:52px;padding:0 20px;justify-content:space-between;font-size:14px;background:var(--color-accent-600)">Добавлено<sk-icon name="check" size="18" stroke="2.5"></sk-icon></button></div>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:28px">
+      <div style="display:flex;align-items:baseline;gap:16px;padding-bottom:14px;border-bottom:2px solid var(--color-divider)"><span style="font-size:13px;font-weight:700;color:var(--color-accent)">05</span><span style="font-size:28px;font-weight:500;letter-spacing:-.02em">Поля, выбор, переключатели</span></div>
+      <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;align-items:start">
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600">Default<input class="input" value="{{ inputV }}" onChange="{{ onInput }}" placeholder="Имя и фамилия" style="height:52px;font-size:15px"></label>
+          <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600">Focus<input class="input" value="Мерген" style="height:52px;font-size:15px;border-color:var(--color-accent);outline:2px solid var(--color-accent);outline-offset:0"></label>
+          <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600">Error<input class="input" value="+993 65" style="height:52px;font-size:15px;border-color:var(--sk-error)"><span style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:var(--sk-error)"><sk-icon name="alert" size="14"></sk-icon>Номер введён не полностью</span></label>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <span style="font-size:13px;font-weight:600">Dropdown</span>
+          <div style="position:relative">
+            <button onClick="{{ togDd }}" aria-expanded="{{ dd }}" style="display:flex;align-items:center;justify-content:space-between;width:100%;height:52px;padding:0 14px;border:1px solid var(--color-divider);background:var(--color-surface);font:500 15px var(--font-body);color:var(--color-text);cursor:pointer">{{ ddv }}<sk-icon name="chevron-down" size="18"></sk-icon></button>
+            <sc-if value="{{ dd }}" hint-placeholder-val="{{ false }}">
+              <div role="listbox" style="position:absolute;left:0;right:0;top:56px;z-index:5;background:var(--color-surface);border:1px solid var(--sk-line);box-shadow:var(--shadow-md);padding:6px 0;animation:sk-rise .2s ease">
+                <sc-for list="{{ ddOpts }}" as="o" hint-placeholder-count="4"><button onClick="{{ o.onClick }}" style="display:flex;align-items:center;justify-content:space-between;width:100%;height:44px;padding:0 14px;border:0;background:transparent;font:{{ o.w }} 14px var(--font-body);color:var(--color-text);cursor:pointer;text-align:left" style-hover="background:var(--sk-tint)">{{ o.label }}<sc-if value="{{ o.on }}"><sk-icon name="check" size="16" stroke="2"></sk-icon></sc-if></button></sc-for>
+              </div>
+            </sc-if>
+          </div>
+          <span style="font-size:13px;font-weight:600;margin-top:8px">Количество</span>
+          <div style="display:flex;align-items:center;border:1px solid var(--sk-line);width:fit-content"><button onClick="{{ dec }}" aria-label="Меньше" style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;border:0;background:transparent;color:var(--color-text);cursor:pointer"><sk-icon name="minus" size="16"></sk-icon></button><span style="width:36px;text-align:center;font-weight:600">{{ qty }}</span><button onClick="{{ inc }}" aria-label="Больше" style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;border:0;background:transparent;color:var(--color-text);cursor:pointer"><sk-icon name="plus" size="16"></sk-icon></button></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <span style="font-size:13px;font-weight:600;margin-bottom:6px">Checkbox · Radio · Switch</span>
+          <button onClick="{{ tog1 }}" role="checkbox" aria-checked="{{ c1.on }}" style="display:flex;align-items:center;gap:12px;min-height:40px;padding:0;border:0;background:transparent;font:500 14px var(--font-body);color:var(--color-text);cursor:pointer"><span style="width:18px;height:18px;display:flex;align-items:center;justify-content:center;border:1.5px solid {{ c1.border }};background:{{ c1.bg }};color:var(--color-bg)"><sc-if value="{{ c1.on }}"><sk-icon name="check" size="13" stroke="3"></sk-icon></sc-if></span>Рубашки</button>
+          <button onClick="{{ tog2 }}" role="checkbox" aria-checked="{{ c2.on }}" style="display:flex;align-items:center;gap:12px;min-height:40px;padding:0;border:0;background:transparent;font:500 14px var(--font-body);color:var(--color-text);cursor:pointer"><span style="width:18px;height:18px;display:flex;align-items:center;justify-content:center;border:1.5px solid {{ c2.border }};background:{{ c2.bg }};color:var(--color-bg)"><sc-if value="{{ c2.on }}"><sk-icon name="check" size="13" stroke="3"></sk-icon></sc-if></span>Трикотаж</button>
+          <sc-for list="{{ radios }}" as="r" hint-placeholder-count="2"><button onClick="{{ r.onClick }}" role="radio" style="display:flex;align-items:center;gap:12px;min-height:40px;padding:0;border:0;background:transparent;font:500 14px var(--font-body);color:var(--color-text);cursor:pointer"><span style="width:18px;height:18px;border-radius:50%;box-shadow:{{ r.dot }}"></span>{{ r.label }}</button></sc-for>
+          <button onClick="{{ togSw }}" role="switch" aria-checked="{{ sw }}" style="display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:0;border:0;background:transparent;font:500 14px var(--font-body);color:var(--color-text);cursor:pointer">Только в наличии<span style="position:relative;width:40px;height:22px;background:{{ swBg }};transition:background .2s"><span style="position:absolute;top:3px;left:{{ swX }};width:16px;height:16px;background:var(--color-bg);transition:left .2s"></span></span></button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <span style="font-size:13px;font-weight:600">Размеры · цвета · чипы</span>
+          <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:4px"><sc-for list="{{ sizes }}" as="s" hint-placeholder-count="5"><button onClick="{{ s.onClick }}" style="height:48px;border:1px solid {{ s.border }};background:{{ s.bg }};color:{{ s.fg }};font:600 14px var(--font-body);text-decoration:{{ s.deco }};cursor:pointer">{{ s.label }}</button></sc-for></div>
+          <div style="display:flex;gap:10px"><span style="width:40px;height:40px;background:#3A3D3A;outline:1.5px solid var(--color-text);outline-offset:3px"></span><span style="width:40px;height:40px;background:#C9B99E"></span><span style="width:40px;height:40px;background:#EDE6D6;box-shadow:inset 0 0 0 1px rgba(32,37,34,.2)"></span><span style="width:40px;height:40px;background:#24392F"></span></div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px"><span style="height:40px;padding:0 14px;display:inline-flex;align-items:center;background:var(--color-text);color:var(--color-bg);font-size:13px;font-weight:500">Все</span><span style="height:40px;padding:0 14px;display:inline-flex;align-items:center;border:1px solid var(--sk-line);font-size:13px;font-weight:500">Костюмы</span><span style="height:32px;padding:0 10px 0 12px;display:inline-flex;align-items:center;gap:8px;background:var(--sk-tint);font-size:13px;font-weight:500">Песочный<sk-icon name="x" size="14"></sk-icon></span></div>
+          <div style="display:flex;gap:6px"><span style="font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:6px 8px;background:var(--color-surface)">Новинка</span><span style="font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:6px 8px;background:var(--color-text);color:var(--color-bg)">Нет в наличии</span><span style="font-size:10px;font-weight:700;padding:6px 8px;background:var(--sk-sand)">2</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:28px">
+      <div style="display:flex;align-items:baseline;gap:16px;padding-bottom:14px;border-bottom:2px solid var(--color-divider)"><span style="font-size:13px;font-weight:700;color:var(--color-accent)">06</span><span style="font-size:28px;font-weight:500;letter-spacing:-.02em">Карточка товара</span><span style="font-size:13px;color:var(--sk-grey)">Компонент ProductCard — наведите: второе фото, быстрый выбор размера.</span></div>
+      <div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:24px">
+        <div style="display:flex;flex-direction:column;gap:10px"><span style="font-size:12px;color:var(--sk-grey)">Default · Новинка</span><dc-import name="ProductCard" pid="p01" hint-size="100%,440px"></dc-import></div>
+        <div style="display:flex;flex-direction:column;gap:10px"><span style="font-size:12px;color:var(--sk-grey)">В избранном</span><dc-import name="ProductCard" pid="p03"></dc-import></div>
+        <div style="display:flex;flex-direction:column;gap:10px"><span style="font-size:12px;color:var(--sk-grey)">Мало в наличии</span><dc-import name="ProductCard" pid="p07" hint-size="100%,440px"></dc-import></div>
+        <div style="display:flex;flex-direction:column;gap:10px"><span style="font-size:12px;color:var(--sk-grey)">Нет в наличии</span><dc-import name="ProductCard" pid="p14" hint-size="100%,440px"></dc-import></div>
+        <div style="display:flex;flex-direction:column;gap:10px"><span style="font-size:12px;color:var(--sk-grey)">Нет фото</span><dc-import name="ProductCard" pid="p15" state="nophoto" hint-size="100%,440px"></dc-import></div>
+        <div style="display:flex;flex-direction:column;gap:10px"><span style="font-size:12px;color:var(--sk-grey)">Skeleton</span><dc-import name="ProductCard" state="loading" hint-size="100%,440px"></dc-import></div>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:28px">
+      <div style="display:flex;align-items:baseline;gap:16px;padding-bottom:14px;border-bottom:2px solid var(--color-divider)"><span style="font-size:13px;font-weight:700;color:var(--color-accent)">07</span><span style="font-size:28px;font-weight:500;letter-spacing:-.02em">Навигация</span></div>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <span style="font-size:12px;color:var(--sk-grey)">Header · Desktop</span>
+        <div style="box-shadow:0 0 0 1px var(--sk-line)"><dc-import name="SiteHeader" variant="desktop" active="new" hint-size="100%,76px"></dc-import></div>
+        <span style="font-size:12px;color:var(--sk-grey);margin-top:8px">Header · Sticky (после прокрутки 80 px: высота 60, тень md)</span>
+        <div style="box-shadow:0 0 0 1px var(--sk-line)"><dc-import name="SiteHeader" variant="desktop" compact="{{ true }}" hint-size="100%,60px"></dc-import></div>
+        <div style="display:grid;grid-template-columns:390px 768px;gap:24px;margin-top:8px">
+          <div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:12px;color:var(--sk-grey)">Mobile</span><div style="box-shadow:0 0 0 1px var(--sk-line)"><dc-import name="SiteHeader" variant="mobile" hint-size="100%,56px"></dc-import></div></div>
+          <div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:12px;color:var(--sk-grey)">Tablet</span><div style="box-shadow:0 0 0 1px var(--sk-line)"><dc-import name="SiteHeader" variant="tablet" hint-size="100%,56px"></dc-import></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:28px">
+      <div style="display:flex;align-items:baseline;gap:16px;padding-bottom:14px;border-bottom:2px solid var(--color-divider)"><span style="font-size:13px;font-weight:700;color:var(--color-accent)">08</span><span style="font-size:28px;font-weight:500;letter-spacing:-.02em">Обратная связь: toast, модальное окно, пустые и ошибочные состояния</span></div>
+      <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;align-items:start">
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <span style="font-size:12px;color:var(--sk-grey)">Toast · успех</span>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;background:var(--color-text);color:var(--color-bg);font-size:13px"><span style="display:flex;align-items:center;gap:8px"><sk-icon name="check" size="16" stroke="2.5"></sk-icon>Добавлено в корзину</span><b style="text-decoration:underline;text-underline-offset:3px">Корзина</b></div>
+          <span style="font-size:12px;color:var(--sk-grey);margin-top:6px">Toast · ошибка</span>
+          <div style="display:flex;align-items:center;gap:8px;padding:14px 16px;background:var(--color-surface);border-left:0;box-shadow:inset 0 0 0 1.5px var(--sk-error);color:var(--sk-error);font-size:13px;font-weight:600"><sk-icon name="alert" size="16"></sk-icon>Не удалось добавить товар. Повторите.</div>
+          <button onClick="{{ showToast }}" class="btn btn-secondary" style="height:44px;padding:0 14px;justify-content:space-between;font-size:13px;margin-top:6px">Показать toast<sk-icon name="arrow-right" size="16"></sk-icon></button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <span style="font-size:12px;color:var(--sk-grey)">Модальное окно</span>
+          <div style="background:var(--color-surface);box-shadow:var(--shadow-lg);display:flex;flex-direction:column">
+            <div style="display:flex;align-items:center;justify-content:space-between;height:56px;padding:0 20px;border-bottom:2px solid var(--color-divider)"><span style="font-size:16px;font-weight:600">Удалить товар?</span><sk-icon name="x" size="18"></sk-icon></div>
+            <div style="padding:18px 20px;font-size:13px;line-height:1.55;color:var(--sk-grey)">Товар «Пиджак из шерсти» будет удалён из корзины.</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 20px 20px"><button class="btn btn-secondary" style="height:44px;font-size:13px;justify-content:flex-start;padding:0 14px">Отмена</button><button class="btn btn-primary" style="height:44px;font-size:13px;justify-content:flex-start;padding:0 14px">Удалить</button></div>
+          </div>
+          <button onClick="{{ openModal }}" class="btn btn-secondary" style="height:44px;padding:0 14px;justify-content:space-between;font-size:13px;margin-top:6px">Открыть модальное окно<sk-icon name="arrow-up-right" size="16"></sk-icon></button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:14px;padding:24px;background:var(--color-surface)">
+          <span style="font-size:12px;color:var(--sk-grey)">Empty state</span>
+          <sk-icon name="heart" size="30" stroke="1.25"></sk-icon>
+          <span style="font-size:20px;font-weight:500;letter-spacing:-.01em">В избранном пока пусто</span>
+          <span style="font-size:13px;line-height:1.55;color:var(--sk-grey)">Нажмите на сердце на карточке товара, чтобы сохранить его.</span>
+          <button class="btn btn-primary" style="height:44px;padding:0 14px;justify-content:space-between;font-size:13px">В каталог<sk-icon name="arrow-right" size="16"></sk-icon></button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:14px;padding:24px;background:var(--color-surface)">
+          <span style="font-size:12px;color:var(--sk-grey)">Error state</span>
+          <span style="color:var(--sk-error)"><sk-icon name="alert" size="30" stroke="1.25"></sk-icon></span>
+          <span style="font-size:20px;font-weight:500;letter-spacing:-.01em">Что-то пошло не так</span>
+          <span style="font-size:13px;line-height:1.55;color:var(--sk-grey)">Страница не загрузилась. Проверьте соединение и попробуйте снова.</span>
+          <button class="btn btn-secondary" style="height:44px;padding:0 14px;justify-content:space-between;font-size:13px">Повторить<sk-icon name="refresh" size="16"></sk-icon></button>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:28px">
+      <div style="display:flex;align-items:baseline;gap:16px;padding-bottom:14px;border-bottom:2px solid var(--color-divider)"><span style="font-size:13px;font-weight:700;color:var(--color-accent)">09</span><span style="font-size:28px;font-weight:500;letter-spacing:-.02em">Иконки · Lucide, 1.5px, квадратные окончания</span></div>
+      <div style="display:grid;grid-template-columns:repeat(12,1fr);gap:8px">
+        <sc-for list="{{ icons }}" as="ic" hint-placeholder-count="24"><div style="display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:14px;background:var(--color-surface)"><sk-icon name="{{ ic }}" size="22"></sk-icon><span style="font-size:10px;font-family:ui-monospace,Menlo,monospace;color:var(--sk-grey)">{{ ic }}</span></div></sc-for>
+      </div>
+    </div>
+
+    <sc-if value="{{ toastOn }}" hint-placeholder-val="{{ false }}">
+      <div role="status" style="position:absolute;right:48px;bottom:240px;z-index:20;display:flex;align-items:center;gap:12px;padding:14px 18px;background:var(--color-text);color:var(--color-bg);font-size:14px;box-shadow:var(--shadow-lg);animation:sk-rise .3s cubic-bezier(.2,.7,.2,1)"><sk-icon name="check" size="18" stroke="2.5"></sk-icon>Добавлено в корзину · Пиджак из шерсти, 50</div>
+    </sc-if>
+    <sc-if value="{{ modal }}" hint-placeholder-val="{{ false }}">
+      <div onClick="{{ closeModal }}" style="position:absolute;inset:0;z-index:30;background:rgba(32,37,34,.45)"></div>
+      <div role="dialog" style="position:absolute;z-index:31;top:40%;left:50%;width:440px;margin-left:-220px;background:var(--color-bg);box-shadow:var(--shadow-lg);animation:sk-rise .35s cubic-bezier(.2,.7,.2,1)">
+        <div style="display:flex;align-items:center;justify-content:space-between;height:64px;padding:0 24px;border-bottom:2px solid var(--color-divider)"><span style="font-size:18px;font-weight:600">Удалить товар?</span><button onClick="{{ closeModal }}" aria-label="Закрыть" style="width:44px;height:44px;margin-right:-12px;display:flex;align-items:center;justify-content:center;border:0;background:transparent;color:var(--color-text);cursor:pointer"><sk-icon name="x" size="20"></sk-icon></button></div>
+        <div style="padding:20px 24px;font-size:14px;line-height:1.6;color:var(--sk-grey)">Товар «Пиджак из шерсти, однобортный» будет удалён из корзины. Действие можно отменить в течение 6 секунд.</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 24px 24px"><button onClick="{{ closeModal }}" class="btn btn-secondary" style="height:48px;font-size:14px;justify-content:flex-start;padding:0 16px">Отмена</button><button onClick="{{ closeModal }}" class="btn btn-primary" style="height:48px;font-size:14px;justify-content:flex-start;padding:0 16px">Удалить</button></div>
+      </div>
+    </sc-if>
+  </div>
+</section></x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { chk: [true, false], radio: 0, sw: true, dd: false, ddv: 'Популярные', toast: 0, modal: false, sizeSel: 'M', qty: 1, inputV: '' };
+  componentWillUnmount() { clearTimeout(this.tt); }
+  renderVals() {
+    const S = this.state;
+    const box = (on) => ({ on, bg: on ? 'var(--color-accent)' : 'transparent', border: on ? 'var(--color-accent)' : 'rgba(32,37,34,.45)' });
+    return {
+      colors: [
+        { name: 'Forest Green', hex: '#24392F', token: '--color-accent', use: 'Основные кнопки, акценты, тёмные секции', on: '#F6F5F0', ratio: '11.3:1 на Ivory' },
+        { name: 'Warm Ivory', hex: '#F6F5F0', token: '--color-bg', use: 'Основной фон', on: '#202522', ratio: 'Фон' },
+        { name: 'Sand Beige', hex: '#C9B99E', token: '--sk-sand', use: 'Вторичный декоративный акцент, бейджи', on: '#202522', ratio: '8.1:1 с Charcoal' },
+        { name: 'Charcoal', hex: '#202522', token: '--color-text', use: 'Основной текст, активные состояния', on: '#F6F5F0', ratio: '14.2:1 на Ivory' },
+        { name: 'White', hex: '#FFFFFF', token: '--color-surface', use: 'Карточки, поля ввода, панели', on: '#202522', ratio: 'Поверхность' },
+        { name: 'Muted Grey', hex: '#858A84', token: '--sk-muted', use: 'Вторичный текст ≥18px, неактивное', on: '#F6F5F0', ratio: '3.2:1 на Ivory' }
+      ],
+      greens: [['100', '#ECF0ED'], ['200', '#D5DDD7'], ['300', '#A9B8AE'], ['400', '#6E8577'], ['500', '#3A5446'], ['base', '#24392F'], ['600', '#1C2E25'], ['700', '#15231C'], ['900', '#0B120F']].map((g, i) => ({ k: g[0], hex: g[1], fg: i < 4 ? '#202522' : '#F6F5F0' })),
+      type: [
+        { name: 'Display XL', size: '76px', lh: '.98', w: 500, ls: '-.045em', tt: 'none', sample: 'Хороший стиль', spec: '76 / 0.98 · 500 · −4.5%' },
+        { name: 'Display L', size: '56px', lh: '1', w: 500, ls: '-.04em', tt: 'none', sample: 'Стиль для жизни', spec: '56 / 1.0 · 500 · −4%' },
+        { name: 'H2 · секция', size: '44px', lh: '1.05', w: 500, ls: '-.03em', tt: 'none', sample: 'Новая коллекция', spec: '44 / 1.05 · 500 · −3%' },
+        { name: 'H3', size: '28px', lh: '1.15', w: 500, ls: '-.02em', tt: 'none', sample: 'Дополните образ', spec: '28 / 1.15 · 500 · −2%' },
+        { name: 'H4', size: '20px', lh: '1.3', w: 600, ls: '-.01em', tt: 'none', sample: 'Ваш заказ', spec: '20 / 1.3 · 600' },
+        { name: 'Body L', size: '17px', lh: '1.6', w: 400, ls: '0', tt: 'none', sample: 'Одежда, которая подчёркивает твой характер.', spec: '17 / 1.6 · 400' },
+        { name: 'Body', size: '15px', lh: '1.55', w: 400, ls: '0', tt: 'none', sample: 'Однобортный пиджак прямого силуэта.', spec: '15 / 1.55 · 400' },
+        { name: 'UI / Product', size: '14px', lh: '1.4', w: 500, ls: '0', tt: 'none', sample: 'Рубашка из льна · 420 TMT', spec: '14 / 1.4 · 500 · цена 700 tnum' },
+        { name: 'Caption', size: '12px', lh: '1.45', w: 500, ls: '0', tt: 'none', sample: 'В наличии · 3 цвета', spec: '12 / 1.45 · 500' },
+        { name: 'Label', size: '11px', lh: '1.2', w: 700, ls: '.14em', tt: 'uppercase', sample: '01 — Категории', spec: '11 · 700 · +14% · UPPERCASE' }
+      ],
+      spaces: [['space-1', 4], ['space-2', 8], ['space-3', 12], ['space-4', 16], ['space-6', 24], ['space-8', 32], ['space-12', 48], ['space-16', 64], ['space-24', 96], ['space-28', 112]].map((s) => ({ k: s[0], px: s[1] + 'px' })),
+      grids: [
+        { name: 'Desktop 1440', spec: '12 кол. · поля 48 · gutter 24', n: 12, gap: '6px', m: '12px', cols: Array(12).fill(0) },
+        { name: 'Tablet 768', spec: '8 кол. · поля 32 · gutter 16', n: 8, gap: '6px', m: '10px', cols: Array(8).fill(0) },
+        { name: 'Mobile 390', spec: '4 кол. · поля 16 · gutter 8', n: 4, gap: '6px', m: '8px', cols: Array(4).fill(0) }
+      ],
+      c1: box(S.chk[0]), c2: box(S.chk[1]),
+      tog1: () => this.setState((s) => ({ chk: [!s.chk[0], s.chk[1]] })), tog2: () => this.setState((s) => ({ chk: [s.chk[0], !s.chk[1]] })),
+      radios: ['Курьерская доставка', 'Самовывоз'].map((l, i) => ({ label: l, dot: S.radio === i ? 'inset 0 0 0 5px var(--color-accent)' : 'inset 0 0 0 1.5px rgba(32,37,34,.45)', onClick: () => this.setState({ radio: i }) })),
+      sw: S.sw, swBg: S.sw ? 'var(--color-accent)' : 'rgba(32,37,34,.25)', swX: S.sw ? '21px' : '3px', togSw: () => this.setState((s) => ({ sw: !s.sw })),
+      dd: S.dd, ddv: S.ddv, togDd: () => this.setState((s) => ({ dd: !s.dd })),
+      ddOpts: ['Популярные', 'Новинки', 'Цена по возрастанию', 'Цена по убыванию'].map((l) => ({ label: l, on: S.ddv === l, w: S.ddv === l ? 600 : 500, onClick: () => this.setState({ ddv: l, dd: false }) })),
+      sizes: ['S', 'M', 'L', 'XL', 'XXL'].map((s) => { const on = S.sizeSel === s, out = s === 'XXL'; return { label: s, bg: on ? 'var(--color-text)' : 'transparent', fg: on ? 'var(--color-bg)' : out ? 'var(--sk-muted)' : 'var(--color-text)', border: on ? 'var(--color-text)' : 'var(--sk-line)', deco: out ? 'line-through' : 'none', onClick: () => !out && this.setState({ sizeSel: s }) }; }),
+      qty: S.qty, inc: () => this.setState((s) => ({ qty: s.qty + 1 })), dec: () => this.setState((s) => ({ qty: Math.max(1, s.qty - 1) })),
+      toastOn: S.toast > 0, toastKind: S.toast === 2 ? 'error' : 'ok',
+      showToast: () => { this.setState({ toast: 1 }); clearTimeout(this.tt); this.tt = setTimeout(() => this.setState({ toast: 0 }), 2600); },
+      modal: S.modal, openModal: () => this.setState({ modal: true }), closeModal: () => this.setState({ modal: false }),
+      icons: ['search', 'heart', 'bag', 'menu', 'x', 'arrow-right', 'arrow-left', 'arrow-up-right', 'chevron-down', 'chevron-right', 'plus', 'minus', 'check', 'sliders', 'trash', 'zoom-in', 'ruler', 'truck', 'return', 'info', 'alert', 'image-off', 'globe', 'instagram', 'send', 'message', 'package', 'pin', 'card', 'cash', 'store', 'lock', 'search-x', 'refresh', 'grid', 'history'],
+      inputV: S.inputV, onInput: (e) => this.setState({ inputV: e.target.value })
+    };
+  }
+}
+</script>
+</body>
+</html>

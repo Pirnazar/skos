@@ -5,15 +5,15 @@ import { isMarketCode, type MarketCode } from "@/domain/models/common";
  * Значения подставляются Next.js на этапе сборки, поэтому обращения записаны явно.
  */
 function parseMarkets(raw: string | undefined): MarketCode[] {
-  const list = (raw ?? "TM,RU")
+  const list = (raw ?? "RU")
     .split(",")
     .map((v) => v.trim().toUpperCase())
     .filter(isMarketCode);
-  return list.length > 0 ? [...new Set(list)] : ["TM"];
+  return list.length > 0 ? [...new Set(list)] : ["RU"];
 }
 
 const enabledMarkets = parseMarkets(process.env.NEXT_PUBLIC_ENABLED_MARKETS);
-const requestedDefault = (process.env.NEXT_PUBLIC_DEFAULT_MARKET ?? "TM").toUpperCase();
+const requestedDefault = (process.env.NEXT_PUBLIC_DEFAULT_MARKET ?? "RU").toUpperCase();
 
 export const publicEnv = {
   siteUrl: (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/+$/, ""),

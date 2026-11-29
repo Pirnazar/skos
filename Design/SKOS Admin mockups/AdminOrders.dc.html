@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap">
+<link rel="stylesheet" href="_ds/modernist-272e5b61-69e7-4222-8480-ed1036f9b7dd/styles.css">
+<link rel="stylesheet" href="skos-tokens.css">
+<link rel="stylesheet" href="skos-admin.css">
+<script src="_ds/modernist-272e5b61-69e7-4222-8480-ed1036f9b7dd/_ds_bundle.js"></script>
+<script src="skos-admin-icons.js"></script>
+<script src="skos-admin-api.js"></script>
+</helmet>
+<div data-screen-label="Orders" style="display:flex;flex-direction:column;gap:16px;font-family:Manrope,system-ui,sans-serif;color:var(--a-text)">
+  <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;padding-bottom:16px;border-bottom:2px solid var(--a-strong)">
+    <div><div style="font-size:12px;color:var(--a-muted);margin-bottom:4px">Продажи</div><h1 style="margin:0;font-size:24px;font-weight:700;letter-spacing:-.015em">Заказы</h1><div style="margin-top:4px;font-size:12.5px;color:var(--a-muted)">{{ subtitle }}</div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <div style="position:relative">
+        <button onClick="{{ toggleExport }}" disabled="{{ noExport }}" title="{{ exportTitle }}" style="height:36px;padding:0 12px;display:flex;align-items:center;gap:8px;background:var(--a-surface);border:1px solid var(--a-line-2);cursor:pointer;font-weight:600;color:var(--a-text);opacity:{{ exportOp }}"><sa-icon name="download" size="15"></sa-icon><span>Экспорт</span><sa-icon name="chevron-down" size="13"></sa-icon></button>
+        <sc-if value="{{ exportOpen }}" hint-placeholder-val="{{ false }}">
+          <div style="position:absolute;right:0;top:40px;z-index:20;width:260px;background:var(--a-surface);border:1px solid var(--a-line-2);box-shadow:var(--a-shadow-lg);padding:6px 0">
+            <button onClick="{{ exportCSV }}" style="width:100%;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:8px 14px;background:transparent;border:0;cursor:pointer;text-align:left;color:var(--a-text)" style-hover="background:var(--a-hover)"><span style="font-weight:600">CSV · {{ exportCount }}</span><span style="font-size:11.5px;color:var(--a-muted)">С учётом текущих фильтров, файл формируется в браузере</span></button>
+            <button disabled="{{ true }}" style="width:100%;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:8px 14px;background:transparent;border:0;text-align:left;color:var(--a-text);opacity:.5"><span style="font-weight:600">XLSX</span><span style="font-size:11.5px;color:var(--a-muted)">Формирует сервер — станет доступен с backend</span></button>
+          </div>
+        </sc-if>
+      </div>
+      <button onClick="{{ openCreate }}" disabled="{{ noCreate }}" style="height:36px;padding:0 14px;display:flex;align-items:center;gap:8px;background:var(--a-primary);color:var(--a-on-primary);border:0;cursor:pointer;font-weight:650;opacity:{{ createOp }}" style-hover="background:var(--a-primary-hover)"><sa-icon name="plus" size="15"></sa-icon><span>Создать заказ</span></button>
+    </div>
+  </div>
+
+  <div role="tablist" aria-label="Статус заказа" style="display:flex;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--a-line);margin-top:-4px">
+    <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="9">
+      <button role="tab" aria-selected="{{ t.on }}" onClick="{{ t.pick }}" style="flex:none;display:flex;align-items:center;gap:6px;height:40px;padding:0 12px;background:transparent;border:0;border-bottom:2px solid {{ t.border }};margin-bottom:-1px;cursor:pointer;font-weight:{{ t.fw }};color:{{ t.fg }};white-space:nowrap">{{ t.label }}<span style="font-size:11px;font-weight:700;padding:1px 6px;background:var(--a-surface-2);color:var(--a-muted);font-variant-numeric:tabular-nums">{{ t.count }}</span></button>
+    </sc-for>
+  </div>
+
+  <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+    <label style="flex:1 1 260px;min-width:0;display:flex;align-items:center;gap:8px;height:36px;padding:0 10px;background:var(--a-surface);border:1px solid var(--a-line-2)"><sa-icon name="search" size="15"></sa-icon><input value="{{ q }}" onInput="{{ onQ }}" placeholder="Номер заказа, имя или телефон" aria-label="Поиск заказов" style="flex:1;min-width:0;height:34px;border:0;outline:0;background:transparent;color:var(--a-text)"><sc-if value="{{ hasQ }}" hint-placeholder-val="{{ false }}"><button onClick="{{ clearQ }}" aria-label="Очистить" style="display:flex;background:transparent;border:0;cursor:pointer;color:var(--a-muted);padding:4px"><sa-icon name="x" size="14"></sa-icon></button></sc-if></label>
+    <sc-for list="{{ selects }}" as="s" hint-placeholder-count="4">
+      <select aria-label="{{ s.label }}" value="{{ s.value }}" onChange="{{ s.change }}" style="flex:0 1 auto;height:36px;padding:0 28px 0 10px;background:var(--a-surface);border:1px solid {{ s.border }};color:var(--a-text);font-weight:{{ s.fw }};cursor:pointer;max-width:200px">
+        <sc-for list="{{ s.options }}" as="o" hint-placeholder-count="4"><option value="{{ o.v }}">{{ o.l }}</option></sc-for>
+      </select>
+    </sc-for>
+    <sc-if value="{{ isCustomPeriod }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;align-items:center;gap:6px"><input type="date" aria-label="С даты" value="{{ from }}" onChange="{{ setFrom }}" style="height:36px;padding:0 8px;border:1px solid var(--a-line-2);background:var(--a-surface);color:var(--a-text)"><span>—</span><input type="date" aria-label="По дату" value="{{ to }}" onChange="{{ setTo }}" style="height:36px;padding:0 8px;border:1px solid var(--a-line-2);background:var(--a-surface);color:var(--a-text)"></div>
+    </sc-if>
+    <sc-if value="{{ notMobile }}" hint-placeholder-val="{{ true }}">
+      <div style="position:relative">
+        <button onClick="{{ toggleCols }}" aria-expanded="{{ colsOpen }}" style="height:36px;padding:0 10px;display:flex;align-items:center;gap:6px;background:var(--a-surface);border:1px solid var(--a-line-2);cursor:pointer;font-weight:600;color:var(--a-text)"><sa-icon name="columns" size="15"></sa-icon><span>Колонки</span></button>
+        <sc-if value="{{ colsOpen }}" hint-placeholder-val="{{ false }}">
+          <div style="position:absolute;right:0;top:40px;z-index:20;width:220px;background:var(--a-surface);border:1px solid var(--a-line-2);box-shadow:var(--a-shadow-lg);padding:6px 0">
+            <sc-for list="{{ colOpts }}" as="c" hint-placeholder-count="9"><label style="display:flex;align-items:center;gap:10px;height:32px;padding:0 14px;cursor:pointer" style-hover="background:var(--a-hover)"><input type="checkbox" checked="{{ c.on }}" onChange="{{ c.toggle }}" style="width:15px;height:15px;accent-color:var(--a-primary)"><span>{{ c.label }}</span></label></sc-for>
+          </div>
+        </sc-if>
+      </div>
+    </sc-if>
+    <sc-if value="{{ hasFilters }}" hint-placeholder-val="{{ false }}"><button onClick="{{ resetFilters }}" style="height:36px;padding:0 8px;background:transparent;border:0;cursor:pointer;font-weight:600;color:var(--a-primary)">Сбросить фильтры</button></sc-if>
+  </div>
+
+  <sc-if value="{{ hasSel }}" hint-placeholder-val="{{ false }}">
+    <div role="toolbar" aria-label="Массовые действия" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px;background:var(--a-strong);color:var(--a-bg)">
+      <span style="font-weight:700;margin-right:8px">Выбрано: {{ selCount }}</span>
+      <select aria-label="Изменить статус" value="" onChange="{{ bulkStatus }}" disabled="{{ noEdit }}" style="height:32px;padding:0 8px;background:var(--a-bg);color:var(--a-text);border:0;cursor:pointer"><option value="">Изменить статус…</option><sc-for list="{{ statusOpts }}" as="o" hint-placeholder-count="7"><option value="{{ o.v }}">{{ o.l }}</option></sc-for></select>
+      <select aria-label="Назначить менеджера" value="" onChange="{{ bulkAssign }}" disabled="{{ noEdit }}" style="height:32px;padding:0 8px;background:var(--a-bg);color:var(--a-text);border:0;cursor:pointer"><option value="">Назначить менеджера…</option><sc-for list="{{ managerOpts }}" as="o" hint-placeholder-count="4"><option value="{{ o.v }}">{{ o.l }}</option></sc-for></select>
+      <button onClick="{{ exportSel }}" style="height:32px;padding:0 10px;background:transparent;border:1px solid currentColor;color:inherit;cursor:pointer;font-weight:600">Экспорт выбранных</button>
+      <div style="flex:1"></div>
+      <button onClick="{{ clearSel }}" style="height:32px;padding:0 10px;background:transparent;border:0;color:inherit;cursor:pointer;font-weight:600">Снять выделение</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isError }}" hint-placeholder-val="{{ false }}">
+    <div role="alert" style="display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:40px 24px;background:var(--a-surface);border:1px solid var(--a-line)"><span style="color:var(--a-bad)"><sa-icon name="alert" size="22"></sa-icon></span><div style="font-weight:700;font-size:15px">Не удалось загрузить заказы</div><div style="color:var(--a-muted)">{{ error }}</div><button onClick="{{ reload }}" style="height:34px;padding:0 12px;display:flex;align-items:center;gap:6px;background:var(--a-surface);border:1px solid var(--a-line-2);cursor:pointer;font-weight:600;color:var(--a-text)"><sa-icon name="refresh" size="14"></sa-icon>Повторить</button></div>
+  </sc-if>
+  <sc-if value="{{ isEmpty }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:40px 24px;background:var(--a-surface);border:1px solid var(--a-line)"><span style="color:var(--a-faint)"><sa-icon name="search" size="22"></sa-icon></span><div style="font-weight:700;font-size:15px">Заказов не найдено</div><div style="color:var(--a-muted)">Измените запрос или сбросьте фильтры.</div><sc-if value="{{ hasFilters }}" hint-placeholder-val="{{ true }}"><button onClick="{{ resetFilters }}" style="height:34px;padding:0 12px;background:var(--a-surface);border:1px solid var(--a-line-2);cursor:pointer;font-weight:600;color:var(--a-text)">Сбросить фильтры</button></sc-if></div>
+  </sc-if>
+
+  <sc-if value="{{ showTable }}" hint-placeholder-val="{{ true }}">
+    <div style="background:var(--a-surface);border:1px solid var(--a-line);overflow-x:auto;opacity:{{ dim }};transition:opacity .15s">
+      <div role="table" aria-label="Заказы" style="min-width:{{ minW }}">
+        <div role="row" style="display:grid;grid-template-columns:{{ gridCols }};align-items:center;height:38px;background:var(--a-surface-2);border-bottom:1px solid var(--a-line-2);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--a-muted)">
+          <div style="padding-left:14px"><input type="checkbox" aria-label="Выбрать все на странице" checked="{{ allSel }}" onChange="{{ toggleAll }}" style="width:15px;height:15px;accent-color:var(--a-primary)"></div>
+          <button onClick="{{ sortNumber }}" style="display:flex;align-items:center;gap:4px;padding:0 10px;height:100%;background:transparent;border:0;cursor:pointer;font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit">№<sa-icon name="{{ sortIco.number }}" size="12"></sa-icon></button>
+          <sc-if value="{{ cols.date }}" hint-placeholder-val="{{ true }}"><button onClick="{{ sortDate }}" style="display:flex;align-items:center;gap:4px;padding:0 10px;height:100%;background:transparent;border:0;cursor:pointer;font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit">Дата<sa-icon name="{{ sortIco.createdAt }}" size="12"></sa-icon></button></sc-if>
+          <sc-if value="{{ cols.customer }}" hint-placeholder-val="{{ true }}"><div style="padding:0 10px">Клиент</div></sc-if>
+          <sc-if value="{{ cols.items }}" hint-placeholder-val="{{ true }}"><div style="padding:0 10px;text-align:right">Товаров</div></sc-if>
+          <sc-if value="{{ cols.total }}" hint-placeholder-val="{{ true }}"><button onClick="{{ sortTotal }}" style="display:flex;align-items:center;justify-content:flex-end;gap:4px;padding:0 10px;height:100%;background:transparent;border:0;cursor:pointer;font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit">Сумма<sa-icon name="{{ sortIco.total }}" size="12"></sa-icon></button></sc-if>
+          <sc-if value="{{ cols.payment }}" hint-placeholder-val="{{ true }}"><div style="padding:0 10px">Оплата</div></sc-if>
+          <sc-if value="{{ cols.status }}" hint-placeholder-val="{{ true }}"><div style="padding:0 10px">Статус</div></sc-if>
+          <sc-if value="{{ cols.delivery }}" hint-placeholder-val="{{ true }}"><div style="padding:0 10px">Доставка</div></sc-if>
+          <sc-if value="{{ cols.method }}" hint-placeholder-val="{{ true }}"><div style="padding:0 10px">Способ</div></sc-if>
+          <sc-if value="{{ cols.manager }}" hint-placeholder-val="{{ true }}"><div style="padding:0 10px">Менеджер</div></sc-if>
+        </div>
+        <sc-for list="{{ rows }}" as="r" hint-placeholder-count="10">
+          <div role="row" onClick="{{ r.open }}" style="display:grid;grid-template-columns:{{ gridCols }};align-items:center;min-height:50px;border-bottom:1px solid var(--a-line);background:{{ r.bg }};cursor:pointer" style-hover="background:var(--a-hover)">
+            <div onClick="{{ stop }}" style="padding-left:14px;height:100%;display:flex;align-items:center"><input type="checkbox" aria-label="{{ r.selLabel }}" checked="{{ r.sel }}" onChange="{{ r.toggle }}" style="width:15px;height:15px;accent-color:var(--a-primary)"></div>
+            <div style="padding:0 10px"><a href="{{ r.href }}" onClick="{{ r.link }}" style="font-weight:700;color:var(--a-text);font-variant-numeric:tabular-nums">{{ r.number }}</a><sc-if value="{{ r.manual }}" hint-placeholder-val="{{ false }}"><div style="font-size:11px;color:var(--a-faint)">{{ r.source }}</div></sc-if></div>
+            <sc-if value="{{ cols.date }}" hint-placeholder-val="{{ true }}"><div style="padding:0 10px;color:var(--a-muted);font-variant-numeric:tabular-nums;white-space:nowrap">{{ r.date }}</div></sc-if>
+            <sc-if value="{{ cols.customer }}" hint-placeholder-val="{{ true }}"><div style="padding:6px 10px;min-width:0;line-height:1.3"><div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ r.customer }}</div><div style="font-size:11.5px;color:var(--a-muted);font-variant-numeric:tabular-nums">{{ r.phone }}</div></div></sc-if>
+            <sc-if value="{{ cols.items }}" hint-placeholder-val="{{ true }}"><div style="padding:0 10px;text-align:right;font-variant-numeric:tabular-nums">{{ r.items }}</div></sc-if>
+            <sc-if value="{{ cols.total }}" hint-placeholder-val="{{ true }}"><div style="padding:0 10px;text-align:right;font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap">{{ r.total }}</div></sc-if>
+            <sc-if value="{{ cols.payment }}" hint-placeholder-val="{{ true }}"><div style="padding:0 10px"><span style="display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px;background:{{ r.pay.bg }};color:{{ r.pay.fg }};font-size:11.5px;font-weight:650;white-space:nowrap"><span style="width:6px;height:6px;background:currentColor"></span>{{ r.pay.label }}</span></div></sc-if>
+            <sc-if value="{{ cols.status }}" hint-placeholder-val="{{ true }}"><div style="padding:0 10px"><span style="display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px;background:{{ r.st.bg }};color:{{ r.st.fg }};font-size:11.5px;font-weight:650;white-space:nowrap"><span style="width:6px;height:6px;background:currentColor"></span>{{ r.st.label }}</span></div></sc-if>
+            <sc-if value="{{ cols.delivery }}" hint-placeholder-val="{{ true }}"><div style="padding:0 10px"><span style="display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px;background:{{ r.dl.bg }};color:{{ r.dl.fg }};font-size:11.5px;font-weight:650;white-space:nowrap"><span style="width:6px;height:6px;background:currentColor"></span>{{ r.dl.label }}</span></div></sc-if>
+            <sc-if value="{{ cols.method }}" hint-placeholder-val="{{ true }}"><div style="padding:0 10px;line-height:1.3;min-width:0"><div style="white-space:nowrap">{{ r.method }}</div><div style="font-size:11.5px;color:var(--a-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ r.carrier }}</div></div></sc-if>
+            <sc-if value="{{ cols.manager }}" hint-placeholder-val="{{ true }}"><div style="padding:0 10px;color:{{ r.mc }};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ r.manager }}</div></sc-if>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ showCards }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;flex-direction:column;gap:8px;opacity:{{ dim }}">
+      <sc-for list="{{ rows }}" as="r" hint-placeholder-count="6">
+        <a href="{{ r.href }}" onClick="{{ r.link }}" style="display:flex;flex-direction:column;gap:8px;padding:12px 14px;background:var(--a-surface);border:1px solid var(--a-line);color:var(--a-text)" style-hover="color:var(--a-text);border-color:var(--a-line-2)">
+          <div style="display:flex;justify-content:space-between;gap:8px"><span style="font-weight:700">{{ r.number }}</span><span style="color:var(--a-muted);font-size:12px">{{ r.date }}</span></div>
+          <div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><span style="font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ r.customer }}</span><span style="font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap">{{ r.total }}</span></div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px">
+            <span style="display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px;background:{{ r.st.bg }};color:{{ r.st.fg }};font-size:11.5px;font-weight:650">{{ r.st.label }}</span>
+            <span style="display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px;background:{{ r.pay.bg }};color:{{ r.pay.fg }};font-size:11.5px;font-weight:650">{{ r.pay.label }}</span>
+            <span style="display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px;background:{{ r.dl.bg }};color:{{ r.dl.fg }};font-size:11.5px;font-weight:650">{{ r.dl.label }}</span>
+          </div>
+        </a>
+      </sc-for>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ showPager }}" hint-placeholder-val="{{ true }}">
+    <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px">
+      <div style="color:var(--a-muted);font-variant-numeric:tabular-nums">{{ rangeText }}</div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <select aria-label="Строк на странице" value="{{ pageSize }}" onChange="{{ setPageSize }}" style="height:34px;padding:0 8px;background:var(--a-surface);border:1px solid var(--a-line-2);color:var(--a-text)"><option value="20">20 на странице</option><option value="50">50 на странице</option></select>
+        <button onClick="{{ prev }}" disabled="{{ noPrev }}" aria-label="Предыдущая страница" style="width:34px;height:34px;display:flex;align-items:center;justify-content:center;background:var(--a-surface);border:1px solid var(--a-line-2);cursor:pointer;color:var(--a-text);opacity:{{ prevOp }}"><sa-icon name="chevron-left" size="15"></sa-icon></button>
+        <span style="min-width:60px;text-align:center;font-weight:600;font-variant-numeric:tabular-nums">{{ pageText }}</span>
+        <button onClick="{{ next }}" disabled="{{ noNext }}" aria-label="Следующая страница" style="width:34px;height:34px;display:flex;align-items:center;justify-content:center;background:var(--a-surface);border:1px solid var(--a-line-2);cursor:pointer;color:var(--a-text);opacity:{{ nextOp }}"><sa-icon name="chevron-right" size="15"></sa-icon></button>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ createOpen }}" hint-placeholder-val="{{ false }}">
+    <div style="position:fixed;inset:0;z-index:70;display:flex;justify-content:flex-end">
+      <div onClick="{{ closeCreate }}" style="flex:1;background:var(--a-overlay)"></div>
+      <section role="dialog" aria-label="Новый заказ" style="width:560px;max-width:100vw;height:100%;display:flex;flex-direction:column;background:var(--a-bg);border-left:2px solid var(--a-strong);box-shadow:var(--a-shadow-lg)">
+        <div style="height:56px;flex:none;display:flex;align-items:center;gap:8px;padding:0 8px 0 20px;border-bottom:1px solid var(--a-line);background:var(--a-surface)"><h2 style="margin:0;flex:1;font-size:16px;font-weight:700">Новый заказ</h2><span style="font-size:11.5px;color:var(--a-muted)">источник: вручную</span><button onClick="{{ closeCreate }}" aria-label="Закрыть" style="width:40px;height:40px;display:flex;align-items:center;justify-content:center;background:transparent;border:0;cursor:pointer;color:var(--a-text)"><sa-icon name="x" size="18"></sa-icon></button></div>
+        <div style="flex:1;overflow-y:auto;padding:16px 20px;display:flex;flex-direction:column;gap:16px">
+          <div style="background:var(--a-surface);border:1px solid var(--a-line);padding:14px 16px;display:flex;flex-direction:column;gap:10px">
+            <div style="display:flex;justify-content:space-between;align-items:center"><div style="font-weight:700">1 · Клиент</div><button onClick="{{ toggleNewCust }}" style="background:transparent;border:0;cursor:pointer;font-weight:600;color:var(--a-primary)">{{ newCustLabel }}</button></div>
+            <sc-if value="{{ cr.cust }}" hint-placeholder-val="{{ false }}">
+              <div style="display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--a-tint)"><sa-icon name="user" size="16"></sa-icon><div style="flex:1;line-height:1.3"><div style="font-weight:650">{{ cr.cust.name }}</div><div style="font-size:12px;color:var(--a-muted)">{{ custPhone }}</div></div><button onClick="{{ clearCust }}" style="background:transparent;border:0;cursor:pointer;color:var(--a-muted);font-weight:600">Изменить</button></div>
+            </sc-if>
+            <sc-if value="{{ showCustSearch }}" hint-placeholder-val="{{ true }}">
+              <input value="{{ cr.cq }}" onInput="{{ onCustQ }}" placeholder="Имя, телефон или email" aria-label="Поиск клиента" style="height:36px;padding:0 10px;border:1px solid {{ custBorder }};background:var(--a-surface);color:var(--a-text)">
+              <sc-for list="{{ custRes }}" as="c" hint-placeholder-count="0"><button onClick="{{ c.pick }}" style="display:flex;justify-content:space-between;gap:8px;padding:8px 10px;background:transparent;border:0;border-bottom:1px solid var(--a-line);cursor:pointer;text-align:left;color:var(--a-text)" style-hover="background:var(--a-hover)"><span style="font-weight:600">{{ c.name }}</span><span style="color:var(--a-muted);font-size:12px">{{ c.phone }}</span></button></sc-for>
+            </sc-if>
+            <sc-if value="{{ cr.newCust }}" hint-placeholder-val="{{ false }}">
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px">
+                <input value="{{ cr.name }}" onInput="{{ setName }}" placeholder="Имя и фамилия *" aria-label="Имя клиента" style="height:36px;padding:0 10px;border:1px solid {{ custBorder }};background:var(--a-surface);color:var(--a-text)">
+                <input value="{{ cr.phone }}" onInput="{{ setPhone }}" placeholder="+7 900 000-00-00" aria-label="Телефон" inputmode="tel" style="height:36px;padding:0 10px;border:1px solid var(--a-line-2);background:var(--a-surface);color:var(--a-text)">
+              </div>
+            </sc-if>
+            <sc-if value="{{ errCust }}" hint-placeholder-val="{{ false }}"><div style="color:var(--a-bad);font-size:12px">{{ errCust }}</div></sc-if>
+          </div>
+
+          <div style="background:var(--a-surface);border:1px solid var(--a-line);padding:14px 16px;display:flex;flex-direction:column;gap:10px">
+            <div style="font-weight:700">2 · Товары</div>
+            <input value="{{ cr.pq }}" onInput="{{ onProdQ }}" placeholder="Название или SKU товара" aria-label="Поиск товара" style="height:36px;padding:0 10px;border:1px solid var(--a-line-2);background:var(--a-surface);color:var(--a-text)">
+            <sc-for list="{{ prodRes }}" as="p" hint-placeholder-count="0"><button onClick="{{ p.pick }}" style="display:flex;align-items:center;gap:10px;padding:6px 10px;background:transparent;border:0;border-bottom:1px solid var(--a-line);cursor:pointer;text-align:left;color:var(--a-text)" style-hover="background:var(--a-hover)"><span style="flex:1;font-weight:600">{{ p.name }}</span><span style="color:var(--a-muted);font-size:12px">{{ p.price }} · доступно {{ p.available }}</span></button></sc-for>
+            <sc-if value="{{ cr.prod }}" hint-placeholder-val="{{ false }}">
+              <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px;background:var(--a-surface-2)">
+                <span style="flex:1 1 100%;font-weight:650">{{ cr.prod.name }}</span>
+                <select aria-label="Вариант" value="{{ cr.vid }}" onChange="{{ setVid }}" style="flex:1 1 220px;height:34px;padding:0 8px;border:1px solid var(--a-line-2);background:var(--a-surface);color:var(--a-text)"><option value="">Цвет и размер…</option><sc-for list="{{ variantOpts }}" as="v" hint-placeholder-count="4"><option value="{{ v.v }}" disabled="{{ v.dis }}">{{ v.l }}</option></sc-for></select>
+                <input type="number" min="1" value="{{ cr.qty }}" onInput="{{ setQty }}" aria-label="Количество" style="width:70px;height:34px;padding:0 8px;border:1px solid var(--a-line-2);background:var(--a-surface);color:var(--a-text)">
+                <button onClick="{{ addLine }}" disabled="{{ noAdd }}" style="height:34px;padding:0 12px;background:var(--a-primary);color:var(--a-on-primary);border:0;cursor:pointer;font-weight:650;opacity:{{ addOp }}">Добавить</button>
+              </div>
+            </sc-if>
+            <sc-for list="{{ lines }}" as="l" hint-placeholder-count="0">
+              <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--a-line)"><div style="flex:1;min-width:0;line-height:1.3"><div style="font-weight:600">{{ l.name }}</div><div style="font-size:12px;color:var(--a-muted)">{{ l.label }} · {{ l.price }} × {{ l.qty }}</div></div><span style="font-weight:700;font-variant-numeric:tabular-nums">{{ l.sum }}</span><button onClick="{{ l.remove }}" aria-label="Удалить позицию" style="width:30px;height:30px;display:flex;align-items:center;justify-content:center;background:transparent;border:0;cursor:pointer;color:var(--a-muted)"><sa-icon name="trash" size="15"></sa-icon></button></div>
+            </sc-for>
+            <sc-if value="{{ errItems }}" hint-placeholder-val="{{ false }}"><div style="color:var(--a-bad);font-size:12px">{{ errItems }}</div></sc-if>
+          </div>
+
+          <div style="background:var(--a-surface);border:1px solid var(--a-line);padding:14px 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px">
+            <div style="grid-column:1 / -1;font-weight:700">3 · Доставка и оплата</div>
+            <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--a-muted)">Способ доставки<select value="{{ cr.dm }}" onChange="{{ setDm }}" style="height:36px;padding:0 8px;border:1px solid var(--a-line-2);background:var(--a-surface);color:var(--a-text);font-weight:500;font-size:13px"><option value="courier">Курьер · 390 ₽</option><option value="pickup">Пункт выдачи · 290 ₽</option><option value="post">Почта · 350 ₽</option></select></label>
+            <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--a-muted)">Оплата<select value="{{ cr.pm }}" onChange="{{ setPm }}" style="height:36px;padding:0 8px;border:1px solid var(--a-line-2);background:var(--a-surface);color:var(--a-text);font-weight:500;font-size:13px"><option value="cod">При получении</option><option value="card">Ссылка на оплату картой (после подключения провайдера)</option></select></label>
+            <label style="grid-column:1 / -1;display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--a-muted)">Адрес<input value="{{ cr.addr }}" onInput="{{ setAddr }}" placeholder="Город, улица, дом, квартира" style="height:36px;padding:0 10px;border:1px solid var(--a-line-2);background:var(--a-surface);color:var(--a-text);font-weight:500;font-size:13px"></label>
+            <label style="grid-column:1 / -1;display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--a-muted)">Комментарий<textarea value="{{ cr.comment }}" onInput="{{ setComment }}" rows="2" style="padding:8px 10px;border:1px solid var(--a-line-2);background:var(--a-surface);color:var(--a-text);font-weight:500;font-size:13px;resize:vertical"></textarea></label>
+          </div>
+          <sc-if value="{{ crErr }}" hint-placeholder-val="{{ false }}"><div role="alert" style="padding:10px 12px;background:var(--a-bad-bg);color:var(--a-bad);font-weight:600">{{ crErr }}</div></sc-if>
+        </div>
+        <div style="flex:none;display:flex;align-items:center;gap:12px;padding:12px 20px;border-top:2px solid var(--a-strong);background:var(--a-surface)">
+          <div style="flex:1;line-height:1.3"><div style="font-size:12px;color:var(--a-muted)">Итого с доставкой</div><div style="font-size:18px;font-weight:700;font-variant-numeric:tabular-nums">{{ crTotal }}</div></div>
+          <button onClick="{{ closeCreate }}" style="height:38px;padding:0 14px;background:var(--a-surface);border:1px solid var(--a-line-2);cursor:pointer;font-weight:600;color:var(--a-text)">Отмена</button>
+          <button onClick="{{ submitCreate }}" disabled="{{ cr.saving }}" style="height:38px;padding:0 16px;background:var(--a-primary);color:var(--a-on-primary);border:0;cursor:pointer;font-weight:650">{{ submitLabel }}</button>
+        </div>
+      </section>
+    </div>
+  </sc-if>
+  <sc-if value="{{ anyPop }}" hint-placeholder-val="{{ false }}"><div onClick="{{ closePops }}" style="position:fixed;inset:0;z-index:15"></div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { L: null, sel: [], qLocal: null, exportOpen: false, colsOpen: false, cr: null };
+  componentDidMount() { const boot = () => { if (!window.SKA) return (this.t = setTimeout(boot, 30)); this.off = SKA.on('data', () => this.load()); this.load(); if (this.props.create) this.openCreate(); }; boot(); }
+  componentWillUnmount() { this.__dead = true; clearTimeout(this.t); clearTimeout(this.qt); this.off && this.off(); SKA.setGuard(null); }
+  componentDidUpdate(p) { if (p.qs !== this.props.qs) { this.load(); this.setState({ sel: [] }); } if (this.props.create && !p.create) this.openCreate(); }
+  q() { return this.props.query || {}; }
+  load() { const q = this.q(); return SKA.load(this, 'L', () => SKA.api.orders.list(Object.assign({ pageSize: 20 }, q))); }
+  setQ(patch, keepPage) { const q = Object.assign({}, this.q(), patch); if (!keepPage) delete q.page; SKA.go('/orders' + SKA.qs(q), { replace: true }); }
+  openCreate() { if (!SKA.can('orders.create')) return; this.setState({ cr: { cq: '', custRes: [], cust: null, newCust: false, name: '', phone: '', pq: '', prodRes: [], prod: null, vid: '', qty: 1, lines: [], dm: 'courier', pm: 'cod', addr: '', comment: '', err: '', fields: {}, saving: false } }); SKA.setGuard(() => (this.state.cr && (this.state.cr.lines.length || this.state.cr.cust) ? 'Черновик заказа не сохранён и будет потерян.' : null)); }
+  async closeCreate() { const c = this.state.cr; if (c && (c.lines.length || c.cust) && !(await SKA.confirm({ title: 'Закрыть черновик заказа?', body: 'Выбранный клиент и товары не сохранятся.', confirmLabel: 'Закрыть', danger: true }))) return; SKA.setGuard(null); this.setState({ cr: null }); if (this.props.create) SKA.go('/orders', { replace: true, force: true }); }
+  cr(patch) { this.setState({ cr: Object.assign({}, this.state.cr, patch) }); }
+  async exportRows(ids) {
+    this.setState({ exportOpen: false });
+    try {
+      const all = await SKA.api.orders.list(Object.assign({}, this.q(), { page: 1, pageSize: 1000 }));
+      const items = ids ? all.items.filter((r) => ids.includes(r.id)) : all.items;
+      SKA.downloadCSV('skos-orders-demo.csv', ['Номер', 'Дата', 'Клиент', 'Телефон', 'Товаров', 'Сумма, ₽', 'Оплата', 'Статус', 'Доставка', 'Способ', 'Менеджер'], items.map((r) => [r.number, SKA.date(r.createdAt) + ' ' + SKA.time(r.createdAt), r.customer, SKA.maskPhone(r.phone), r.items, r.total, SKA.badge('payment', r.payment).label, SKA.badge('order', r.status).label, SKA.badge('delivery', r.delivery).label, SKA.DELIVERY_METHODS[r.method][0], r.manager || '']));
+      SKA.toast('Экспортировано: ' + SKA.plural(items.length, ['заказ', 'заказа', 'заказов']) + (SKA.can('pii') ? '' : ' · телефоны скрыты по правам'));
+    } catch (e) { SKA.toast(e.message, { kind: 'error' }); }
+  }
+  async bulk(action, value) {
+    const ids = this.state.sel; if (!value || !ids.length) return;
+    const label = action === 'status' ? '«' + SKA.badge('order', value).label + '»' : SKA.STAFF_BY[value].name;
+    if (!(await SKA.confirm({ title: action === 'status' ? 'Изменить статус ' + SKA.plural(ids.length, ['заказа', 'заказов', 'заказов']) + '?' : 'Назначить менеджера?', body: (action === 'status' ? 'Новый статус: ' : 'Ответственный: ') + label + '. Заказы, для которых переход недопустим, будут пропущены — вы увидите их список.', confirmLabel: 'Применить', danger: value === 'cancelled' }))) return;
+    try { const r = await SKA.api.orders.bulk({ ids, action, value }); this.setState({ sel: [] }); SKA.toast('Обновлено: ' + r.ok + (r.errors.length ? ' · пропущено ' + r.errors.length + ': ' + r.errors[0] : ''), { kind: r.errors.length ? 'info' : 'ok', ms: r.errors.length ? 8000 : 4200 }); }
+    catch (e) { SKA.toast(e.message, { kind: 'error' }); }
+  }
+  renderVals() {
+    if (!window.SKA) return { tabs: [], selects: [], rows: [], colOpts: [], statusOpts: [], managerOpts: [], custRes: [], prodRes: [], lines: [], variantOpts: [], cols: {}, sortIco: {}, cr: {} };
+    const q = this.q(), L = this.state.L || {}, d = L.data, bp = this.props.bp || 'desktop', ui = SKA.ui, cols = ui.orderCols;
+    const rows = d ? d.items : [], facets = d ? d.facets : {};
+    const sel = this.state.sel, sort = q.sort || 'createdAt:desc', [sk, sd] = sort.split(':');
+    const setSort = (k) => () => this.setQ({ sort: k + ':' + (sk === k && sd === 'desc' ? 'asc' : 'desc') });
+    const opt = (pairs) => pairs.map(([v, l]) => ({ v, l }));
+    const selDef = (key, label, all, options) => ({ label, value: q[key] || '', border: q[key] ? 'var(--a-text)' : 'var(--a-line-2)', fw: q[key] ? 650 : 500, options: opt([['', all]].concat(options)), change: (e) => this.setQ({ [key]: e.target.value, from: key === 'period' && e.target.value !== 'custom' ? '' : q.from, to: key === 'period' && e.target.value !== 'custom' ? '' : q.to }) });
+    const managers = SKA.STAFF.filter((s) => ['owner', 'admin', 'orders', 'warehouse'].includes(s.role));
+    const W = { check: '40px', number: '108px', date: '124px', customer: 'minmax(170px,1.4fr)', items: '72px', total: '108px', payment: '150px', status: '146px', delivery: '150px', method: '150px', manager: 'minmax(130px,1fr)' };
+    const MW = { check: 40, number: 108, date: 124, customer: 170, items: 72, total: 108, payment: 150, status: 146, delivery: 150, method: 150, manager: 130 };
+    const visible = ['check', 'number'].concat(Object.keys(W).slice(2).filter((k) => cols[k]));
+    const cr = this.state.cr;
+    const crSub = cr ? cr.lines.reduce((a, l) => a + l.priceN * l.qty, 0) : 0, dmPrice = cr ? (crSub >= 10000 ? 0 : SKA.DELIVERY_METHODS[cr.dm][1]) : 0;
+    const page = d ? d.page : 1, pages = d ? d.pages : 1;
+    const hasFilters = ['q', 'payment', 'delivery', 'period', 'manager', 'customer'].some((k) => q[k]);
+    const qVal = this.state.qLocal != null ? this.state.qLocal : q.q || '';
+    return {
+      subtitle: d ? SKA.plural(facets.all, ['заказ', 'заказа', 'заказов']) + (hasFilters ? ' по фильтрам' : '') + ' · демо-данные' : 'Загрузка…',
+      tabs: [['', 'Все', facets.all]].concat(Object.keys(SKA.ST.order).map((k) => [k, SKA.ST.order[k][0], facets[k]])).map(([k, label, n]) => { const on = (q.status || '') === k; return { label, count: n == null ? '·' : n, on, border: on ? 'var(--a-strong)' : 'transparent', fw: on ? 700 : 550, fg: on ? 'var(--a-text)' : 'var(--a-muted)', pick: () => this.setQ({ status: k }) }; }),
+      q: qVal, hasQ: !!qVal, onQ: (e) => { const v = e.target.value; this.setState({ qLocal: v }); clearTimeout(this.qt); this.qt = setTimeout(() => { this.setQ({ q: v }); }, 300); }, clearQ: () => { this.setState({ qLocal: '' }); this.setQ({ q: '' }); },
+      selects: [
+        selDef('payment', 'Статус оплаты', 'Любая оплата', Object.keys(SKA.ST.payment).map((k) => [k, SKA.ST.payment[k][0]])),
+        selDef('delivery', 'Статус доставки', 'Любая доставка', Object.keys(SKA.ST.delivery).map((k) => [k, SKA.ST.delivery[k][0]])),
+        selDef('period', 'Период', 'За всё время', [['today', 'Сегодня'], ['yesterday', 'Вчера'], ['7d', '7 дней'], ['30d', '30 дней'], ['90d', '90 дней'], ['custom', 'Свой период']]),
+        selDef('manager', 'Менеджер', 'Все менеджеры', [['none', 'Не назначен']].concat(managers.map((s) => [s.id, s.name])))
+      ],
+      isCustomPeriod: q.period === 'custom', from: q.from || '', to: q.to || '', setFrom: (e) => this.setQ({ from: e.target.value }), setTo: (e) => this.setQ({ to: e.target.value }),
+      hasFilters, resetFilters: () => { this.setState({ qLocal: '' }); SKA.go('/orders' + (q.status ? '?status=' + q.status : ''), { replace: true }); },
+      notMobile: bp !== 'mobile', colsOpen: this.state.colsOpen, toggleCols: () => this.setState({ colsOpen: !this.state.colsOpen, exportOpen: false }),
+      colOpts: [['date', 'Дата создания'], ['customer', 'Клиент'], ['items', 'Количество товаров'], ['total', 'Сумма'], ['payment', 'Статус оплаты'], ['status', 'Статус заказа'], ['delivery', 'Статус доставки'], ['method', 'Способ доставки'], ['manager', 'Менеджер']].map(([k, label]) => ({ label, on: !!cols[k], toggle: () => SKA.setUI({ orderCols: Object.assign({}, cols, { [k]: !cols[k] }) }) })),
+      exportOpen: this.state.exportOpen, toggleExport: () => this.setState({ exportOpen: !this.state.exportOpen, colsOpen: false }), noExport: !SKA.can('orders.export'), exportOp: SKA.can('orders.export') ? 1 : 0.5, exportTitle: SKA.can('orders.export') ? '' : 'Нет права на экспорт', exportCount: d ? SKA.plural(d.total, ['заказ', 'заказа', 'заказов']) : '', exportCSV: () => this.exportRows(),
+      anyPop: this.state.exportOpen || this.state.colsOpen, closePops: () => this.setState({ exportOpen: false, colsOpen: false }),
+      noCreate: !SKA.can('orders.create'), createOp: SKA.can('orders.create') ? 1 : 0.5, openCreate: () => SKA.go('/orders/new' + SKA.qs(q)),
+      hasSel: sel.length > 0 && bp !== 'mobile', selCount: sel.length, clearSel: () => this.setState({ sel: [] }), noEdit: !SKA.can('orders.edit'),
+      statusOpts: opt(SKA.FLOW.slice(1).concat(['cancelled']).map((k) => [k, SKA.ST.order[k][0]])), managerOpts: opt(managers.map((s) => [s.id, s.name])),
+      bulkStatus: (e) => this.bulk('status', e.target.value), bulkAssign: (e) => this.bulk('assign', e.target.value), exportSel: () => this.exportRows(sel),
+      isError: L.status === 'error' || L.status === 'denied', error: L.error, reload: () => this.load(), isEmpty: L.status === 'empty',
+      showTable: bp !== 'mobile' && L.status !== 'empty' && L.status !== 'error', showCards: bp === 'mobile' && L.status !== 'empty' && L.status !== 'error', dim: L.status === 'loading' ? 0.5 : 1,
+      gridCols: visible.map((k) => W[k]).join(' '), minW: visible.reduce((a, k) => a + MW[k], 0) + 'px', cols,
+      sortIco: { number: sk === 'number' ? (sd === 'asc' ? 'arrow-up' : 'arrow-down') : 'sort', createdAt: sk === 'createdAt' ? (sd === 'asc' ? 'arrow-up' : 'arrow-down') : 'sort', total: sk === 'total' ? (sd === 'asc' ? 'arrow-up' : 'arrow-down') : 'sort' },
+      sortNumber: setSort('number'), sortDate: setSort('createdAt'), sortTotal: setSort('total'),
+      allSel: rows.length > 0 && rows.every((r) => sel.includes(r.id)), toggleAll: () => { const all = rows.every((r) => sel.includes(r.id)); this.setState({ sel: all ? sel.filter((id) => !rows.some((r) => r.id === id)) : Array.from(new Set(sel.concat(rows.map((r) => r.id)))) }); },
+      stop: (e) => e.stopPropagation(),
+      rows: rows.map((r) => { const on = sel.includes(r.id); return {
+        number: r.number, href: '#/orders/' + r.id, date: SKA.rel(r.createdAt), customer: r.customer, phone: SKA.maskPhone(r.phone), items: r.items, total: SKA.fmt(r.total),
+        pay: SKA.badge('payment', r.payment), st: SKA.badge('order', r.status), dl: SKA.badge('delivery', r.delivery), method: SKA.DELIVERY_METHODS[r.method][0], carrier: r.carrier,
+        manager: r.manager || 'Не назначен', mc: r.manager ? 'var(--a-text)' : 'var(--a-faint)', manual: r.source !== 'site', source: r.source === 'manual' ? 'вручную' : 'по телефону',
+        sel: on, bg: on ? 'var(--a-sel)' : 'transparent', selLabel: 'Выбрать ' + r.number,
+        toggle: () => this.setState({ sel: on ? sel.filter((x) => x !== r.id) : sel.concat([r.id]) }),
+        open: () => SKA.go('/orders/' + r.id), link: (e) => { e.preventDefault(); e.stopPropagation(); SKA.go('/orders/' + r.id); } }; }),
+      showPager: L.status !== 'empty' && L.status !== 'error', pageSize: String(q.pageSize || 20), setPageSize: (e) => this.setQ({ pageSize: e.target.value }),
+      rangeText: d ? (d.total ? (page - 1) * d.pageSize + 1 + '–' + Math.min(d.total, page * d.pageSize) + ' из ' + d.total : '0') : '…', pageText: page + ' / ' + pages,
+      noPrev: page <= 1, noNext: page >= pages, prevOp: page <= 1 ? 0.4 : 1, nextOp: page >= pages ? 0.4 : 1, prev: () => this.setQ({ page: page - 1 }, true), next: () => this.setQ({ page: page + 1 }, true),
+      // create order drawer
+      createOpen: !!cr, cr: cr || {}, closeCreate: () => this.closeCreate(),
+      newCustLabel: cr && cr.newCust ? 'Выбрать существующего' : '+ Новый клиент', toggleNewCust: () => this.cr({ newCust: !cr.newCust, cust: null, custRes: [] }),
+      showCustSearch: !!cr && !cr.cust && !cr.newCust, custPhone: cr && cr.cust ? SKA.maskPhone(cr.cust.phone) : '', clearCust: () => this.cr({ cust: null }),
+      custBorder: cr && cr.fields.customer ? 'var(--a-bad)' : 'var(--a-line-2)', errCust: cr && cr.fields.customer,
+      onCustQ: (e) => { const v = e.target.value; this.cr({ cq: v }); clearTimeout(this.ct); this.ct = setTimeout(async () => { if (!v.trim()) return this.cr({ custRes: [] }); try { const r = await SKA.api.customers.list({ q: v, pageSize: 5 }); this.cr({ custRes: r.items }); } catch (er) { this.cr({ err: er.message }); } }, 200); },
+      custRes: cr ? cr.custRes.map((c) => ({ name: c.name, phone: SKA.maskPhone(c.phone), pick: () => this.cr({ cust: c, custRes: [], cq: '', addr: cr.addr || (c.city ? c.city + ', ' : ''), fields: Object.assign({}, cr.fields, { customer: null }) }) })) : [],
+      setName: (e) => this.cr({ name: e.target.value }), setPhone: (e) => this.cr({ phone: e.target.value }),
+      onProdQ: (e) => { const v = e.target.value; this.cr({ pq: v }); clearTimeout(this.pqt); this.pqt = setTimeout(async () => { if (!v.trim()) return this.cr({ prodRes: [] }); try { const r = await SKA.api.products.list({ q: v, status: 'active', pageSize: 6 }); this.cr({ prodRes: r.items }); } catch (er) { this.cr({ err: er.message }); } }, 200); },
+      prodRes: cr ? cr.prodRes.map((p) => ({ name: p.name, price: SKA.fmt(p.salePrice || p.price), available: p.available, pick: async () => { try { const full = await SKA.api.products.get(p.id); this.cr({ prod: full, prodRes: [], pq: '', vid: '', qty: 1 }); } catch (er) { SKA.toast(er.message, { kind: 'error' }); } } })) : [],
+      variantOpts: cr && cr.prod ? cr.prod.variants.filter((v) => v.active).map((v) => ({ v: v.id, l: SKA.COLORS[v.color][0] + ' · ' + v.size + ' — доступно ' + Math.max(0, v.available), dis: v.available <= 0 })) : [],
+      setVid: (e) => this.cr({ vid: e.target.value }), setQty: (e) => this.cr({ qty: Math.max(1, parseInt(e.target.value, 10) || 1) }),
+      noAdd: !cr || !cr.vid, addOp: cr && cr.vid ? 1 : 0.5,
+      addLine: () => { const v = cr.prod.variants.find((x) => x.id === cr.vid); if (!v) return; const exist = cr.lines.find((l) => l.variantId === v.id), qty = (exist ? exist.qty : 0) + cr.qty; if (qty > v.available) return SKA.toast('Доступно только ' + v.available + ' шт.', { kind: 'error' }); const priceN = v.price || cr.prod.salePrice || cr.prod.price; const line = { variantId: v.id, name: cr.prod.name, label: SKA.COLORS[v.color][0] + ' · ' + v.size, priceN, qty }; this.cr({ lines: exist ? cr.lines.map((l) => (l.variantId === v.id ? line : l)) : cr.lines.concat([line]), prod: null, vid: '', qty: 1, fields: Object.assign({}, cr.fields, { items: null }) }); },
+      lines: cr ? cr.lines.map((l) => ({ name: l.name, label: l.label, qty: l.qty, price: SKA.fmt(l.priceN), sum: SKA.fmt(l.priceN * l.qty), remove: () => this.cr({ lines: cr.lines.filter((x) => x !== l) }) })) : [],
+      errItems: cr && cr.fields.items,
+      setDm: (e) => this.cr({ dm: e.target.value }), setPm: (e) => this.cr({ pm: e.target.value }), setAddr: (e) => this.cr({ addr: e.target.value }), setComment: (e) => this.cr({ comment: e.target.value }),
+      crTotal: SKA.fmt(crSub + (cr && cr.lines.length ? dmPrice : 0)), crErr: cr && cr.err, submitLabel: cr && cr.saving ? 'Создаём…' : 'Создать заказ',
+      submitCreate: async () => {
+        const f = {}; if (!cr.cust && !(cr.newCust && cr.name.trim())) f.customer = 'Выберите клиента или введите имя нового'; if (!cr.lines.length) f.items = 'Добавьте хотя бы один товар';
+        if (Object.keys(f).length) return this.cr({ fields: f, err: 'Заполните обязательные поля' });
+        this.cr({ saving: true, err: '' });
+        try { const r = await SKA.api.orders.create({ customerId: cr.cust && cr.cust.id, newCustomer: cr.newCust ? { name: cr.name, phone: cr.phone } : null, items: cr.lines.map((l) => ({ variantId: l.variantId, qty: l.qty })), deliveryMethod: cr.dm, paymentMethod: cr.pm, address: cr.addr, comment: cr.comment }); SKA.setGuard(null); this.setState({ cr: null }); SKA.toast('Заказ ' + r.number + ' создан · товар зарезервирован (демо)'); SKA.go('/orders/' + r.id, { force: true }); }
+        catch (er) { this.cr({ saving: false, err: er.message, fields: er.fields || {} }); }
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

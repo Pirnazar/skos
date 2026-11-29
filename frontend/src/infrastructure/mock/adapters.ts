@@ -13,6 +13,8 @@ import {
   searchSuggestionsDto,
   shippingMethodDto,
 } from "../api/dto/schemas";
+import { wardrobeCatalogDto, wardrobeSettingsDto } from "../api/dto/wardrobe";
+import { mapWardrobeCatalog, mapWardrobeSettings } from "../mappers/wardrobe";
 import { mapCategory, mapProduct, mapProductList, mapProductSummary, mapSearchSuggestions } from "../mappers/catalog";
 import {
   mapCartValidation,
@@ -133,6 +135,15 @@ export function createMockRepositories(options: { latencyMs: number }): Reposito
       },
       async listAddresses() {
         throw new DataSourceError("not_implemented", "Customer accounts require backend authentication");
+      },
+    },
+    wardrobe: {
+      async getSettings() {
+        return mapWardrobeSettings(wardrobeSettingsDto.parse(backend.wardrobeSettings()));
+      },
+      async listCatalog(query, ctx) {
+        await wait(ctx);
+        return mapWardrobeCatalog(wardrobeCatalogDto.parse(backend.listWardrobeCatalog(query, ctx.locale, ctx.market)));
       },
     },
   };

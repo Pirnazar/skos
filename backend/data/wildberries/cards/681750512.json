@@ -1,0 +1,175 @@
+{
+  "imt_id": 697620686,
+  "nm_id": 681750512,
+  "imt_name": "Костюм спортивный",
+  "slug": "kostyum-sportivnyj",
+  "subj_name": "Костюмы спортивные",
+  "subj_root_name": "Спортивная одежда",
+  "vendor_code": "SKOS-RK серый",
+  "options": [
+    {
+      "name": "Цвет",
+      "value": "серый",
+      "charc_type": 1,
+      "is_variable": true,
+      "variable_values": [
+        "серый"
+      ],
+      "variable_value_IDs": [
+        20214430
+      ]
+    },
+    {
+      "name": "Пол",
+      "value": "Мужской",
+      "charc_type": 1
+    },
+    {
+      "name": "Покрой",
+      "value": "оверсайз",
+      "charc_type": 1
+    }
+  ],
+  "sizes_table": {
+    "details_props": [
+      "RU",
+      "Обхват груди, в см",
+      "Обхват бедер, в см",
+      "Обхват талии, в см"
+    ],
+    "values": [
+      {
+        "tech_size": "S",
+        "chrt_id": 919536161,
+        "details": [
+          "46",
+          "90-94",
+          "98-102",
+          "70-74"
+        ]
+      },
+      {
+        "tech_size": "M",
+        "chrt_id": 919536160,
+        "details": [
+          "48",
+          "94-98",
+          "102-106",
+          "74-78"
+        ]
+      },
+      {
+        "tech_size": "L",
+        "chrt_id": 919536159,
+        "details": [
+          "50",
+          "98-102",
+          "106-110",
+          "78-82"
+        ]
+      },
+      {
+        "tech_size": "XL",
+        "chrt_id": 919536162,
+        "details": [
+          "52",
+          "102-106",
+          "110-114",
+          "82-86"
+        ]
+      }
+    ]
+  },
+  "certificate": {
+    "verified": true
+  },
+  "nm_colors_names": "серый",
+  "colors": [
+    681750510,
+    684644270,
+    681750509,
+    681750511,
+    681750512
+  ],
+  "kinds": [
+    "Мужской"
+  ],
+  "kinds_id": [
+    15000704
+  ],
+  "full_colors": [
+    {
+      "nm_id": 681750510
+    },
+    {
+      "nm_id": 684644270
+    },
+    {
+      "nm_id": 681750509
+    },
+    {
+      "nm_id": 681750511
+    },
+    {
+      "nm_id": 681750512
+    }
+  ],
+  "selling": {
+    "brand_name": "SKOS",
+    "brand_hash": "75A7E4F1F467A8B4",
+    "supplier_id": 1138201
+  },
+  "media": {
+    "photo_count": 9
+  },
+  "data": {
+    "subject_id": 4853,
+    "subject_root_id": 1513,
+    "chrt_ids": [
+      919536159,
+      919536160,
+      919536161,
+      919536162
+    ]
+  },
+  "grouped_options": [
+    {
+      "group_name": "Основная информация",
+      "options": [
+        {
+          "name": "Цвет",
+          "value": "серый",
+          "charc_type": 1,
+          "is_variable": true,
+          "variable_values": [
+            "серый"
+          ],
+          "variable_value_IDs": [
+            20214430
+          ]
+        },
+        {
+          "name": "Пол",
+          "value": "Мужской",
+          "charc_type": 1
+        }
+      ]
+    },
+    {
+      "group_name": "Дополнительная информация",
+      "options": [
+        {
+          "name": "Покрой",
+          "value": "оверсайз",
+          "charc_type": 1
+        }
+      ]
+    }
+  ],
+  "need_kiz": true,
+  "has_tnvd_okpd": true,
+  "user_flags": 1,
+  "properties": 0,
+  "update_date": "2026-09-27T07:15:20.351317Z",
+  "create_date": "2025-12-03T13:08:09.123703Z"
+}

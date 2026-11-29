@@ -18,6 +18,7 @@ import { Badge } from "@/components/ui/misc";
 import { ProductGallery } from "@/components/product/product-gallery";
 import { ProductPurchase } from "@/components/product/product-purchase";
 import { ProductCard } from "@/components/product/product-card";
+import { roleFor } from "@/domain/services/outfit";
 
 type Props = {
   params: Promise<{ locale: string; slug: string }>;
@@ -84,10 +85,15 @@ export default async function ProductPage({ params, searchParams }: Props) {
   const colorParam = typeof sp.color === "string" ? sp.color : null;
   const { t, href } = getI18n(locale);
   const ctx = await getRequestContext(locale);
-  const related = await getRepositories().products.getRelated(product.id, ctx, 4).catch(() => []);
+  const [related, wardrobeSettings] = await Promise.all([
+    getRepositories().products.getRelated(product.id, ctx, 4).catch(() => []),
+    getRepositories().wardrobe.getSettings(ctx).catch(() => null),
+  ]);
+  const inWardrobe = !!wardrobeSettings && roleFor(wardrobeSettings, product.type.id, product.category.slug) !== null;
+  const wildberriesArticle = /^WB-(\d+)$/.exec(product.sku)?.[1];
 
   const sections = [
-    { title: t.product.description, content: <p>{product.description}</p>, open: true },
+    { title: t.product.description, content: <p className="whitespace-pre-line">{product.description}</p>, open: true },
     {
       title: t.product.specs,
       content: (
@@ -168,7 +174,17 @@ export default async function ProductPage({ params, searchParams }: Props) {
             <h1 className="text-2xl leading-[1.15] font-medium tracking-[-0.03em] md:text-3xl xl:text-[34px]">{product.name}</h1>
           </div>
 
-          <ProductPurchase product={product} initialColor={colorParam} />
+          <ProductPurchase product={product} initialColor={colorParam} wardrobe={inWardrobe} />
+          {wildberriesArticle ? (
+            <a
+              href={`https://www.wildberries.ru/catalog/${wildberriesArticle}/detail.aspx`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-12 items-center justify-center border border-ink px-5 text-sm font-semibold transition-colors hover:bg-tint"
+            >
+              {t.product.onWildberries}
+            </a>
+          ) : null}
 
           <div className="flex flex-col gap-3 bg-surface px-5 py-[18px] text-[13px] leading-normal">
             <p className="flex items-start gap-3">

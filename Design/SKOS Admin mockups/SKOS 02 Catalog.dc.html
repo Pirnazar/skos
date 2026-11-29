@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300..800&display=swap">
+<link rel="stylesheet" href="_ds/modernist-272e5b61-69e7-4222-8480-ed1036f9b7dd/styles.css">
+<link rel="stylesheet" href="skos-tokens.css">
+<script src="_ds/modernist-272e5b61-69e7-4222-8480-ed1036f9b7dd/_ds_bundle.js"></script>
+<script src="skos-core.js"></script>
+<script src="skos-i18n.js"></script>
+<script src="skos-icons.js"></script>
+<script src="image-slot.js"></script>
+</helmet>
+<dc-import name="BoardBar" current="02" title="Каталог — финальные состояния · 1440 / 768 / 390" hint-size="100%,90px"></dc-import>
+<section data-screen-label="02 Каталог" style="padding:24px 64px 120px;display:flex;flex-direction:column;gap:64px;font-family:var(--font-body)">
+  <p style="margin:0;max-width:980px;font-size:13px;line-height:1.6;color:var(--sk-grey)">При первом открытии фильтры не выбраны — показаны все 16 демо-товаров. Количество в фильтрах и категориях считается из единого каталога (skos-core.js). Наличие учитывается по каждому размеру.</p>
+  <div style="display:flex;flex-direction:column;gap:14px">
+    <div style="display:flex;align-items:baseline;gap:12px"><span style="font:700 11px/1 var(--font-body);padding:5px 8px;background:var(--color-text);color:var(--color-bg)">D · 1440</span><span style="font-size:14px;font-weight:600">Каталог — Desktop, все товары</span></div>
+    <div style="width:1440px;box-shadow:0 1px 3px rgba(0,0,0,.1)"><dc-import name="Shell" route="/catalog" variant="desktop" hint-size="1440px,3400px"></dc-import></div>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:56px;align-items:flex-start">
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div style="display:flex;align-items:baseline;gap:12px"><span style="font:700 11px/1 var(--font-body);padding:5px 8px;background:var(--color-text);color:var(--color-bg)">D · 1440</span><span style="font-size:14px;font-weight:600">Пустой результат</span></div>
+      <div style="width:1440px;box-shadow:0 1px 3px rgba(0,0,0,.1)"><dc-import name="Shell" route="/catalog" variant="desktop" demo="empty" frame-h="{{ 900 }}" hint-size="1440px,900px"></dc-import></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div style="display:flex;align-items:baseline;gap:12px"><span style="font:700 11px/1 var(--font-body);padding:5px 8px;background:var(--color-text);color:var(--color-bg)">D · 1440</span><span style="font-size:14px;font-weight:600">Избранное — общее для всех экранов</span></div>
+      <div style="width:1440px;box-shadow:0 1px 3px rgba(0,0,0,.1)"><dc-import name="Shell" route="/favorites" variant="desktop" frame-h="{{ 900 }}" hint-size="1440px,900px"></dc-import></div>
+    </div>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:56px;align-items:flex-start">
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div style="display:flex;align-items:baseline;gap:12px"><span style="font:700 11px/1 var(--font-body);padding:5px 8px;background:var(--color-text);color:var(--color-bg)">T · 768</span><span style="font-size:14px;font-weight:600">Каталог — Tablet</span></div>
+      <div style="width:768px;box-shadow:0 1px 3px rgba(0,0,0,.1)"><dc-import name="Shell" route="/catalog" variant="tablet" frame-h="{{ 1024 }}" hint-size="768px,1024px"></dc-import></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div style="display:flex;align-items:baseline;gap:12px"><span style="font:700 11px/1 var(--font-body);padding:5px 8px;background:var(--color-text);color:var(--color-bg)">M · 390</span><span style="font-size:14px;font-weight:600">Каталог — Mobile</span></div>
+      <div style="width:390px;box-shadow:0 1px 3px rgba(0,0,0,.1)"><dc-import name="Shell" route="/catalog" variant="mobile" frame-h="{{ 844 }}" hint-size="390px,844px"></dc-import></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div style="display:flex;align-items:baseline;gap:12px"><span style="font:700 11px/1 var(--font-body);padding:5px 8px;background:var(--color-text);color:var(--color-bg)">M · 390</span><span style="font-size:14px;font-weight:600">Фильтры — нижняя панель</span></div>
+      <div style="width:390px;box-shadow:0 1px 3px rgba(0,0,0,.1)"><dc-import name="Shell" route="/catalog" variant="mobile" demo="sheet" frame-h="{{ 844 }}" hint-size="390px,844px"></dc-import></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div style="display:flex;align-items:baseline;gap:12px"><span style="font:700 11px/1 var(--font-body);padding:5px 8px;background:var(--color-text);color:var(--color-bg)">M · 390</span><span style="font-size:14px;font-weight:600">Загрузка (skeleton)</span></div>
+      <div style="width:390px;box-shadow:0 1px 3px rgba(0,0,0,.1)"><dc-import name="Shell" route="/catalog/shirts" variant="mobile" demo="loading" frame-h="{{ 844 }}" hint-size="390px,844px"></dc-import></div>
+    </div>
+  </div>
+</section>
+</x-dc>
+</body>
+</html>
