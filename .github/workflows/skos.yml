@@ -1,0 +1,119 @@
+name: SKOS CI/CD
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  frontend:
+    name: Frontend checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    env:
+      DATA_SOURCE: mock
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run check
+
+  backend:
+    name: Backend checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: skos
+          POSTGRES_PASSWORD: skos
+          POSTGRES_DB: skos_test
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U skos -d skos_test"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements*.txt
+      - run: python -m pip install -r requirements-dev.txt
+      - run: python -m pytest -q
+        env:
+          TEST_DATABASE_URL: postgresql+asyncpg://skos:skos@127.0.0.1:${{ job.services.postgres.ports['5432'] }}/skos_test
+
+  production:
+    name: Deploy skos.store
+    needs: [frontend, backend]
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: production
+      url: https://skos.store
+    concurrency:
+      group: skos-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Build release images
+        run: |
+          docker build --pull --target prod --tag "skos-backend:git-$GITHUB_SHA" backend
+          docker build --pull --tag "skos-web:git-$GITHUB_SHA" \
+            --build-arg NEXT_PUBLIC_SITE_URL=https://skos.store \
+            --build-arg NEXT_PUBLIC_IMAGE_HOSTS=skos.store frontend
+      - name: Ship images and verify deployment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEPLOY_KEY: ${{ secrets.SKOS_DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ vars.SKOS_DEPLOY_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          main_sha="$(gh api "repos/$GITHUB_REPOSITORY/branches/main" --jq '.commit.sha')"
+          if [[ "$GITHUB_SHA" != "$main_sha" ]]; then
+            echo "A newer version is on main. Skipping deployment of $GITHUB_SHA."
+            exit 0
+          fi
+          test -n "$DEPLOY_KEY" && test -n "$KNOWN_HOSTS" || {
+            echo "::error::Production SSH configuration is missing."
+            exit 1
+          }
+          umask 077
+          ssh_dir="$(mktemp -d)"
+          trap 'rm -f "$ssh_dir/key" "$ssh_dir/known_hosts"; rmdir "$ssh_dir"' EXIT
+          printf '%s\n' "$DEPLOY_KEY" | tr -d '\r' > "$ssh_dir/key"
+          printf '%s\n' "$KNOWN_HOSTS" > "$ssh_dir/known_hosts"
+          docker save "skos-backend:git-$GITHUB_SHA" "skos-web:git-$GITHUB_SHA" |
+            gzip -1 |
+            ssh -T -o BatchMode=yes -o IdentitiesOnly=yes -o ConnectTimeout=15 \
+              -o ServerAliveInterval=15 -o StrictHostKeyChecking=yes \
+              -o UserKnownHostsFile="$ssh_dir/known_hosts" -i "$ssh_dir/key" \
+              root@144.31.63.249 "deploy $GITHUB_SHA"
