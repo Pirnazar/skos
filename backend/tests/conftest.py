@@ -13,6 +13,8 @@ TEST_DATABASE_URL = os.environ.get("TEST_DATABASE_URL") or _BASE_URL.rsplit("/",
 os.environ.update(
     APP_ENV="test",
     DATABASE_URL=TEST_DATABASE_URL,
+    DEFAULT_MARKET="RU",
+    ENABLED_MARKETS="RU,TM",
     STORAGE_BACKEND="memory",
     RATE_LIMIT_BACKEND="memory",
     RATE_LIMIT_ENABLED="false",
